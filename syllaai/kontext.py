@@ -80,6 +80,16 @@ def _auto(store: Store) -> str:
              for c in lage.get("courses", []) if c.get("grade20") is not None]
     if noten:
         L += ["- Noten bisher (gewichtet, nur freigegebene):"] + noten
+    from . import noten as notenmod
+    rech = []
+    for c in lage.get("courses", []):
+        satz = notenmod.satz(c)
+        n = c.get("noten") or {}
+        if satz:
+            rech.append(f"  - {c['name']}: sicher {n['sicher20']:g} · höchstens {n['max20']:g} · {satz}")
+        rech += [f"    - unklar: {notenmod.luecke_text(l)}" for l in n.get("luecken", [])]
+    if rech:
+        L += ["- Notenrechner (0–20, bestanden ab 10; „sicher“ = wenn alles Offene 0 wäre):"] + rech
     hot = [c for c in lage.get("courses", []) if c.get("absence_status") in ("grenze", "ueber")]
     if hot:
         L += ["- Fehlzeit kritisch:"] + [f"  - {c['name']}: {c['absence_pct']} % ({'kein Fehltag mehr' if c['absence_status'] == 'grenze' else 'über der Grenze'})" for c in hot]

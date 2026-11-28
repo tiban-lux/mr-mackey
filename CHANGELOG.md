@@ -2,6 +2,17 @@
 
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [Unreleased]
+### Added
+- **Grade calculator** ("What do I need in the final to pass / to reach grade X?"): per course from the Canvas weights
+  (syllabus weights when Canvas has none), the released grades and the pass rules of the syllabus. Shows what is safe,
+  what is still possible and the grade needed in any open part – with sliders for your own assumptions about the other
+  parts. Unknown things are listed, never guessed: a grade that is marked but not released, a grade that belongs to an
+  earlier hand-in, weights that do not add up, an exam the syllabus names without a weight, a pass rule that fits no part.
+  New page per course (`Notenrechner` tab), new cards on the grades page, ranges in the overview, and one sentence per
+  course on the context page for the user's Claude. No AI call, no Canvas call.
+- `syllaai eval`: new case type `notenrechner`.
+
 ## [0.5.0] – 2026-11-29
 Found with the new eval on real data: 15 of 20 confirmed cases right before this release, 19 of 20 after (the last one is a past event whose notice was written before the fix). Every fix below has a test.
 

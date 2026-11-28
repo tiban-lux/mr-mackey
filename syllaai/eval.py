@@ -15,6 +15,10 @@ Case types (field "typ"):
   warnung       art (e.g. "widerspruch"), kurs, enthaelt [..]      (a warning the overview must show)
   note          kurs, note (number 0–20 the course grade must show; null = no grade yet)
   aufgabentext  task_id, enthaelt [..], enthaelt_nicht [..]   (the action text Mr. Mackey shows for a task)
+  notenrechner  kurs + any of: sicher, max (0–20), bestehen ("offen" | "sicher" | "unmoeglich" | "fertig"),
+                bestehen_rest (average needed in everything still open to pass), teil + teil_noetig (part the question
+                "what do I need in …" refers to, and the grade needed there with the default assumption),
+                luecken [..] / keine_luecken [..] (kinds of unknowns that must / must not be listed)
 Every case also has "nr", "frage" (plain question) and "antwort" (the confirmed answer in plain words).
 """
 from __future__ import annotations
@@ -163,7 +167,40 @@ def _note(case, lage, **_):
     return [], shown
 
 
-PRUEFER = {"frist": _frist, "pruefung": _pruefung, "ankuendigung": _ankuendigung, "hinweis": _hinweis,
+def _notenrechner(case, lage, **_):
+    kurs = next((c for c in lage.get("courses", []) if _norm(c.get("name")) == _norm(case["kurs"])), None)
+    if kurs is None:
+        return ["Kurs nicht gefunden"], "nicht vorhanden"
+    n = kurs.get("noten") or {}
+    if not n.get("teile"):
+        return ["kein Notenrechner für diesen Kurs (Gewichte fehlen)"], "nicht berechenbar"
+    z = next((q for q in n.get("ziele", []) if q.get("ziel") == 10.0), {})
+    f = next((q for q in n.get("fokus_ziele", []) if q.get("ziel") == 10.0), {})
+    teil = n["teile"][n["fokus"]]["name"] if n.get("fokus") is not None else None
+    arten = [l.get("art") for l in n.get("luecken", [])]
+    ist = (f"sicher {n.get('sicher20')} · höchstens {n.get('max20')} · Bestehen: {z.get('status')}"
+           + (f", im Rest Ø {z.get('noetig20')}" if z.get("status") == "offen" else "")
+           + (f" · in „{teil}“ mind. {f.get('noetig20')}" if teil and f.get("status") == "offen" else "")
+           + (f" · unbekannt: {', '.join(arten)}" if arten else ""))
+    fehler = []
+
+    def zahl(feld, wert, was):
+        if feld in case and (wert is None or case[feld] is None or abs(float(wert) - float(case[feld])) > 0.06) and wert != case[feld]:
+            fehler.append(f"{was} {wert if wert is not None else '–'} statt {case[feld]}")
+    zahl("sicher", n.get("sicher20"), "sicher")
+    zahl("max", n.get("max20"), "höchstens")
+    zahl("bestehen_rest", z.get("noetig20") if z.get("status") == "offen" else None, "nötiger Schnitt im Rest")
+    zahl("teil_noetig", f.get("noetig20") if f.get("status") == "offen" else None, "nötig im Teil")
+    if "bestehen" in case and z.get("status") != case["bestehen"]:
+        fehler.append(f"Bestehen „{z.get('status')}“ statt „{case['bestehen']}“")
+    if "teil" in case and _norm(case["teil"]) not in _norm(teil):
+        fehler.append(f"rechnet für „{teil or '–'}“ statt „{case['teil']}“")
+    fehler += [f"Hinweis „{a}“ fehlt" for a in case.get("luecken", []) if a not in arten]
+    fehler += [f"Hinweis „{a}“ steht drin, sollte aber nicht" for a in case.get("keine_luecken", []) if a in arten]
+    return fehler, ist
+
+
+PRUEFER = {"notenrechner": _notenrechner, "frist": _frist, "pruefung": _pruefung, "ankuendigung": _ankuendigung, "hinweis": _hinweis,
            "aufgabentext": _aufgabentext, "warnung": _warnung, "note": _note}
 
 

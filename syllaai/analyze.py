@@ -12,7 +12,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import pruefung
+from . import noten, pruefung
 from .crawl import local
 from .storage import Store, read_json, write_json, write_md
 
@@ -49,45 +49,8 @@ def course_days(events: list) -> tuple[list[date], list[dict]]:
 
 
 def grade_per_course(groups: list) -> dict:
-    groups = groups if isinstance(groups, list) else []
-    rows = []                                        # one released score each
-    for gi, g in enumerate(groups):
-        w = g.get("group_weight") or 0
-        for a in g.get("assignments", []):
-            s = a.get("submission") or {}
-            if s.get("score") is None or not s.get("posted_at") or "mitigating" in a.get("name", "").lower():
-                continue
-            pp, assumed = a.get("points_possible") or 0, False
-            if not pp > 0:
-                # external tools (New Quizzes) report 0 possible points. An exam score on the 0–20 scale is still a
-                # grade; anything else with 0 points is a completion marker (score 0 or 1), not a grade.
-                if not (pruefung.kind(a.get("name"))[0] and 0 < s["score"] <= 20):
-                    continue
-                pp, assumed = 20.0, True
-            rows.append({"gi": gi, "w": w, "name": a["name"], "score": s["score"], "pp": pp, "assumed": assumed})
-    # an exam filed in a group without weight (seen: the mid-term under "Attendance") counts for the weighted group
-    # named like it – only if exactly one such group exists and it holds no released score itself
-    used = {r["gi"] for r in rows}
-    for r in rows:
-        k = pruefung.kind(r["name"])
-        if r["w"] > 0 or not k[0]:
-            continue
-        home = [i for i, g in enumerate(groups) if (g.get("group_weight") or 0) > 0 and i not in used
-                and pruefung._fits(k, pruefung.kind(g.get("name")))]
-        if len(home) == 1:
-            r.update(gi=home[0], w=groups[home[0]]["group_weight"], moved=True)
-    num = den = 0.0
-    parts = []
-    for gi, g in enumerate(groups):
-        mine = [r for r in rows if r["gi"] == gi]
-        w = next((r["w"] for r in mine), g.get("group_weight") or 0)
-        for r in mine:
-            parts.append({"name": r["name"], "score": r["score"], "points": r["pp"], "group": g["name"], "weight": w,
-                          **({"angenommen": True} if r["assumed"] else {})})
-        pp = sum(r["pp"] for r in mine)
-        if w > 0 and pp > 0:
-            num += w * sum(r["score"] for r in mine) / pp; den += w
-    return {"grade20": round(num / den * 20, 1) if den else None, "basis_weight": den, "parts": parts}
+    """Weighted grade of everything released so far – see noten.bisher (kept here for callers and tests)."""
+    return noten.bisher(groups)
 
 
 MONTHS = {m: i + 1 for i, names in enumerate((("jan", "january", "januar"), ("feb", "february", "februar"), ("mar", "march", "märz", "maerz"),
@@ -313,6 +276,7 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
                         "absent": absent, "rollcall_days": a.get("tage"), "absence_pct": pct, "buffer_days": buffer,
                         "absence_status": status, "absence_rule": r.get("anwesenheit"), "next_class": nxt,
                         "grade20": g["grade20"], "grade_parts": g["parts"], "weights": r.get("gewichte_syllabus"),
+                        "noten": noten.rechner(groups, r.get("gewichte_syllabus"), r.get("bestehensgrenzen"), cex),
                         "canvas_weighted": course.get("apply_assignment_group_weights"),
                         "pass_rules": r.get("bestehensgrenzen"), "exams": r.get("pruefungen", []),
                         "peer_review": r.get("peer_review"), "other": r.get("sonstiges", []), "dir": c["dir"]})
