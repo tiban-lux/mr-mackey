@@ -153,6 +153,15 @@ if [ -f "$SRC/syllaai/assets/icon.png" ]; then
   touch "$APPDIR"
 fi
 ln -sfn "$APPDIR" "$HOME/Desktop/Mr. Mackey"
+# Launcher "Mr. Mackey.app": Spotlight only finds apps by bundle name, and the real bundle must keep its path (see above).
+# It opens the real bundle through LaunchServices, so the privacy permissions stay with SyllaAI.app.
+LAUNCHER="$HOME/Applications/Mr. Mackey.app"
+rm -rf "$LAUNCHER"
+osacompile -o "$LAUNCHER" -e "do shell script \"open '$APPDIR'\"" >/dev/null 2>&1 || true
+if [ -d "$LAUNCHER" ] && [ -f "$APPDIR/Contents/Resources/applet.icns" ]; then
+  cp "$APPDIR/Contents/Resources/applet.icns" "$LAUNCHER/Contents/Resources/applet.icns"
+  touch "$LAUNCHER"
+fi
 [ -L "$HOME/Desktop/SyllaAI" ] && rm -f "$HOME/Desktop/SyllaAI"     # old link name (only if it is a link)
 rm -f "$HOME/Desktop/SyllaAI.command"
 echo "✓ App: Desktop → Mr. Mackey (double-click)"

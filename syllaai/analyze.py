@@ -12,6 +12,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from . import pruefung
 from .crawl import local
 from .storage import Store, read_json, write_json, write_md
 
@@ -47,22 +48,158 @@ def course_days(events: list) -> tuple[list[date], list[dict]]:
 
 
 def grade_per_course(groups: list) -> dict:
-    num = den = 0.0
-    parts = []
-    for g in groups if isinstance(groups, list) else []:
+    groups = groups if isinstance(groups, list) else []
+    rows = []                                        # one released score each
+    for gi, g in enumerate(groups):
         w = g.get("group_weight") or 0
-        sc = pp = 0.0
         for a in g.get("assignments", []):
             s = a.get("submission") or {}
-            if s.get("score") is None or not s.get("posted_at") or not (a.get("points_possible") or 0) > 0:
+            if s.get("score") is None or not s.get("posted_at") or "mitigating" in a.get("name", "").lower():
                 continue
-            if "mitigating" in a.get("name", "").lower():
-                continue
-            sc += s["score"]; pp += a["points_possible"]
-            parts.append({"name": a["name"], "score": s["score"], "points": a["points_possible"], "group": g["name"], "weight": w})
+            pp, assumed = a.get("points_possible") or 0, False
+            if not pp > 0:
+                # external tools (New Quizzes) report 0 possible points. An exam score on the 0–20 scale is still a
+                # grade; anything else with 0 points is a completion marker (score 0 or 1), not a grade.
+                if not (pruefung.kind(a.get("name"))[0] and 0 < s["score"] <= 20):
+                    continue
+                pp, assumed = 20.0, True
+            rows.append({"gi": gi, "w": w, "name": a["name"], "score": s["score"], "pp": pp, "assumed": assumed})
+    # an exam filed in a group without weight (seen: the mid-term under "Attendance") counts for the weighted group
+    # named like it – only if exactly one such group exists and it holds no released score itself
+    used = {r["gi"] for r in rows}
+    for r in rows:
+        k = pruefung.kind(r["name"])
+        if r["w"] > 0 or not k[0]:
+            continue
+        home = [i for i, g in enumerate(groups) if (g.get("group_weight") or 0) > 0 and i not in used
+                and pruefung._fits(k, pruefung.kind(g.get("name")))]
+        if len(home) == 1:
+            r.update(gi=home[0], w=groups[home[0]]["group_weight"], moved=True)
+    num = den = 0.0
+    parts = []
+    for gi, g in enumerate(groups):
+        mine = [r for r in rows if r["gi"] == gi]
+        w = next((r["w"] for r in mine), g.get("group_weight") or 0)
+        for r in mine:
+            parts.append({"name": r["name"], "score": r["score"], "points": r["pp"], "group": g["name"], "weight": w,
+                          **({"angenommen": True} if r["assumed"] else {})})
+        pp = sum(r["pp"] for r in mine)
         if w > 0 and pp > 0:
-            num += w * sc / pp; den += w
+            num += w * sum(r["score"] for r in mine) / pp; den += w
     return {"grade20": round(num / den * 20, 1) if den else None, "basis_weight": den, "parts": parts}
+
+
+MONTHS = {m: i + 1 for i, names in enumerate((("jan", "january", "januar"), ("feb", "february", "februar"), ("mar", "march", "märz", "maerz"),
+          ("apr", "april"), ("may", "mai"), ("jun", "june", "juni"), ("jul", "july", "juli"), ("aug", "august"),
+          ("sep", "sept", "september"), ("oct", "october", "okt", "oktober"), ("nov", "november"),
+          ("dec", "december", "dez", "dezember"))) for m in names}
+
+
+def event_date(title: str, posted: str | None) -> date | None:
+    """The day an announcement title names ("– 26 November", "3 December at …", "(24/11)"); year from the posting date.
+    None when the title names no day – then nothing is assumed."""
+    import re
+    try:
+        base = date.fromisoformat((posted or "")[:10])
+    except ValueError:
+        return None
+    t = title or ""
+    m = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\.?\s+([A-Za-zäÄ]{3,9})\b", t)
+    dm = (int(m.group(1)), MONTHS.get(m.group(2).lower())) if m and MONTHS.get(m.group(2).lower()) else None
+    if not dm:
+        m = re.search(r"\b([A-Za-zäÄ]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?\b", t)
+        dm = (int(m.group(2)), MONTHS.get(m.group(1).lower())) if m and MONTHS.get(m.group(1).lower()) else None
+    if not dm:
+        m = re.search(r"(?<![\d./])(\d{1,2})[./](\d{1,2})(?![\d/])", t)
+        dm = (int(m.group(1)), int(m.group(2))) if m else None
+    if not dm:
+        return None
+    for year in (base.year, base.year + 1):
+        try:
+            d = date(year, dm[1], dm[0])
+        except (ValueError, TypeError):
+            return None
+        if d >= base - timedelta(days=30):           # "24/11" posted in December means next year
+            return d
+    return None
+
+
+IN_CLASS = r"präsentier|präsentation|presentation|present\b|presenting|in der klasse|vor der klasse|im kurs|im unterricht|in class|in-class|workshop"
+
+
+def _dates_in_class(text: str, year: int) -> list[date]:
+    """Dates a text gives for something that happens IN class ("am 15.12.2026 in der Klasse präsentieren")."""
+    import re
+    out = []
+    for m in re.finditer(r"(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{4})?|(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)", text or ""):
+        around = text[max(0, m.start() - 30):m.start()] + " | " + text[m.end():m.end() + 45]
+        if not re.search(IN_CLASS, around, re.I):
+            continue
+        try:
+            out.append(date(int(m.group(4)), int(m.group(5)), int(m.group(6))) if m.group(4)
+                       else date(int(m.group(3) or year), int(m.group(2)), int(m.group(1))))
+        except ValueError:
+            pass
+    return out
+
+
+def class_date_notes(courses: list, tasks: list, exams: list, projekte: list, today: date) -> list[dict]:
+    """A date for something in class (presentation, exam) on a day without a session in the Canvas calendar is a
+    contradiction between two sources – shown, never silently resolved (seen: assignment text 15.12., classes 16./17.12.)."""
+    import re
+    by = {c["id"]: c for c in courses}
+    cand: list[tuple[int, date, str]] = []           # (course_id, day, what)
+    for t in tasks:
+        year = int((t.get("due") or str(today.year))[:4])
+        for d in _dates_in_class(t.get("action") or "", year):
+            if d.isoformat() != (t.get("due") or "")[:10]:
+                cand.append((t["course_id"], d, t.get("title") or ""))
+    for p in projekte:
+        for x in p.get("termine") or []:
+            if x.get("datum") and re.search(IN_CLASS, x.get("was") or "", re.I):
+                cand.append((p.get("course_id"), date.fromisoformat(x["datum"][:10]), p.get("titel") or ""))
+        for s_ in p.get("schritte") or []:
+            if s_.get("frist") and re.search(IN_CLASS, s_.get("text") or "", re.I):
+                cand.append((p.get("course_id"), date.fromisoformat(s_["frist"][:10]), p.get("titel") or ""))
+    for e in exams:
+        if e.get("datum") and not e.get("ungefaehr"):
+            cand.append((e["course_id"], date.fromisoformat(e["datum"]), e.get("art") or ""))
+    notes, seen = [], set()
+    for cid, d, what in cand:
+        c = by.get(cid)
+        if not c or (cid, d) in seen or d < today:
+            continue
+        days_all = sorted({datetime.fromisoformat(s_["start"]).date() for s_ in c.get("sessions", [])})
+        days = sorted({datetime.fromisoformat(s_["start"]).date() for s_ in c.get("sessions", []) if not s_.get("optional")})
+        if not days or not days[0] <= d <= days[-1] or d in days_all:
+            continue                                 # outside the teaching weeks (exam period) or a normal class day
+        seen.add((cid, d))
+        near = [x for x in days if x > d][:2] or [x for x in days if x < d][-1:]
+        nxt = ", ".join(f"{x:%d.%m.}" for x in near)
+        notes.append({"type": "hinweis", "art": "widerspruch", "course": c["name"], "datum": d.isoformat(),
+                      "title": f"{c['name']} – „{what}“: Für den {d:%d.%m.} ist etwas im Unterricht angesetzt, laut Canvas-Kalender "
+                               f"ist an dem Tag aber kein Unterricht. Nächste Sitzungen: {nxt} – bitte klären.",
+                      "title_en": f"{c['name']} – “{what}”: something in class is set for {d:%d %b}, but the Canvas calendar has "
+                                  f"no class that day. Sessions nearby: {nxt} – please check."})
+    return notes
+
+
+def erasmus_items(anns: list, today: date) -> list[dict]:
+    """Current Erasmus-relevant announcements: one per event (the newest reminder), none for events already over."""
+    import re
+    best: dict[str, dict] = {}
+    for a in anns:
+        if not (a.get("aktuell") and a.get("erasmus") and a.get("datum")) or a.get("fach") == "duplikat":
+            continue
+        if (today - date.fromisoformat(a["datum"])).days > 14:
+            continue
+        ev = event_date(a.get("titel") or "", a["datum"])
+        if ev and ev < today:
+            continue
+        k = " ".join(re.findall(r"[a-z0-9]+", re.sub(r"(?i)^\W*(final\s+)?reminder\W*", "", a.get("titel") or "").lower()))
+        if k not in best or a["datum"] > best[k]["datum"]:
+            best[k] = {**a, **({"event": ev.isoformat()} if ev else {})}
+    return sorted(best.values(), key=lambda a: a["datum"])
 
 
 def run(store: Store, today: date | None = None, log=print) -> dict:
@@ -74,6 +211,7 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
     att = (read_json(store.system("anwesenheit.json"), {}) or {})
     anns = read_json(store.system("announcements.json"), []) or []
     settings = read_json(store.system("settings.json"), {}) or {}
+    done = read_json(store.student("erledigt.json"), {}) or {}          # the user's ✓/✕
     lang = settings.get("language", "de")
     # Schicht 2: university calendar (holidays, exam weeks) – AI-extracted, optional
     kal = {}
@@ -123,16 +261,41 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
                               "action": act, "action_en": (actions.get(str(asg["id"])) or {}).get("en") or act, "due": due.isoformat() if due else None, "missing": missing,
                               "weight_group": grp["name"], "group_weight": grp.get("group_weight") or 0,
                               "link": asg.get("html_url")})
-        for ex in r.get("pruefungen", []):
+        cex = r.get("pruefungen", [])
+        for ex in cex:
             if cancelled(ex):
                 ex["entfaellt"] = True               # shown as a note on the course page, never as an exam
                 continue
+            ev = pruefung.written(ex, pruefung.candidates(ex, groups), now)
+            if ev:                                   # Canvas shows it is over (graded / hand-in date passed)
+                ex.update({"geschrieben": True, "canvas": ev["quelle"]})
+                if ev["note"]:
+                    ex["note"] = ev["note"]
+                if not ex.get("datum") and ev["datum"]:
+                    ex["datum"] = ev["datum"]
+        own = []
+        for ex in cex:
+            if ex.get("entfaellt"):
+                continue
+            ex["key"] = pruefung.key(cid, ex, cex)
+            mark = pruefung.status(done, ex["key"])
+            if mark:
+                ex["status"] = mark                  # ✓/✕ by the user: off every list, the chart and the briefing
+            if mark or ex.get("geschrieben"):
+                continue
             if ex.get("datum") and date.fromisoformat(ex["datum"]) >= today:
-                exams.append({"course_id": int(cid), "course": c["name"], **ex})
-            elif not ex.get("datum") and exam_weeks and "midterm" not in ex.get("art", "").lower() and not cancelled(ex):
-                # rule 6: no exact date -> approximate from the university calendar, clearly marked
+                own.append({"course_id": int(cid), "course": c["name"], **ex})
+            elif not ex.get("datum") and exam_weeks and not pruefung.is_midterm(ex.get("art")):
+                # rule 6: no exact date -> approximate from the university calendar, clearly marked.
+                # Never for mid-terms: they are held during the teaching weeks, not in the final exam period.
                 ex.update({"datum": exam_weeks[0], "ungefaehr": True, "zeitraum": [exam_weeks[0], exam_weeks[1]]})
-                exams.append({"course_id": int(cid), "course": c["name"], **ex})
+                own.append({"course_id": int(cid), "course": c["name"], **ex})
+        exams += own
+        for t in tasks:                              # a hand-in that IS the exam of that day counts once in the workload
+            if t["course_id"] == int(cid):
+                e = pruefung.task_exam(t["weight_group"], t["title"], t["due"], own)
+                if e:
+                    t["exam_key"] = e["key"]
         courses.append({"id": int(cid), "name": c["name"], "teachers": [t.get("display_name") for t in course.get("teachers") or []],
                         "days_total": total, "days_past": sum(1 for d in days if d <= today), "sessions": sessions,
                         "absent": absent, "rollcall_days": a.get("tage"), "absence_pct": pct, "buffer_days": buffer,
@@ -144,6 +307,7 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
 
     tasks.sort(key=lambda t: (t["due"] or "9999"))
     exams.sort(key=lambda e: e["datum"])
+    pruefung.spread(exams)
     # notices from messages (ki task "hinweise"): exam formats go to the exam, the rest becomes a warning
     notes = (read_json(store.system("hinweise.json"), {}) or {}).get("liste", [])
     cname = {int(c_id): c_["name"] for c_id, c_ in (st.get("courses") or {}).items()}
@@ -164,14 +328,20 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
         if h["art"] != "pruefungsformat" and (upcoming or (recent and (not d or date.fromisoformat(d) >= today))):
             active_notes.append({"type": "hinweis", "art": h["art"], "course": cname.get(h.get("course_id"), ""),
                                  "title": h["text"], "title_en": h.get("text_en"), "datum": d, "quelle": h.get("quelle")})
+    projekte = (read_json(store.system("projekte.json"), {}) or {}).get("projekte", [])
+    try:
+        active_notes += class_date_notes(courses, tasks, exams, projekte, today)
+    except (KeyError, ValueError, TypeError) as e:   # odd hand-made project data must never stop the run
+        log(f"  Termin-Abgleich übersprungen: {e!r}")
 
     # Belastung (next 10 weeks, Monday-based)
     monday = today - timedelta(days=today.weekday())
     load = []
     for w in range(10):
         ws, we = monday + timedelta(weeks=w), monday + timedelta(weeks=w, days=6)
-        items = [t for t in tasks if t["due"] and ws <= date.fromisoformat(t["due"][:10]) <= we]
-        exs = [e for e in exams if ws <= date.fromisoformat(e["datum"]) <= we]
+        items = [t for t in tasks if t["due"] and ws <= date.fromisoformat(t["due"][:10]) <= we
+                 and not done.get(f"task:{t['id']}") and not t.get("exam_key")]
+        exs = [e for e in exams if ws <= date.fromisoformat(e.get("verteilt") or e["datum"]) <= we]
         score = sum(2 if t["group_weight"] >= 15 else 1 for t in items) + 3 * len(exs)
         load.append({"week_start": ws.isoformat(), "score": score, "tasks": len(items), "exams": len(exs)})
 
@@ -186,10 +356,9 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
         elif t["due"] and (date.fromisoformat(t["due"][:10]) - today).days <= 1:
             warnings.append({"type": "due_soon", "course": t["course"], "action": t["action"], "action_en": t.get("action_en"), "due": t["due"]})
     warnings += active_notes
-    erasmus = [a for a in anns if a.get("aktuell") and a.get("erasmus") and a.get("datum") and
-               (today - date.fromisoformat(a["datum"])).days <= 14 and a.get("fach") != "duplikat"]
+    erasmus = erasmus_items(anns, today)
     for a in erasmus:
-        warnings.append({"type": "erasmus", "title": a["titel"], "link": a["link"]})
+        warnings.append({"type": "erasmus", "title": a["titel"], "link": a["link"], **({"datum": a["event"]} if a.get("event") else {})})
 
     days_sorted = sorted(all_days)
     sem_start = days_sorted[0] - timedelta(days=days_sorted[0].weekday()) if days_sorted else today

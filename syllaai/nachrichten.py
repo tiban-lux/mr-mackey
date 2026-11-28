@@ -58,18 +58,69 @@ def crawl_inbox(cv, store: Store, log=print) -> dict:
     return {"neu": neu, "gesamt": len(convs)}
 
 
+def _canvas_id(f: Path) -> int | None:
+    """canvas_id from the front matter of a stored announcement (first lines only)."""
+    try:
+        with open(f, encoding="utf-8") as fh:
+            for _ in range(12):
+                m = re.match(r"canvas_id:\s*(\d+)", fh.readline())
+                if m:
+                    return int(m.group(1))
+    except OSError:
+        pass
+    return None
+
+
 def recent_files(store: Store, since: str | None, limit: int = 40) -> list[Path]:
-    """New message files (Canvas inbox, school mail, announcements) since a timestamp (ISO) – input for the AI."""
+    """New message files (Canvas inbox, school mail, announcements) since a timestamp (ISO) – input for the AI.
+    Announcements of the info course (student guide) only if the filter kept them (wichtig/kalender): an event with
+    Erasmus points needs its time and room from the full text – the mail preview alone has neither (CEO talk, 26.11.)."""
     pats = ["3_kurse/*/nachrichten/*.md", "2_hochschule/*/nachrichten/*.md", "2_hochschule/*/mail/*.md",
             "3_kurse/*/ankuendigungen/*.md"]
+    keep = {a.get("id") for a in read_json(store.system("announcements.json"), []) or []
+            if isinstance(a, dict) and a.get("aktuell") and a.get("fach") in ("wichtig", "kalender")}
     out = []
-    for pat in pats:
+    for pat in pats + ["2_hochschule/*/student_guide/ankuendigungen/*.md"]:
         for f in store.root.glob(pat):
             try:
                 mt = datetime.fromtimestamp(f.stat().st_mtime).isoformat(timespec="seconds")
             except OSError:
                 continue
-            if not since or mt > since:
-                out.append((mt, f))
+            if since and mt <= since:
+                continue
+            if "student_guide" in f.parts and _canvas_id(f) not in keep:
+                continue
+            out.append((mt, f))
     out.sort(reverse=True)
     return [f for _, f in out[:limit]]
+
+
+ACCOUNT_MAIL = re.compile(r"(?i)\b(anmeldecode|bestätigungscode|verifizierungscode|verification code|security code|one[- ]time (code|pass)|einmalcode|"
+                          r"code lautet|your .{0,20}code is|new sign-?in to your|passwor[dt] (reset|zurück)|reset your password|"
+                          r"confirm your e-?mail|e-?mail[- ]adresse bestätigen)\b")
+CANVAS_MAIL = re.compile(r"(?i)view announcement|update your notification settings|benachrichtigungseinstellungen|"
+                         r"notifications@instructure|instructure\.com")
+
+
+def _norm_subject(s: str | None) -> str:
+    s = re.sub(r"(?i)^\s*((re|fw|fwd|aw|wg)\s*:\s*)+", "", s or "")
+    return " ".join(re.findall(r"[a-z0-9äöüß]+", s.lower()))
+
+
+def skip_mail(store: Store, m: dict) -> str | None:
+    """Why a school mail from the list view is NOT stored (None = keep it). The AI sorts mails into categories, but
+    two kinds slipped through as "prof"/"sonstiges" (28.11.): Canvas notification mails (the same announcement was then
+    reported twice) and login-code / account mails of other services (private, never study content)."""
+    if m.get("kategorie") in ("canvas_benachrichtigung", "werbung", "konto"):
+        return m["kategorie"]
+    text = f"{m.get('betreff') or ''}\n{m.get('vorschau') or ''}"
+    if ACCOUNT_MAIL.search(text):
+        return "konto"
+    if CANVAS_MAIL.search(f"{text}\n{m.get('von') or ''}"):
+        return "canvas_benachrichtigung"
+    subj = _norm_subject(m.get("betreff"))
+    if len(subj) >= 12:
+        for a in read_json(store.system("announcements.json"), []) or []:
+            if isinstance(a, dict) and _norm_subject(a.get("titel")) == subj:
+                return "canvas_benachrichtigung"     # Canvas already delivered this announcement in full
+    return None

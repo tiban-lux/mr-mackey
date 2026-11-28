@@ -59,6 +59,7 @@ The setup asks for the **full path** of the data folder (drag the folder into th
 | `syllaai status` | version, device, role, Claude Code, failed AI steps |
 | `syllaai update` | look for a new version now and install it (macOS) |
 | `syllaai ki --plan` | what the AI would do next (no call) |
+| `syllaai eval` | check what Mr. Mackey shows against your own confirmed test cases: hit rate in % + list of errors (no AI, no Canvas call) |
 | `syllaai setup` | setup again / add a device |
 | `syllaai uninstall` | remove Mr. Mackey from this computer (data kept) |
 
@@ -77,6 +78,15 @@ Canvas is read; Mr. Mackey writes only two things there, both your own: entries 
 (exams, important notices) and the renewal of your own access token. Nothing is ever submitted, posted or sent to
 teachers or classmates. The token stays on this computer (`~/.canvas_token`, never in the data folder).
 Claude gets read-only tools (mostly only `Read`) and only for the data folder. Briefings go only to your own channels.
+
+## Checking Mr. Mackey against the truth (`syllaai eval`)
+Mr. Mackey reads syllabi and messages with AI – it can be wrong. The eval tells you how often.
+- The test cases are **your** confirmed answers (deadlines, exam dates, announcements): `_system/eval_faelle.json` in your
+  data folder. They contain your course data, so they never leave your folder and are not part of this repository.
+- `syllaai eval` compares them with what the dashboard and the briefing currently show (including your ✓/✕ marks) and
+  prints the hit rate and every wrong answer with "right / Mr. Mackey says / problem". Exit code 1 while a case fails.
+- Case types: `frist`, `pruefung`, `ankuendigung`, `hinweis`, `warnung`, `note`, `aufgabentext` – fields are described at
+  the top of `syllaai/eval.py`. Add a case whenever you catch a mistake; it then stays caught.
 
 ## For developers
 Code: `syllaai/` · tests: `python -m unittest discover -s tests` (fake Claude, no subscription needed).
