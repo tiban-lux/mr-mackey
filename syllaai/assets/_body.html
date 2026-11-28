@@ -287,7 +287,7 @@ function course(id){const c=LAGE.courses.find(x=>x.id==id);if(!c)return overview
    ${c.pass_rules?`<div class="quote">${t().pass}: „${esc(c.pass_rules.wortlaut)}“ – ${esc(c.pass_rules.gilt_fuer)}</div>`:''}</div>
   <div class="panel"><div class="ph"><h3>${t().exams}</h3><span></span></div><ul class="dl">${c.exams.map(e=>{const k=ekey(e,c.id);
    if(e.entfaellt)return `<li class="empty" style="opacity:.7"><span class="t num">–</span><span>${esc(e.art)} · ${esc(e.format||'')}</span><span class="k">${t().ex_none}</span></li>`;
-   if(e.geschrieben||(e.datum&&!e.ungefaehr&&daysUntil(e.datum)<0))return `<li class="done"><span class="t num">${e.datum&&!e.ungefaehr?dm(e.datum):'✓'}</span><span>${esc(e.art)}${e.note?` · <b style="font-weight:500">${esc(e.note)}</b>`:''} · ${esc(e.format||'')}</span><span class="k">${e.geschrieben?t().ex_done:t().ex_past}</span></li>`;
+   if(e.geschrieben||(e.datum&&!e.ungefaehr&&daysUntil(e.datum)<0))return `<li class="${e.note?'':'done'}"><span class="t num"${e.note?' style="color:var(--muted)"':''}>${e.datum&&!e.ungefaehr?dm(e.datum):'✓'}</span><span${e.note?' style="color:var(--muted)"':''}>${esc(e.art)}${e.note?` · <b style="font-weight:600;color:var(--text)">${esc(e.note).replace(/\./g,t().dec)}</b>`:''} · ${esc(e.format||'')}</span><span class="k">${e.geschrieben?t().ex_done:t().ex_past}</span></li>`;
    return `<li class="${estOf(e,c.id)?'done':e.datum&&daysUntil(e.datum)>=0&&daysUntil(e.datum)<=14?'hot':''}"><span class="t num">${e.ungefaehr?t().ca:e.datum?dm(e.datum):'?'}</span><span>${esc(e.art)} · ${esc(e.format||'')}${(e.format_hinweise||[]).map(f=>`<small style="display:block;color:var(--muted)">ℹ️ ${esc(f)}</small>`).join('')}</span><span class="k">${e.ungefaehr?t().exweeks:e.datum?'':t().unknown}</span>${marks(k,short(c.name)+' · '+e.art)}</li>`}).join('')}</ul></div>
   <div class="panel"><div class="ph"><h3>${t().sessions}</h3><span>${c.days_total-c.days_past?(c.days_total-c.days_past)+' '+t().daysW:''}</span></div><ul class="sess" style="list-style:none">${up.map(s=>{const k='sess:'+c.id+':'+s.start;return `<li class="${s.optional?'opt':''} ${stOf(k)?'done':''}"><span class="num">${wd(s.start)} ${dm(s.start)}</span><span class="num">${hm(s.start)}</span><span>${esc(s.room||'')}${s.optional?' · '+t().optional:''}${s.note?' · '+esc(s.note):''}</span>${marks(k,short(c.name)+' · '+t().session+' '+dm(s.start))}</li>`}).join('')||`<li class="empty">${t().no_more} · ${t().per_cal}</li>`}</ul></div>
  </section>
@@ -482,7 +482,7 @@ if(location.protocol.startsWith('http')){stand().then(s=>{if(s)BASE=s});
  setInterval(async()=>{const s=await stand();if(!s){if(++LOST>=2)connBanner(true);return}
   if(LOST>=2){connBanner(false);LOST=0;location.reload();return}LOST=0;
   if(!BASE){BASE=s;return}
-  if(s.status&&s.status!==BASE.status){BASE.status=s.status;loadST()}
+  if(s.status&&s.status!==BASE.status&&!location.hash.includes('/ueben')&&!location.hash.includes('check/')){BASE.status=s.status;loadST()}
   const changed=s.code!==BASE.code||(s.ende&&s.ende!==BASE.ende&&!s.laeuft)||(s.daten&&s.daten!==BASE.daten&&!s.laeuft);
   if(changed&&!location.hash.includes('/ueben')&&!location.hash.includes('check/'))location.reload()},30000)}
 window.addEventListener('hashchange',()=>{if(!location.hash.includes('/ueben'))S=null;render()});render();loadP();loadST();

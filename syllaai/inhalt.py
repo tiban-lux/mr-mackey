@@ -20,6 +20,7 @@ SKIP_KEYS = {
     "due", "datum", "von", "bis", "zeit", "frist", "sprachen", "language", "ui_tr", "inhalt_tr", "kanal", "lauf", "ki",
     "quellen", "quelle_datei", "code", "wortlaut", "title", "kommentare", "zeitraum", "zeitraeume", "weights",
     "gewichte_syllabus", "load", "beleg", "von_ki", "fp", "grade_parts", "action_en",
+    "key", "exam_key", "status", "canvas", "note", "verteilt", "event",      # technical exam fields (0.5.0), never shown as prose
 }
 CHUNK = 80
 

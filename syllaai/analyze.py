@@ -104,13 +104,18 @@ def event_date(title: str, posted: str | None) -> date | None:
     except ValueError:
         return None
     t = title or ""
-    m = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\.?\s+([A-Za-zäÄ]{3,9})\b", t)
-    dm = (int(m.group(1)), MONTHS.get(m.group(2).lower())) if m and MONTHS.get(m.group(2).lower()) else None
+    dm = None
+    for m in re.finditer(r"\b(\d{1,2})(?:st|nd|rd|th)?\.?\s+([A-Za-zäÄ]{3,9})\b", t):      # "26 November"
+        if MONTHS.get(m.group(2).lower()):
+            dm = (int(m.group(1)), MONTHS[m.group(2).lower()])
+            break
     if not dm:
-        m = re.search(r"\b([A-Za-zäÄ]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?\b", t)
-        dm = (int(m.group(2)), MONTHS.get(m.group(1).lower())) if m and MONTHS.get(m.group(1).lower()) else None
+        for m in re.finditer(r"\b([A-Za-zäÄ]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?\b", t):      # "November 26"
+            if MONTHS.get(m.group(1).lower()):
+                dm = (int(m.group(2)), MONTHS[m.group(1).lower()])
+                break
     if not dm:
-        m = re.search(r"(?<![\d./])(\d{1,2})[./](\d{1,2})(?![\d/])", t)
+        m = re.search(r"\(\s*(\d{1,2})[./](\d{1,2})\.?\s*\)", t)                           # "(24/11)" – only in brackets
         dm = (int(m.group(1)), int(m.group(2))) if m else None
     if not dm:
         return None

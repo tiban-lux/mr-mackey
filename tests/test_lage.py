@@ -221,7 +221,9 @@ class TestErasmus(unittest.TestCase):
         self.assertEqual(analyze.event_date("Ice Skating Evening (24/11)", "2026-11-16"), date(2026, 11, 24))
         self.assertEqual(analyze.event_date("Info Sessions – 3 December at the Rotunda", "2026-11-20"), date(2026, 12, 3))
         self.assertEqual(analyze.event_date("Town hall 12 January", "2026-12-20"), date(2027, 1, 12))
+        self.assertEqual(analyze.event_date("Top 10 tips for finals – 26 November", "2026-11-20"), date(2026, 11, 26))
         self.assertIsNone(analyze.event_date("Social Impact Project - Follow up", "2026-11-02"))
+        self.assertIsNone(analyze.event_date("Handbook version 1.5 published", "2026-11-02"))          # not a date
 
     def test_past_event_and_repeated_reminders(self):
         anns = [self.ann(1, "REMINDER: CEO Talks – 26 November", "2026-11-20"), self.ann(2, "REMINDER: CEO Talks – 26 November", "2026-11-25"),
