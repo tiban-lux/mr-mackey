@@ -82,6 +82,59 @@ details.req summary{cursor:pointer;color:var(--text);font-size:12px} details.req
 .lcards .ph{gap:14px;align-items:flex-start} .lcards .ph span{text-align:right;max-width:55%}
 .lcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 @media (max-width:720px){.chap .row{grid-template-columns:26px 1fr auto}.chap .row .hide-s{display:none}.qcard{padding:18px}}
+.nrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.nrc{cursor:pointer;display:flex;flex-direction:column;gap:12px} .nrc:hover{border-color:var(--line-2)} .nrc .ph{margin-bottom:0}
+.nr3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nr3>div{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-width:0}
+.nr3 .l{font-size:11px;color:var(--faint)} .nr3 .v{font-size:20px;font-weight:500;margin-top:2px;letter-spacing:-.3px} .nr3 .d{font-size:10.5px;color:var(--faint);margin-top:1px}
+.rg{position:relative;height:50px}
+.rg .tr{position:absolute;left:0;right:0;top:16px;height:12px;border-radius:6px;background:var(--panel-2);overflow:hidden;border:1px solid var(--line)}
+.rg .sf{position:absolute;left:0;top:0;bottom:0;background:var(--kc,var(--accent))}
+.rg .po{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,transparent 0 4px,var(--muted) 4px 5.5px);opacity:.42}
+.rg .tk{position:absolute;top:13px;height:18px;width:1px;background:var(--faint);opacity:.8}
+.rg .tk.p{background:var(--text);width:2px;top:11px;height:22px;opacity:1;margin-left:-1px}
+.rg .tl{position:absolute;top:34px;font-size:10px;color:var(--faint);transform:translateX(-50%);font-family:"Geist Mono",monospace}
+.rg .tl.p{color:var(--text)}
+.rg .pg{position:absolute;top:0;transform:translateX(-50%);font-size:10.5px;color:var(--text);white-space:nowrap;font-weight:500}
+.rg .pm{position:absolute;top:13px;height:18px;width:0;border-left:2px dotted var(--text);margin-left:-1px}
+.rg.sm{height:14px} .rg.sm .tr{top:1px} .rg.sm .tk.p{top:-3px;height:20px}
+.lgd{display:flex;gap:14px;font-size:11px;color:var(--faint);flex-wrap:wrap;align-items:center}
+.lgd i{display:inline-block;width:14px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--kc,var(--accent))}
+.lgd i.po{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--muted) 3px 4.5px);opacity:.6;border:1px solid var(--line-2)}
+.lgd i.pl{width:2px;height:12px;background:var(--text);border-radius:0}
+.lgd i.of{background:repeating-linear-gradient(135deg,var(--panel-2) 0 3px,var(--line-2) 3px 5px);border:1px solid var(--line-2)}
+.lgd i.as{background:color-mix(in srgb,var(--kc,var(--accent)) 38%,var(--panel-2))}
+.wb{display:flex;gap:2px;height:22px}
+.wb .sg{position:relative;border-radius:3px;background:var(--panel-2);overflow:hidden;min-width:5px;border:1px solid var(--line)}
+.wb .sg i{position:absolute;top:0;bottom:0;background:var(--kc,var(--accent))} .wb .sg i.as{background:color-mix(in srgb,var(--kc,var(--accent)) 38%,var(--panel-2))}
+.wl{display:flex;gap:2px;margin-top:5px} .wl span{min-width:5px;font-size:10.5px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px} .wl span.fk{color:var(--text)}
+.wb .sg.of{background:repeating-linear-gradient(135deg,var(--panel-2) 0 4px,var(--line-2) 4px 6px)}
+.wb .sg.fk{border-color:var(--text)}
+.nrk{font-size:13.5px;line-height:1.5} .nrk b{font-weight:600} .nrk small{display:block;color:var(--faint);font-size:11.5px;margin-top:2px}
+.nrk.good{color:#17b26a} .nrk.bad{color:var(--accent)}
+.nra{border:1px solid var(--line-2);border-radius:var(--r);padding:16px 18px;background:var(--panel-2)}
+.nra .q{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nra select{background:var(--panel);color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:5px 8px;font:13px Geist,sans-serif;max-width:100%}
+.nra .a{font-size:32px;font-weight:500;margin:12px 0 4px;letter-spacing:-.6px} .nra .a small{font-size:14px;color:var(--muted);font-weight:400;letter-spacing:0} .nra .a .pre{font-size:15px;color:var(--muted);font-weight:400;letter-spacing:0;margin-right:4px}
+.nra select,.nrin input{color-scheme:dark}
+.nra .e{font-size:12.5px;color:var(--muted);max-width:760px} .nra .e+.e{margin-top:4px}
+.nra.good .a{color:#17b26a} .nra.bad .a{color:var(--accent)}
+.nrt td{white-space:normal;vertical-align:middle} .nrt td.nm small{display:block;color:var(--faint);font-size:11px;margin-top:2px}
+.nrt tr.fk td{background:var(--panel-2)} .nrt td.in{min-width:250px}
+.nrin{display:flex;gap:10px;align-items:center}
+.nrin input[type=number]{width:74px;background:var(--panel-2);border:1px solid var(--line-2);border-radius:6px;color:var(--text);padding:5px 6px;font:13px "Geist Mono",monospace;text-align:right}
+.nrin input[type=number].fix{border-color:var(--line);color:var(--muted);background:transparent}
+.nrin input[type=range]{flex:1;min-width:90px;accent-color:var(--kc,var(--accent))}
+.nrin button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px} .nrin button:hover{color:var(--text)}
+.tag2.as{color:var(--text);border-color:var(--muted)} .tag2.rl{color:var(--accent);border-color:var(--accent-line)}
+.zc{display:flex;gap:8px;flex-wrap:wrap}
+.zc span{border:1px solid var(--line-2);border-radius:8px;padding:7px 11px;font-size:12px;color:var(--muted);background:var(--panel-2)} .zc b{color:var(--text);font-weight:500;margin-right:6px}
+.zc span.no{opacity:.55} .zc span.no em{text-decoration:line-through;font-style:normal} .zc span.ok em{color:#17b26a;font-style:normal} .zc span.on{border-color:var(--text)}
+.gaps{list-style:none;display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted)}
+.gaps li{display:grid;grid-template-columns:22px 1fr;align-items:start}
+.gaps li:before{content:"?";width:15px;height:15px;line-height:15px;text-align:center;border:1px solid var(--muted);border-radius:50%;font-size:10px;color:var(--text);margin-top:1px}
+.kpi.click{cursor:pointer}
+.gaps li.more{grid-template-columns:1fr}.gaps li.more:before{display:none}.zc em{font-style:normal}
 </style>
 </head>
 <body>
@@ -172,6 +225,56 @@ Object.assign(T.de,{ex_none:'findet nicht statt',ex_past:'vorbei',ex_done:'gesch
  next_ev:(x,n)=>`Nächstes: <b>${x}</b> ${n===0?'heute':n===1?'morgen':'in '+n+' Tagen'}`,load_note:'Kurve = Schätzung: Frist 5 Tage, Prüfung 10 Tage Vorbereitung',lg_dead:'Frist',lg_exam:'Prüfung',in_d:n=>n===0?'heute':n===1?'morgen':`in ${n} Tagen`});
 Object.assign(T.en,{ex_none:'does not take place',ex_past:'past',ex_done:'written',nodue:'no date',no_more:'No more classes',per_cal:'per Canvas calendar',conn_lost:'Connection to Mr. Mackey lost – open the “Mr. Mackey” desktop icon to continue.',chk_h:'Submission check',chk_pick:'Which file to check?',chk_nofolder:'no course folder',chk_none:'No own files found in this course.',chk_go:'Check',chk_res:'Result',chk_run:'Claude is checking the file … (~1 min)',chk_never:'Not checked yet – pick a file on the left.',chk_ready:'ready to submit',chk_notready:'not ready yet',chk_missing:'Missing',chk_risk:'Risks',chk_ok:'Done',fb_h:'Teacher feedback',fb_pattern:'pattern found',fb_thin:'not enough for patterns yet',fb_plus:'Strengths',fb_minus:'Weaknesses',fb_tip:'Next time',probe:'Mock exam',probe_res:'Mock exam result',probe_nofmt:'Format unknown – mixed questions',refresh:'Refresh',refreshing:'loading … (up to a few minutes)',wa_fix:'WhatsApp unreachable → open web.whatsapp.com in Chrome and scan the QR code with your phone (WhatsApp → Linked devices)',tok_fix:'Canvas token could not be renewed → run “syllaai setup” once',own_h:'Your files',own_open:'click = open',run_fail:'Last run failed',run_token:'Canvas token invalid/expired – create a new one: syllaai setup',ki_none:'Claude Code not found – AI steps paused',ki_fail:n=>`AI: ${n} step${n>1?'s':''} failed – will retry`,ch_started:'Chapters started',ch_started_d:'practised at least once',exam_l:'Exam',band_ex:'Exam weeks',band_hol:'Holidays',band_ap:n=>`+ ${n} finals without exact date`,ready:'Readiness',r1:'just started',r2:'building up',r3:'doing well',r4:'ready',thisweek_l:'This week',status_l:'Status',ontrack:'on track',behind:'behind',catchup:'catch up / free',rev_week:'Review, weakest first',probe_on:'Mock exam',wk_from:'from',practice_now:'Practise now',ca:'approx.',exweeks:'11–22 Jan (exam weeks)',result_w:q=>q>=.8?'Solid.':q>=.5?'Getting there – shaky cards come back soon.':'Still shaky – these cards come back tomorrow.',plan_h:(a,d)=>`Study plan to ${a} · ${d}`,plan_ics:'Add to calendar (.ics)',plan_art:{erst:'Learn',wdh:'Review',probe:'Mock exam'},plan_all:'all chapters, exam format',plan_late:'catch up',plan_more:n=>`Show full plan (${n} days)`,plan_less:'Show less',plan_rule:'Weekly goals instead of fixed days – plan your own time · more as the exam gets closer · busy weeks get less · last week: review + mock exam',projects:'Projects',proj_sub:(n,d,a)=>`${n} group projects · ${d} of ${a} steps done`,p_art:'Type',p_share:'Weight',p_topic:'Topic',p_team:'Team',p_dates:'Dates',p_next:'Next step',p_req:'Requirements',p_unk:'Unknown',p_src:'Source',p_all:'all done',unknown_s:'unknown',session:'Session',m_done:'done',m_drop:'dismissed',m_undo:'undo',m_list:'Done / dismissed',load_s2:(a,b)=>`day by day · ${a} – ${b}`,heute:'Today',peak:(d,n)=>`Peak load around <b>${d}</b> – <em>in ${n} days</em>`,peak_now:d=>`Peak load <em>now</em> (${d})`,
  next_ev:(x,n)=>`Next: <b>${x}</b> ${n===0?'today':n===1?'tomorrow':'in '+n+' days'}`,load_note:'Curve = estimate: deadline 5 days, exam 10 days of preparation',lg_dead:'Deadline',lg_exam:'Exam',in_d:n=>n===0?'today':n===1?'tomorrow':`in ${n} days`});
+Object.assign(T.de,{nr:'Notenrechner',nr_sub:'Was brauche ich noch? · Skala 0–20, bestanden ab 10',nr_now:'Bisher',nr_now_d:'Schnitt der benoteten Teile',nr_safe:'Sicher',nr_safe_d:'wenn alles Offene 0 wäre',nr_max:'Höchstens',nr_max_d:'wenn alles Offene 20 wäre',
+ nr_known:p=>`${p} % der Note benotet`,nr_proj:'Prognose',nr_q1:'Was brauche ich in',nr_q2:'für',nr_pass:'bestehen',nr_min:'mind.',
+ nr_a_open:(p,w)=>`in „${p}“ (${w} % der Note) – wenn die anderen offenen Teile so ausgehen wie unten eingestellt.`,
+ nr_a_rule:m=>`Rechnerisch würde weniger reichen – der Syllabus verlangt in diesem Teil aber mindestens ${m} / 20.`,
+ nr_a_safe:'schon sicher',nr_a_safe_d:(p,z)=>`Mit den Annahmen unten reicht in „${p}“ sogar 0 für ${z}.`,
+ nr_a_no:'nicht erreichbar',nr_a_no_d:(p,m)=>`Selbst 20 / 20 in „${p}“ ergibt höchstens ${m} – mit den Annahmen unten. Andere Teile höher ansetzen oder ein niedrigeres Ziel wählen.`,
+ nr_all:(z,w,v)=>`Ohne Annahmen: Für ${z} brauchst du über alles Offene (${w} % der Note) im Schnitt ${v} / 20.`,
+ nr_all_safe:z=>`Ohne Annahmen: ${z} ist schon sicher – egal, wie der Rest ausgeht.`,nr_all_no:(z,m)=>`Ohne Annahmen: ${z} ist nicht mehr erreichbar – höchstens ${m}.`,
+ nr_done:'Alles benotet',nr_done_d:'Endnote aus den freigegebenen Noten',nr_parts:'Teile der Note',nr_th:['Teil','Gewicht','Note (0–20)','Beitrag zur Endnote'],
+ nr_s:{benotet:'benotet',teilweise:'teilweise benotet',verdeckt:'bewertet, Note noch nicht freigegeben',offen:'offen'},
+ nr_assumed:'deine Annahme',nr_default:'Annahme',nr_reset:'Annahmen zurücksetzen',nr_rule_tag:m=>`mind. ${m} laut Syllabus`,nr_old:'frühere Abgabe',
+ nr_targets:'Alle Ziele auf einen Blick',nr_t_avg:v=>`Ø ${v} im Rest`,nr_t_safe:'sicher',nr_t_no:'nicht mehr möglich',nr_t_done:'erreicht',nr_t_miss:'verfehlt',
+ nr_gaps:'Was noch unbekannt ist',nr_nogaps:'Nichts – Gewichte und Noten sind eindeutig.',nr_none:'Für diesen Kurs sind keine Gewichte bekannt – der Rechner kann nichts berechnen.',
+ nr_like:v=>`wenn der Rest wie bisher läuft (Ø ${v})`,nr_liket:'wenn der Rest genau das Ziel trifft',nr_mine:'mit deinen Annahmen',
+ nr_c_open:(z,p,v)=>`Für ${z}: in „${p}“ mind. <b>${v}</b> / 20`,nr_c_safe:z=>`✓ ${z} ist schon sicher`,nr_c_no:(z,m)=>`${z} ist nicht mehr erreichbar – höchstens ${m}`,
+ nr_c_avg:(z,v,w)=>`Über alles Offene (${w} %): im Schnitt ${v} / 20`,nr_c_fsafe:(z,p)=>`Für ${z} reicht in „${p}“ sogar 0`,nr_c_fno:(z,p,m)=>`Für ${z} reicht „${p}“ allein nicht – höchstens ${m}`,
+ nr_c_zero:(z,v)=>`Noch nichts benotet. Für ${z}: im Schnitt <b>${v}</b> / 20 über alle Teile`,nr_c_done:v=>`Alles benotet – Endnote <b>${v}</b> / 20`,nr_more:n=>`+ ${n} weitere im Rechner`,
+ nr_lg:['sicher','noch möglich','10 = bestanden'],nr_lg2:['benotet','deine Annahme','offen'],nr_rulequote:'Bestehensgrenze laut Syllabus',nr_att:'Fehlzeit über der Grenze',nr_src:'Gewichte aus dem Syllabus',
+ nr_how:'So wird gerechnet: Endnote = Summe aus Gewicht × Note aller Teile. „Sicher“ zählt nur freigegebene Noten. Nötige Noten werden aufgerundet.',
+ g_keine_gewichte:()=>'Keine Gewichte gefunden – weder in Canvas noch im Syllabus.',g_quelle_syllabus:()=>'Canvas hat keine Gewichte. Sie stammen aus dem Syllabus, Noten sind nach Namen zugeordnet.',
+ g_gewichte_summe:a=>`Die Gewichte ergeben ${a} % statt 100 % – gerechnet wird auf dieser Basis.`,g_ohne_gewicht:a=>`„${a}“ ist benotet, liegt aber in einer Gruppe ohne Gewicht – nicht eingerechnet.`,
+ g_regel_ohne_teil:()=>'Die Bestehensgrenze aus dem Syllabus passt zu keinem Teil der Notentabelle – bitte Wortlaut lesen.',g_verdeckt:a=>`„${a}“: schon bewertet, die Note ist noch nicht freigegeben.`,
+ g_vorlaeufig:a=>`„${a}“: hier kommen noch Noten dazu – der Stand ist vorläufig.`,g_veraltet:a=>`„${a}“: Die Note gehört zu einer früheren Abgabe. Deine neue Abgabe ist noch nicht bewertet.`,
+ g_skala_angenommen:a=>`„${a}“: Canvas nennt keine Höchstpunktzahl – als Note von 20 gerechnet.`,g_unter_grenze:(a,b,c)=>`„${a}“: ${b} / 20 liegt unter der Mindestnote ${c} aus dem Syllabus.`,
+ g_pruefung_ohne_gewicht:a=>`Die Prüfung „${a}“ steht im Syllabus, hat aber kein Gewicht in der Notentabelle – sie ist nicht eingerechnet.`});
+Object.assign(T.en,{nr:'Grade calculator',nr_sub:'What do I still need? · scale 0–20, pass from 10',nr_now:'So far',nr_now_d:'average of the graded parts',nr_safe:'Safe',nr_safe_d:'if everything open ended at 0',nr_max:'At most',nr_max_d:'if everything open ended at 20',
+ nr_known:p=>`${p} % of the grade is in`,nr_proj:'Forecast',nr_q1:'What do I need in',nr_q2:'to reach',nr_pass:'pass',nr_min:'at least',
+ nr_a_open:(p,w)=>`in “${p}” (${w} % of the grade) – if the other open parts end as set below.`,
+ nr_a_rule:m=>`By the numbers less would do – but the syllabus asks for at least ${m} / 20 in this part.`,
+ nr_a_safe:'already safe',nr_a_safe_d:(p,z)=>`With the assumptions below even 0 in “${p}” is enough for ${z}.`,
+ nr_a_no:'out of reach',nr_a_no_d:(p,m)=>`Even 20 / 20 in “${p}” gives ${m} at most – with the assumptions below. Raise the other parts or pick a lower target.`,
+ nr_all:(z,w,v)=>`Without assumptions: for ${z} you need an average of ${v} / 20 across everything open (${w} % of the grade).`,
+ nr_all_safe:z=>`Without assumptions: ${z} is already safe – whatever happens in the rest.`,nr_all_no:(z,m)=>`Without assumptions: ${z} is out of reach – ${m} at most.`,
+ nr_done:'Everything graded',nr_done_d:'final grade from the released grades',nr_parts:'Parts of the grade',nr_th:['Part','Weight','Grade (0–20)','Share of final grade'],
+ nr_s:{benotet:'graded',teilweise:'partly graded',verdeckt:'marked, grade not released yet',offen:'open'},
+ nr_assumed:'your assumption',nr_default:'assumption',nr_reset:'Reset assumptions',nr_rule_tag:m=>`min. ${m} per syllabus`,nr_old:'earlier hand-in',
+ nr_targets:'All targets at a glance',nr_t_avg:v=>`avg ${v} in the rest`,nr_t_safe:'safe',nr_t_no:'no longer possible',nr_t_done:'reached',nr_t_miss:'missed',
+ nr_gaps:'What is still unknown',nr_nogaps:'Nothing – weights and grades are clear.',nr_none:'No weights are known for this course – nothing to calculate.',
+ nr_like:v=>`if the rest goes as so far (avg ${v})`,nr_liket:'if the rest lands exactly on the target',nr_mine:'with your assumptions',
+ nr_c_open:(z,p,v)=>`For ${z}: at least <b>${v}</b> / 20 in “${p}”`,nr_c_safe:z=>`✓ ${z} is already safe`,nr_c_no:(z,m)=>`${z} is out of reach – ${m} at most`,
+ nr_c_avg:(z,v,w)=>`Across everything open (${w} %): an average of ${v} / 20`,nr_c_fsafe:(z,p)=>`For ${z} even 0 in “${p}” is enough`,nr_c_fno:(z,p,m)=>`For ${z} “${p}” alone is not enough – ${m} at most`,
+ nr_c_zero:(z,v)=>`Nothing graded yet. For ${z}: an average of <b>${v}</b> / 20 across all parts`,nr_c_done:v=>`Everything graded – final grade <b>${v}</b> / 20`,nr_more:n=>`+ ${n} more in the calculator`,
+ nr_lg:['safe','still possible','10 = pass'],nr_lg2:['graded','your assumption','open'],nr_rulequote:'Pass rule per syllabus',nr_att:'Absence above the limit',nr_src:'Weights from the syllabus',
+ nr_how:'How it is calculated: final grade = sum of weight × grade of all parts. “Safe” counts released grades only. Needed grades are rounded up.',
+ g_keine_gewichte:()=>'No weights found – neither in Canvas nor in the syllabus.',g_quelle_syllabus:()=>'Canvas has no weights. They come from the syllabus; grades are matched by name.',
+ g_gewichte_summe:a=>`The weights add up to ${a} % instead of 100 % – calculated on that basis.`,g_ohne_gewicht:a=>`“${a}” is graded but sits in a group without weight – not included.`,
+ g_regel_ohne_teil:()=>'The pass rule from the syllabus fits none of the parts in the grade table – please read the wording.',g_verdeckt:a=>`“${a}”: already marked, the grade is not released yet.`,
+ g_vorlaeufig:a=>`“${a}”: more grades to come here – provisional.`,g_veraltet:a=>`“${a}”: the grade belongs to an earlier hand-in. Your new one is not marked yet.`,
+ g_skala_angenommen:a=>`“${a}”: Canvas gives no maximum – counted as a grade out of 20.`,g_unter_grenze:(a,b,c)=>`“${a}”: ${b} / 20 is below the minimum of ${c} from the syllabus.`,
+ g_pruefung_ohne_gewicht:a=>`The exam “${a}” is in the syllabus but has no weight in the grade table – it is not included.`});
 /* extra UI languages: Claude translates the English UI once (template with {0} placeholders) */
 function uiTemplate(){const o={};for(const[k,v] of Object.entries(T.en)){if(typeof v==='function'){try{o[k]={fn:String(v('{0}','{1}','{2}','{3}'))}}catch(e){}}else o[k]={v}}return o}
 Object.entries(LAGE.ui_tr||{}).forEach(([lg,tr])=>{const d={...T.en};Object.entries(tr).forEach(([k,x])=>{if(x&&typeof x==='object'&&'fn' in x)d[k]=(...a)=>String(x.fn).replace(/\{(\d)\}/g,(m,i)=>a[i]??'');else if(x&&typeof x==='object'&&'v' in x){let v=x.v;const o=T.en[k];if(o&&typeof o==='object'&&typeof v==='string'){try{v=JSON.parse(v)}catch(e){return}}if(Array.isArray(o)&&(!Array.isArray(v)||v.length!==o.length))return;if(o&&typeof o==='object'&&(typeof v!=='object'||!v))return;d[k]=v}});T[lg]=d});
@@ -246,8 +349,9 @@ function overview(){const C=LAGE.courses,hc=C.filter(hot),open=TK().filter(x=>!x
  <section class="grid2e">
   <div class="panel"><div class="ph"><h3>${t().att_h}</h3><span>${t().att_s}</span></div><div class="bars">${sorted.map(c=>bar(short(c.name),c.absence_pct,30,15,hot(c),c.absence_pct==null?'–':num(c.absence_pct)+' %')).join('')}</div>
    <div class="legend"><span><i style="background:var(--accent)"></i>${t().from15}</span><span><i style="background:var(--muted);width:1px;height:10px"></i>${t().limit15}</span></div></div>
-  <div class="panel"><div class="ph"><h3>${t().grd_h}</h3><span>${t().grd_s}</span></div><div class="bars">${sorted.map(c=>bar(short(c.name),c.grade20,20,10,c.grade20!=null&&c.grade20<10,c.grade20==null?'–':num(c.grade20))).join('')}</div>
-   <div class="legend"><span>${t().nograde}</span></div></div>
+  <div class="panel"><div class="ph"><h3>${t().grd_h}</h3><span>${t().grd_s}</span></div><div class="bars">${sorted.map(c=>{if(!nrHas(c))return bar(short(c.name),c.grade20,20,10,c.grade20!=null&&c.grade20<10,c.grade20==null?'–':num(c.grade20));const st=NR.stand(c.noten.teile);
+    return `<div class="bar" style="cursor:pointer" onclick="location.hash='course/${c.id}/noten'"><span class="n">${esc(short(c.name))}</span>${nrRange(st,true)}<span class="num" style="text-align:right;color:var(--muted)">${st.bisher20==null?'–':g1(st.bisher20)}</span></div>`}).join('')}</div>
+   <div class="lgd" style="margin-top:10px"><span><i></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span><span>${t().nograde}</span></div></div>
  </section>
  <section class="grid2">
   <div class="panel"><div class="ph"><h3>${t().courses}</h3><span>${t().click}</span></div><table><thead><tr>${t().th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
@@ -263,7 +367,9 @@ function deadlines(){const miss=TK().filter(x=>x.missing),open=TK().filter(x=>!x
 function attendance(){const s=[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0));
  return hdr(t().attendance,t().att_s)+`<div class="panel"><table><thead><tr><th>${t().th[0]}</th><th>${t().absence}</th><th>${t().buffer}</th><th>${t().consequence}</th></tr></thead><tbody>
  ${s.map(c=>`<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num">${c.absent??'–'} / ${c.days_total} · ${num(c.absence_pct)} %</td><td>${c.buffer_days===0?`<span class="pill hot">0</span>`:`<span class="pill">${c.buffer_days}</span>`}</td><td class="m wrap">${esc((c.absence_rule||{}).folge||'–')}</td></tr>`).join('')}</tbody></table></div>`}
-function grades(){return hdr(t().grades,t().grd_s)+`<div class="panel"><table><thead><tr><th>${t().th[0]}</th><th>${t().grade}</th><th>${t().basis}</th></tr></thead><tbody>
+function grades(){if(!LAGE.courses.some(c=>c.noten))return gradesOld();
+ return hdr(t().grades,t().nr_sub)+`<div class="lgd"><span><i></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span></div><div class="nrg">${LAGE.courses.map(c=>nrCard(c)).join('')}</div>`}
+function gradesOld(){return hdr(t().grades,t().grd_s)+`<div class="panel"><table><thead><tr><th>${t().th[0]}</th><th>${t().grade}</th><th>${t().basis}</th></tr></thead><tbody>
  ${LAGE.courses.map(c=>`<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num">${c.grade20==null?'–':num(c.grade20)+' /20'}</td><td class="m wrap">${c.grade_parts.map(p=>`${esc(p.name)} ${p.score}/${p.points}`).join(' · ')||t().notyet}</td></tr>`).join('')}</tbody></table></div>`}
 function course(id){const c=LAGE.courses.find(x=>x.id==id);if(!c)return overview();const r=c.absence_rule||{};
  const tasks=LAGE.tasks.filter(x=>x.course_id===c.id),now=new Date();const up=c.sessions.filter(s=>new Date(s.start)>now).slice(0,8);
@@ -272,9 +378,10 @@ function course(id){const c=LAGE.courses.find(x=>x.id==id);if(!c)return overview
  <section class="kpis">
   <div class="panel kpi ${hot(c)?'hot':''}"><div class="l">${t().absence}</div><div class="v num">${c.absence_pct==null?'–':num(c.absence_pct)+' %'}</div><div class="d">${c.absent??'–'} / ${c.days_total} ${t().daysW}</div></div>
   <div class="panel kpi ${c.buffer_days===0?'hot':''}"><div class="l">${t().buffer}</div><div class="v num">${c.buffer_days??'–'} ${c.buffer_days===1?t().day:t().daysW}</div><div class="d">${t().limit15}</div></div>
-  <div class="panel kpi"><div class="l">${t().grade}</div><div class="v num">${c.grade20==null?'–':num(c.grade20)}</div><div class="d">${c.grade20==null?t().notyet:'/20'}</div></div>
+  <div class="panel kpi ${c.noten?'click':''}" ${c.noten?`onclick="location.hash='course/${c.id}/noten'"`:''}><div class="l">${t().grade}</div><div class="v num">${c.grade20==null?'–':num(c.grade20)}</div><div class="d">${nrHas(c)?`${t().nr_safe} ${gdn(c.noten.sicher20)} · ${t().nr_max} ${gdn(c.noten.max20)}`:c.grade20==null?t().notyet:'/20'}</div></div>
   <div class="panel kpi"><div class="l">${t().next_class}</div><div class="v num" style="font-size:20px">${c.next_class?wd(c.next_class.start)+' '+dm(c.next_class.start):t().no_more}</div><div class="d">${c.next_class?hm(c.next_class.start)+' · '+esc(c.next_class.room||''):t().per_cal}</div></div>
  </section>
+ ${nrCard(c,true)}
  ${PROJ.projekte.filter(p=>p.course_id===c.id).map(projCard).join('')}
  ${eigenPanel(c.id)}
  ${feedbackPanel(c.id)}
@@ -292,6 +399,130 @@ function course(id){const c=LAGE.courses.find(x=>x.id==id);if(!c)return overview
   <div class="panel"><div class="ph"><h3>${t().sessions}</h3><span>${c.days_total-c.days_past?(c.days_total-c.days_past)+' '+t().daysW:''}</span></div><ul class="sess" style="list-style:none">${up.map(s=>{const k='sess:'+c.id+':'+s.start;return `<li class="${s.optional?'opt':''} ${stOf(k)?'done':''}"><span class="num">${wd(s.start)} ${dm(s.start)}</span><span class="num">${hm(s.start)}</span><span>${esc(s.room||'')}${s.optional?' · '+t().optional:''}${s.note?' · '+esc(s.note):''}</span>${marks(k,short(c.name)+' · '+t().session+' '+dm(s.start))}</li>`}).join('')||`<li class="empty">${t().no_more} · ${t().per_cal}</li>`}</ul></div>
  </section>
  <div class="panel"><div class="ph"><h3>${t().other}</h3><span></span></div><ul style="list-style:none;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)">${c.peer_review?`<li>${t().peer}: ${esc(c.peer_review)}</li>`:''}${c.other.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div>`}
+/* ---------- Notenrechner: was ist sicher, was ist noch möglich, was brauche ich? ----------
+   The two formulas between the markers are the same as in syllaai/noten.py (stand, noetig) – tests/test_noten.py
+   runs both on the same data. Everything else here only draws. */
+/*NR:START*/
+const NR={
+ r2:v=>Math.round(v*100)/100,
+ auf1:v=>Math.ceil(v*10-1e-6)/10,
+ xv:(x,i)=>{const v=x?x[i]:null;return v==null||v===''||isNaN(+v)?null:+v},
+ stand(T,x){const W=T.reduce((a,q)=>a+q.gewicht,0);
+  if(W<=0)return{gewicht:0,sicher20:null,max20:null,bisher20:null,offen_gewicht:0,bekannt_gewicht:0,prognose20:null};
+  let S=0,O=0,K=0,P=0,voll=true;
+  T.forEach((q,i)=>{const w=q.gewicht,b=q.bekannt,r=q.anteil||0,xi=NR.xv(x,i);S+=w*b*r;K+=w*b;O+=w*(1-b);
+   if(xi!=null&&b>=1)P+=w*xi/20;else{P+=w*b*r;if(b<1){if(xi==null)voll=false;else P+=w*(1-b)*xi/20}}});
+  return{gewicht:NR.r2(W),sicher20:NR.r2(S/W*20),max20:NR.r2((S+O)/W*20),bisher20:K>0?NR.r2(S/K*20):null,offen_gewicht:NR.r2(O),bekannt_gewicht:NR.r2(K),prognose20:voll?NR.r2(P/W*20):null}},
+ noetig(T,ziel,f,x){const W=T.reduce((a,q)=>a+q.gewicht,0);if(W<=0)return{status:'fertig',noetig20:null,max20:null,regel:false};
+  let basis=0,offen=0,mind=0;
+  T.forEach((q,i)=>{const w=q.gewicht,b=q.bekannt,r=q.anteil||0,xi=NR.xv(x,i);
+   if(f==null){basis+=w*b*r;offen+=w*(1-b)}
+   else if(i===f){basis+=w*b*r;offen+=w*(1-b);mind=q.mind20||0}
+   else if(xi!=null&&b>=1)basis+=w*xi/20;
+   else basis+=w*b*r+w*(1-b)*(xi||0)/20});
+  const best=(basis+offen)/W*20;
+  if(offen<=1e-9)return{status:'fertig',noetig20:null,max20:NR.r2(best),regel:false};
+  const roh=(ziel/20*W-basis)/offen*20;
+  if(roh>20+1e-6)return{status:'unmoeglich',noetig20:null,max20:NR.r2(best),regel:false};
+  const regel=mind>roh+1e-6,br=Math.max(roh,mind);
+  if(br<=1e-6)return{status:'sicher',noetig20:0,max20:NR.r2(best),regel:false};
+  return{status:'offen',noetig20:NR.auf1(br),max20:NR.r2(best),regel}}};
+/*NR:END*/
+const NRZ=[10,12,14,16,18];
+const g1=v=>v==null?'–':(Math.round(v*10+1e-9)/10).toFixed(1).replace('.',t().dec);            /* one decimal */
+const gx=v=>v==null?'–':String(Math.round(v*100)/100).replace('.',t().dec);                     /* exact (14,75) */
+const gdn=v=>v==null?'–':(Math.floor(v*10+1e-6)/10).toFixed(1).replace('.',t().dec);           /* never shown too high */
+const zn=z=>z===10?`10 (${t().nr_pass})`:String(z);
+let NRS={};try{NRS=JSON.parse(localStorage.getItem('sylla_nr')||'{}')||{}}catch(e){}
+const nrSave=()=>{try{localStorage.setItem('sylla_nr',JSON.stringify(NRS))}catch(e){}};
+const nrC=id=>LAGE.courses.find(q=>q.id==id);
+const nrHas=c=>!!(c&&c.noten&&c.noten.teile&&c.noten.teile.length);
+function nrSt(c){const s=NRS[c.id]||(NRS[c.id]={});if(!NRZ.includes(s.z))s.z=10;if(!s.x||typeof s.x!=='object')s.x={};return s}
+function nrF(c){const s=nrSt(c),i=c.noten.teile.findIndex(q=>q.name===s.f&&q.bekannt<1);return i>=0?i:c.noten.fokus}
+/* assumptions by part index: the user's own values; open parts without one get the default
+   (average of what is graded so far – nothing graded yet: exactly the target) */
+function nrX(c,z){const s=nrSt(c),b=NR.stand(c.noten.teile).bisher20,d=b!=null?b:z,x={};
+ c.noten.teile.forEach((q,i)=>{const u=s.x[q.name];if(u!=null&&u!==''&&!isNaN(+u))x[i]=+u;else if(q.bekannt<1)x[i]=d});return x}
+const nrOwnV=(c,q)=>{const u=nrSt(c).x[q.name];return u!=null&&u!==''&&!isNaN(+u)};
+const nrOwn=c=>c.noten.teile.some(q=>nrOwnV(c,q));
+function nrRange(st,small,noPg){if(st.sicher20==null)return '';const p=v=>Math.max(0,Math.min(100,v/20*100)),pg=noPg?null:st.prognose20;
+ return `<div class="rg ${small?'sm':''}">${!small&&pg!=null?`<span class="pg" style="left:${Math.max(9,Math.min(91,p(pg)))}%">${t().nr_proj} ${g1(pg)}</span>`:''}
+  <div class="tr"><span class="sf" style="width:${p(st.sicher20)}%"></span><span class="po" style="left:${p(st.sicher20)}%;width:${p(st.max20-st.sicher20)}%"></span></div>
+  ${!small&&pg!=null?`<span class="pm" style="left:${p(pg)}%"></span>`:''}
+  ${(small?[10]:NRZ).map(z=>`<span class="tk ${z===10?'p':''}" style="left:${p(z)}%"></span>${small?'':`<span class="tl ${z===10?'p':''}" style="left:${p(z)}%">${z}</span>`}`).join('')}</div>`}
+const nr3=st=>`<div><div class="l">${t().nr_now}</div><div class="v num">${st.bisher20==null?'–':g1(st.bisher20)}</div><div class="d">${t().nr_now_d}</div></div>
+ <div><div class="l">${t().nr_safe}</div><div class="v num">${gdn(st.sicher20)}</div><div class="d">${t().nr_safe_d}</div></div>
+ <div><div class="l">${t().nr_max}</div><div class="v num">${gdn(st.max20)}</div><div class="d">${t().nr_max_d}</div></div>`;
+function nrWb(c,x,f){return `<div class="wb">${c.noten.teile.map((q,i)=>{const ov=nrOwnV(c,q)&&q.bekannt>=1,xi=NR.xv(x,i),
+  so=ov?0:q.bekannt*(q.anteil||0)*100,as=ov?xi/20*100:(q.bekannt<1&&xi!=null?(1-q.bekannt)*xi/20*100:0);
+  return `<div class="sg ${q.bekannt<1?'of':''} ${i===f?'fk':''}" style="flex:${q.gewicht} 1 0" title="${esc(q.name)} · ${gx(q.gewicht)} % · ${t().nr_s[q.status]||''}"><i style="left:0;width:${so}%"></i><i class="as" style="left:${so}%;width:${as}%"></i></div>`}).join('')}</div><div class="wl">${c.noten.teile.map((q,i)=>`<span class="${i===f?'fk':''}" style="flex:${q.gewicht} 1 0" title="${esc(q.name)}">${q.gewicht>=10?`${gx(q.gewicht)} % · ${esc(q.name)}`:''}</span>`).join('')}</div>`}
+function nrGap(l){const f=t()['g_'+l.art];return f?f(esc(l.posten||l.teil||l.pruefung||(l.summe!=null?gx(l.summe):'')),l.note20!=null?gx(l.note20):'',l.mind20!=null?gx(l.mind20):''):esc(l.art)}
+function nrGaps(c,max){const g=(c.noten||{}).luecken||[];if(!g.length)return max?'':`<p class="empty">${t().nr_nogaps}</p>`;
+ const sh=max?g.slice(0,max):g;return `<ul class="gaps">${sh.map(l=>`<li><span>${nrGap(l)}</span></li>`).join('')}${g.length>sh.length?`<li class="more st">${t().nr_more(g.length-sh.length)}</li>`:''}</ul>`}
+/* the one sentence of the card */
+function nrKey(c){const n=c.noten,s=nrSt(c),z=s.z,f=nrF(c),x=nrX(c,z),all=NR.noetig(n.teile,z,null),st=NR.stand(n.teile);
+ if(all.status==='fertig')return{cls:st.sicher20>=z?'good':'bad',h:t().nr_c_done(gx(st.sicher20))};
+ if(all.status==='sicher')return{cls:'good',h:t().nr_c_safe(zn(z))};
+ if(all.status==='unmoeglich')return{cls:'bad',h:t().nr_c_no(zn(z),gdn(all.max20))};
+ const avg=t().nr_c_avg(zn(z),g1(all.noetig20),gx(st.offen_gewicht));
+ if(!st.bekannt_gewicht&&!nrOwn(c))return{cls:'',h:t().nr_c_zero(zn(z),g1(all.noetig20))};
+ if(f==null)return{cls:'',h:avg};
+ const how=nrOwn(c)?t().nr_mine:(st.bisher20!=null?t().nr_like(gx(st.bisher20)):t().nr_liket),r=NR.noetig(n.teile,z,f,x),p=esc(n.teile[f].name);
+ const h=r.status==='offen'?t().nr_c_open(zn(z),p,g1(r.noetig20)):r.status==='sicher'?t().nr_c_fsafe(zn(z),p):t().nr_c_fno(zn(z),p,gdn(r.max20));
+ return{cls:r.status==='unmoeglich'?'bad':'',h:`${h}<small>${how} · ${avg}</small>`}}
+function nrCard(c,own){if(!c.noten)return '';const ttl=own?t().nr:esc(c.name),go=`onclick="location.hash='course/${c.id}/noten'"`;
+ if(!nrHas(c))return `<div class="panel nrc" ${go}><div class="ph"><h3>${ttl}</h3><span></span></div><p class="empty">${t().nr_none}</p>${nrGaps(c,2)}</div>`;
+ const n=c.noten,s=nrSt(c),st=NR.stand(n.teile,nrX(c,s.z)),k=nrKey(c);
+ return `<div class="panel nrc" ${go}><div class="ph"><h3>${ttl}</h3><span>${t().nr_known(Math.round(st.bekannt_gewicht/st.gewicht*100))}</span></div>
+  <div class="nr3">${nr3(st)}</div>${nrRange(st,false,!nrOwn(c))}<p class="nrk ${k.cls}">${k.h}</p>${nrGaps(c,2)}</div>`}
+function nrAns(c){const n=c.noten,s=nrSt(c),z=s.z,f=nrF(c),x=nrX(c,z),all=NR.noetig(n.teile,z,null),st=NR.stand(n.teile);
+ const selZ=`<select onchange="nrZ(${c.id},this.value)">${NRZ.map(q=>`<option value="${q}" ${q===z?'selected':''}>${zn(q)}</option>`).join('')}</select>`;
+ if(f==null){const ok=st.sicher20>=z;return `<div class="nra ${ok?'good':'bad'}"><div class="q">${t().nr_done} · ${t().nr_q2} ${selZ}</div><div class="a num">${gx(st.sicher20)} <small>/ 20 · ${ok?t().nr_t_done:t().nr_t_miss}</small></div><div class="e">${t().nr_done_d}</div></div>`}
+ const r=NR.noetig(n.teile,z,f,x),q=n.teile[f],p=esc(q.name);
+ const selF=`<select onchange="nrFk(${c.id},this.value)">${n.teile.map((o,i)=>o.bekannt<1?`<option value="${i}" ${i===f?'selected':''}>${esc(o.name)} (${gx(o.gewicht)} %)</option>`:'').join('')}</select>`;
+ const head=`<div class="q">${t().nr_q1} ${selF} ${t().nr_q2} ${selZ}?</div>`;
+ const allT=all.status==='offen'?t().nr_all(zn(z),gx(st.offen_gewicht),g1(all.noetig20)):all.status==='sicher'?t().nr_all_safe(zn(z)):all.status==='unmoeglich'?t().nr_all_no(zn(z),gdn(all.max20)):'';
+ if(r.status==='offen')return `<div class="nra">${head}<div class="a"><span class="pre">${t().nr_min}</span><span class="num">${g1(r.noetig20)}</span> <small>/ 20</small></div><div class="e">${t().nr_a_open(p,gx(q.gewicht))}${r.regel?' '+t().nr_a_rule(gx(q.mind20)):''}</div><div class="e">${allT}</div></div>`;
+ if(r.status==='sicher')return `<div class="nra good">${head}<div class="a">${t().nr_a_safe}</div><div class="e">${t().nr_a_safe_d(p,zn(z))}</div><div class="e">${allT}</div></div>`;
+ return `<div class="nra bad">${head}<div class="a">${t().nr_a_no}</div><div class="e">${t().nr_a_no_d(p,gdn(r.max20))}</div><div class="e">${allT}</div></div>`}
+function nrChips(c){const n=c.noten,s=nrSt(c),st=NR.stand(n.teile);return `<div class="zc">${NRZ.map(z=>{const r=NR.noetig(n.teile,z,null);
+  const txt=r.status==='offen'?t().nr_t_avg(g1(r.noetig20)):r.status==='sicher'?t().nr_t_safe:r.status==='unmoeglich'?t().nr_t_no:(st.sicher20>=z?t().nr_t_done:t().nr_t_miss);
+  return `<span class="${r.status==='unmoeglich'?'no':r.status==='sicher'?'ok':''} ${z===s.z?'on':''}" style="cursor:pointer" onclick="nrZ(${c.id},${z})"><b>${zn(z)}</b><em>${txt}</em></span>`}).join('')}</div>`}
+const nrPts=(c,i,x)=>{const n=c.noten,q=n.teile[i],W=NR.stand(n.teile).gewicht,xi=NR.xv(x,i),ov=nrOwnV(c,q)&&q.bekannt>=1;
+ const v=ov?q.gewicht*xi/20:q.gewicht*q.bekannt*(q.anteil||0)+(q.bekannt<1&&xi!=null?q.gewicht*(1-q.bekannt)*xi/20:0);
+ return `${gx(v/W*20)} <span style="color:var(--faint)">/ ${gx(q.gewicht/W*20)}</span>`};
+const nrTags=(c,i)=>{const q=c.noten.teile[i];return (nrOwnV(c,q)?` <span class="tag2 as">${t().nr_assumed}</span>`:q.bekannt<1?` <span class="tag2">${t().nr_default}</span>`:'')+(q.mind20?` <span class="tag2 rl">${t().nr_rule_tag(gx(q.mind20))}</span>`:'')};
+const nrBtn=(c,i)=>nrOwnV(c,c.noten.teile[i])?`<button title="${t().m_undo}" onclick="nrClr(${c.id},${i})">↺</button>`:'';
+function nrRow(c,i,f,x){const q=c.noten.teile[i],open=q.bekannt<1,own=nrOwnV(c,q),val=open||own?x[i]:q.note20,ev=`data-nr="${i}" oninput="nrIn(${c.id},${i},this.value,this)"`;
+ const det=q.posten.map(p=>`${esc(p.name)} ${gx(p.score)} / ${gx(p.points)}${p.veraltet?` (${t().nr_old})`:''}`).join(' · ');
+ return `<tr class="${i===f?'fk':''}"><td class="c nm">${esc(q.name)}<span id="nrtg${i}">${nrTags(c,i)}</span><small>${t().nr_s[q.status]||''}${det?' · '+det:''}</small></td><td class="num m">${gx(q.gewicht)} %</td>
+  <td class="in"><div class="nrin">${open?`<input type="range" min="0" max="20" step="0.25" value="${val}" ${ev}>`:''}<input type="number" class="${open||own?'':'fix'}" min="0" max="20" step="0.25" value="${val==null?'':val}" ${ev}><span id="nrb${i}">${nrBtn(c,i)}</span></div></td>
+  <td class="num" id="nrc${i}">${nrPts(c,i,x)}</td></tr>`}
+function nrPage(id){const c=nrC(id);if(!c||!c.noten)return course(id);const n=c.noten;
+ const head=`<a class="back" href="#grades">← ${t().grades}</a>`+hdr(esc(c.name),`${t().nr} · ${t().nr_sub}`)+tabs(c.id,'noten');
+ if(!nrHas(c))return head+`<div class="panel"><p class="empty" style="margin-bottom:10px">${t().nr_none}</p>${nrGaps(c)}</div>`;
+ const s=nrSt(c),f=nrF(c),x=nrX(c,s.z),st=NR.stand(n.teile,x);
+ return head+`<div class="panel" style="display:flex;flex-direction:column;gap:14px"><div id="nr-ans">${nrAns(c)}</div><div class="nr3">${nr3(st)}</div>
+   <div><div id="nr-rg">${nrRange(st)}</div><div class="lgd"><span><i></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span></div></div></div>
+  <div class="panel"><div class="ph"><h3>${t().nr_parts}</h3><span><button class="btn ghost sm" onclick="nrReset(${c.id})">↺ ${t().nr_reset}</button></span></div>
+   <div id="nr-wb">${nrWb(c,x,f)}</div><div class="lgd" style="margin:8px 0 10px"><span><i></i>${t().nr_lg2[0]}</span><span><i class="as"></i>${t().nr_lg2[1]}</span><span><i class="of"></i>${t().nr_lg2[2]}</span>${n.quelle==='syllabus'?`<span>${t().nr_src}</span>`:''}</div>
+   <table class="nrt"><thead><tr>${t().nr_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${n.teile.map((q,i)=>nrRow(c,i,f,x)).join('')}</tbody></table>
+   <p class="st" style="margin-top:12px">${t().nr_how}</p></div>
+  <section class="grid2e"><div class="panel"><div class="ph"><h3>${t().nr_targets}</h3><span></span></div><div id="nr-zc">${nrChips(c)}</div></div>
+   <div class="panel"><div class="ph"><h3>${t().nr_gaps}</h3><span>${n.luecken.length||''}</span></div>${nrGaps(c)}
+    ${n.regel&&n.regel.wortlaut?`<div class="quote">${t().nr_rulequote}: „${esc(n.regel.wortlaut)}“${n.regel.gilt_fuer?' – '+esc(n.regel.gilt_fuer):''}</div>`:''}
+    ${c.absence_status==='ueber'&&(c.absence_rule||{}).folge?`<div class="quote">${t().nr_att} (${num(c.absence_pct)} %): ${esc(c.absence_rule.folge)}</div>`:''}</div></section>`}
+/* live: sliders change numbers without rebuilding the inputs */
+function nrUp(c){const n=c.noten,s=nrSt(c),f=nrF(c),x=nrX(c,s.z),st=NR.stand(n.teile,x),set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
+ set('nr-ans',nrAns(c));set('nr-rg',nrRange(st));set('nr-wb',nrWb(c,x,f));set('nr-zc',nrChips(c));
+ n.teile.forEach((q,i)=>{set('nrc'+i,nrPts(c,i,x));set('nrtg'+i,nrTags(c,i));set('nrb'+i,nrBtn(c,i))})}
+function nrIn(id,i,v,el){const c=nrC(id);if(!c)return;const s=nrSt(c),q=c.noten.teile[i];v=String(v).replace(',','.');
+ if(v===''||isNaN(+v))delete s.x[q.name];else s.x[q.name]=Math.max(0,Math.min(20,+v));nrSave();
+ if(s.x[q.name]!=null)document.querySelectorAll(`[data-nr="${i}"]`).forEach(e=>{if(e!==el)e.value=s.x[q.name]});nrUp(c)}
+function nrClr(id,i){const c=nrC(id);if(!c)return;delete nrSt(c).x[c.noten.teile[i].name];nrSave();render(false)}
+function nrReset(id){const c=nrC(id);if(!c)return;const s=nrSt(c);s.x={};delete s.f;nrSave();render(false)}
+function nrZ(id,z){const c=nrC(id);if(!c)return;nrSt(c).z=+z;nrSave();render(false)}
+function nrFk(id,i){const c=nrC(id);if(!c)return;nrSt(c).f=c.noten.teile[+i].name;nrSave();render(false)}
 /* ---------- Gruppenprojekte: Teilschritte + Fortschritt ---------- */
 const pkey=(p,s)=>'proj:'+p.id+':'+s.id;
 function projStats(p){const st=p.schritte.map(s=>stOf(pkey(p,s)));const drop=st.filter(x=>x==='verworfen').length,done=st.filter(x=>x==='erledigt').length,tot=p.schritte.length-drop;
@@ -381,7 +612,8 @@ function record(id,ok){const r=P.karten[id]||{box:0,richtig:0,falsch:0};
  const d=new Date();d.setDate(d.getDate()+(ok?INTV[r.box]:0));r.faellig=isoD(d);r.zuletzt=new Date().toISOString().slice(0,19);P.karten[id]=r;
  if(SRV)fetch('/api/antwort',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({karte:id,ok})}).then(x=>x.json()).then(x=>{if(!x.fehler){delete x.karte;P.karten[id]=x}}).catch(()=>{});
  else{try{localStorage.setItem('sylla_lern',JSON.stringify(P))}catch(e){}}}
-function tabs(id,act){if(!LERN.kurse[id])return '';return `<div class="tabs"><a href="#course/${id}" class="${act==='over'?'on':''}">${t().tab_over}</a><a href="#course/${id}/lernen" class="${act==='lernen'?'on':''}">${t().learn}</a></div>`}
+function tabs(id,act){const c=nrC(id),hasN=!!(c&&c.noten),hasL=!!LERN.kurse[id];if(!hasN&&!hasL)return '';
+ return `<div class="tabs"><a href="#course/${id}" class="${act==='over'?'on':''}">${t().tab_over}</a>${hasN?`<a href="#course/${id}/noten" class="${act==='noten'?'on':''}">${t().nr}</a>`:''}${hasL?`<a href="#course/${id}/lernen" class="${act==='lernen'?'on':''}">${t().learn}</a>`:''}</div>`}
 function natToggle(k){const i=natIdx(k);if(i<0)return '';const n=LANGN[LERN.muttersprache]||LERN.muttersprache.toUpperCase();
  return `<div class="lang"><button class="${NAT?'':'on'}" onclick="setNat(false)">${esc(LANGN[k.sprachen[0]]||k.sprachen[0])}</button><button class="${NAT?'on':''}" onclick="setNat(true)">${esc(t().nat_on(n))}</button></div>`}
 const saveNote=()=>`<span class="meta" style="font-size:11px;color:var(--faint)">${SRV?'✓ '+t().saved_srv:t().saved_loc}</span>`;
@@ -465,7 +697,7 @@ document.addEventListener('keydown',e=>{if(!S||!location.hash.includes('/ueben')
 function render(top=true){KEYS=[];[...LAGE.tasks,...LAGE.warnings].forEach(x=>{if(x.action_de===undefined)x.action_de=x.action;if(x.action_de!=null)x.action=(L==='en'&&x.action_en)?x.action_en:x.action_de});document.documentElement.lang=L;setA(A);const h=location.hash.replace('#','');const pt=h.split('/');
  nav(pt[0]==='course'?'course/'+pt[1]:h);
  const m=document.getElementById('main');
- m.innerHTML=pt[0]==='check'?checkPage(pt[1]):pt[0]==='course'?(pt[2]==='lernen'?courseLernen(pt[1]):pt[2]==='ueben'?practice(pt[1],pt[3]):course(pt[1])):h==='deadlines'?deadlines():h==='attendance'?attendance():h==='grades'?grades():h==='lernen'?lernOverview():h==='projekte'?projekte():overview();
+ m.innerHTML=pt[0]==='check'?checkPage(pt[1]):pt[0]==='course'?(pt[2]==='noten'?nrPage(pt[1]):pt[2]==='lernen'?courseLernen(pt[1]):pt[2]==='ueben'?practice(pt[1],pt[3]):course(pt[1])):h==='deadlines'?deadlines():h==='attendance'?attendance():h==='grades'?grades():h==='lernen'?lernOverview():h==='projekte'?projekte():overview();
  m.insertAdjacentHTML('beforeend',`<div class="foot">Mr. Mackey · ${t().foot} ${LAGE.attendance_stand?dm(LAGE.attendance_stand):'–'} · privat</div>`);if(top)window.scrollTo(0,0);if(pt[0]==='check')loadCheck(pt[1])}
 /* refresh: button + automatic reload when a new run finished (not while practising) */
 let RUN_END=(LAGE.lauf||{}).ende||null;
