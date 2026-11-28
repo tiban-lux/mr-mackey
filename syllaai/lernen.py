@@ -125,8 +125,9 @@ def _daily_load(lage: dict, days: list[date], skip_exam_course: int | None, done
     """Estimated preparation load per day (deadlines 5 days, exams 10 days ahead). Ignores ✓/✕ items."""
     load = {d: 0.0 for d in days}
     items = [(date.fromisoformat(t["due"][:10]), 2 if (t.get("group_weight") or 0) >= 15 else 1, PREP_TASK)
-             for t in lage.get("tasks", []) if t.get("due") and not t.get("missing") and not done.get(f"task:{t['id']}")]
-    items += [(date.fromisoformat(e["datum"]), 3, PREP_EXAM) for e in lage.get("exams", [])
+             for t in lage.get("tasks", []) if t.get("due") and not t.get("missing") and not done.get(f"task:{t['id']}")
+             and not t.get("exam_key")]                 # the hand-in of an exam day is counted with the exam
+    items += [(date.fromisoformat(e.get("verteilt") or e["datum"]), 3, PREP_EXAM) for e in lage.get("exams", [])
               if e.get("datum") and e.get("course_id") != skip_exam_course]
     for due, w, P in items:
         for k in range(P):

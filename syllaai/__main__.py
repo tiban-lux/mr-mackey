@@ -5,6 +5,7 @@
     python -m syllaai run              # full run: Canvas -> contents -> filter -> AI -> analysis -> dashboard
     python -m syllaai app              # local program: dashboard + learning, saves progress
     python -m syllaai ki [--plan]      # AI pipeline only (--plan: show what would be done)
+    python -m syllaai eval             # check the current data against the confirmed test cases
     python -m syllaai update           # check for a new version now and install it (macOS)
 
 Several devices can share one cloud data folder: only the device with role "haupt" fetches Canvas and
@@ -304,6 +305,9 @@ def main(argv=None) -> int:
     s = sub.add_parser("setup")
     s.add_argument("--answers", help="JSON file with answers (non-interactive)")
     sub.add_parser("status")
+    s = sub.add_parser("eval", help="check Mr. Mackey against the confirmed test cases (hit rate + errors)")
+    s.add_argument("--datei", help="other case file (default: _system/eval_faelle.json in the data folder)")
+    s.add_argument("--json", action="store_true", help="machine-readable output")
     sub.add_parser("update", help="check for a new version now and install it")
     sub.add_parser("crawl")
     sub.add_parser("content")
@@ -394,6 +398,15 @@ def main(argv=None) -> int:
         from . import dashboard
         print(f"✓ {dashboard.build(store)}")
         return 0
+    if a.cmd == "eval":
+        from . import eval as evalmod
+        try:
+            rep = evalmod.run(store.root, a.datei)
+        except FileNotFoundError as e:
+            print(e)
+            return 1
+        print(json.dumps(rep, ensure_ascii=False, indent=1) if a.json else evalmod.bericht(rep))
+        return 0 if rep["richtig"] == rep["gesamt"] else 1
     if a.cmd == "analyze":
         from . import analyze
         analyze.run(store)

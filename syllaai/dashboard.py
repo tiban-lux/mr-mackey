@@ -43,15 +43,8 @@ def page(store: Store) -> str:
     lern = {"muttersprache": lage.get("language", "en"), "kurse": {str(k): v for k, v in kurse.items()}}
     head = (ASSETS / "_head.html").read_text(encoding="utf-8")
     body = (ASSETS / "_body.html").read_text(encoding="utf-8")
-    proj = read_json(store.system("projekte.json"), {}) or {}
-    proj.setdefault("projekte", [])
-    teams = read_json(store.raw("groups.json"), []) or []
-    for p in proj["projekte"]:          # team from Canvas groups (measured) beats "unknown"
-        g = next((t for t in teams if t.get("course_id") == p.get("course_id") and t.get("mitglieder")), None)
-        if g and not p.get("team"):
-            p["team"] = g["mitglieder"]
-            p["team_quelle"] = f"Canvas-Gruppe „{g['name']}“"
-            p["unbekannt"] = [u for u in p.get("unbekannt", []) if u.lower() != "team"]
+    from . import projekte
+    proj = projekte.laden(store)        # team from Canvas groups (measured) beats "unknown"
     settings = read_json(store.system("settings.json"), {}) or {}
     sprachen = settings.get("sprachen") or [settings.get("language", "en")] + (["en"] if settings.get("language") != "en" else [])
     ui_tr = {l: read_json(store.system(f"ui_{l}.json")) for l in sprachen if l not in ("de", "en")}

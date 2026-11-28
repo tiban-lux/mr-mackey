@@ -118,9 +118,10 @@ def make_handler(store: Store):
                 if self.headers.get("X-SyllaAI"):          # only the page's own fetch carries it
                     PAGE_SEEN["t"] = _t.time()
                 last = read_json(store.system("letzter_lauf.json"), {}) or {}
-                lage_p = store.system("lage.json")
+                lage_p, done_p = store.system("lage.json"), store.student("erledigt.json")
                 self._json({"ende": last.get("ende"), "laeuft": RUN_STATE["laeuft"], "code": CODE,
                             "daten": int(lage_p.stat().st_mtime) if lage_p.exists() else 0,
+                            "status": int(done_p.stat().st_mtime) if done_p.exists() else 0,   # ✓/✕ changed elsewhere
                             "fenster_vor": int(_t.time() - PAGE_SEEN["t"]) if PAGE_SEEN["t"] else None})
             elif route == "/oeffnen":
                 # open one of the student's OWN files with the system app (PowerPoint, Word, Obsidian …) –
@@ -255,6 +256,13 @@ def make_handler(store: Store):
                 with lock:
                     path = store.student("erledigt.json")
                     data = read_json(path, {}) or {}
+                    # A window that was opened before a mark was set elsewhere (other device, Claude) still shows the
+                    # item as open. Its click must not replace the newer mark and its note (23.11.: "sent by mail"
+                    # became a bare "verworfen"). The page says what it believed ("war"); if that is outdated,
+                    # nothing is written and the page gets the current entry.
+                    cur = data.get(key) if isinstance(data.get(key), dict) else None
+                    if "war" in d and (cur or {}).get("status") != d["war"]:
+                        return self._json({"ok": False, "konflikt": True, "aktuell": cur})
                     if status:
                         data[key] = {"status": status, "zeit": datetime.now().isoformat(timespec="seconds"),
                                      "text": str(d.get("text") or "")[:300]}

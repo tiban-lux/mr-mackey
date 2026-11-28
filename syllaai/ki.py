@@ -314,6 +314,23 @@ def _strip_html(s: str | None) -> str:
     return re.sub(r"[ \t]+", " ", re.sub(r"\n\s*\n+", "\n", s)).strip()
 
 
+def same_notice(a: dict, b: dict) -> bool:
+    """Two notices about the same thing: same kind, same day, same course (or one without course) and mostly the same
+    words – or literally the same entry."""
+    if (a.get("quelle"), a.get("art"), a.get("text")) == (b.get("quelle"), b.get("art"), b.get("text")):
+        return True
+    if a.get("art") != b.get("art") or a.get("datum") != b.get("datum"):
+        return False
+    ca, cb = a.get("course_id"), b.get("course_id")
+    if ca and cb and ca != cb:
+        return False
+    stop = {"der", "die", "das", "am", "im", "in", "und", "ist", "vom", "von", "für", "fuer", "heute", "the", "a", "of", "on", "is", "to", "and"}
+    wa, wb = ({w for w in re.findall(r"[a-z0-9äöüß]+", (x.get("text") or "").lower()) if w not in stop} for x in (a, b))
+    if not wa or not wb:
+        return False
+    return len(wa & wb) / min(len(wa), len(wb)) >= 0.6
+
+
 def _slug(s: str) -> str:
     return hashlib.sha1(s.encode("utf-8")).hexdigest()[:8]
 
@@ -721,8 +738,9 @@ Dateien:
         mdir = self.store.uni_dir(uni) / "mail"
 
         def apply(o):
+            from . import nachrichten
             for m in o["mails"]:
-                if m["kategorie"] in ("canvas_benachrichtigung", "werbung"):
+                if nachrichten.skip_mail(self.store, m):       # Canvas notifications, ads, login codes: never stored
                     continue
                 d = m.get("datum") or _today().isoformat()
                 p = mdir / f"{d}_{safe_name(m['betreff'] or 'Mail', 60)}.md"
@@ -733,14 +751,17 @@ Dateien:
                      f"""Öffne in Chrome einen NEUEN Tab mit {url} (Schul-Mail des Nutzers). Lies NUR die Nachrichtenliste des Posteingangs
 (Absender, Betreff, Datum, sichtbare Vorschauzeile) der letzten 4 Tage – auch die Registerkarte „Other/Sonstige“, falls vorhanden.
 Öffne KEINE Nachricht (sonst wird sie als gelesen markiert), lösche/verschiebe nichts, ändere nichts. Schließe danach den Tab.
-kategorie: 'canvas_benachrichtigung' (Absender Instructure/Canvas/notifications), 'prof' (Lehrkraft), 'verwaltung' (Hochschule,
-Student Services, Studiengang), 'werbung' (Newsletter, Werbung, Umfragen Dritter), 'sonstiges'. datum als JJJJ-MM-TT.
+kategorie: 'canvas_benachrichtigung' (von Canvas verschickt – auch wenn als Absender ein Kurs oder eine Lehrkraft steht:
+erkennbar an „View announcement“, „Update your notification settings“ oder Absender Instructure/notifications),
+'konto' (Anmeldecodes, Bestätigungscodes, Passwort-/Sicherheitsmeldungen irgendeines Dienstes – Codes NIE wiedergeben),
+'prof' (Lehrkraft schreibt direkt), 'verwaltung' (Hochschule, Student Services, Studiengang),
+'werbung' (Newsletter, Werbung, Umfragen Dritter), 'sonstiges'. datum als JJJJ-MM-TT.
 Ist die Mail nicht angemeldet: mails = [] und angemeldet = false.""",
                      {"type": "object", "required": ["angemeldet", "mails"], "properties": {
                          "angemeldet": {"type": "boolean"},
                          "mails": {"type": "array", "items": {"type": "object", "required": ["von", "betreff", "datum", "vorschau", "kategorie"],
                                    "properties": {"von": S_STR, "betreff": S_STR, "datum": S_DATE, "vorschau": S_STR,
-                                                  "kategorie": {"type": "string", "enum": ["canvas_benachrichtigung", "prof", "verwaltung", "werbung", "sonstiges"]}}}}}},
+                                                  "kategorie": {"type": "string", "enum": ["canvas_benachrichtigung", "konto", "prof", "verwaltung", "werbung", "sonstiges"]}}}}}},
                      apply, tools="", chrome=True, extra_check=lambda o: _check_dates(o, keys=("datum",)))]
 
     def _t_hinweise(self) -> list[Task]:
@@ -758,9 +779,10 @@ Ist die Mail nicht angemeldet: mails = [] und angemeldet = false.""",
         def apply(o):
             with self._lock:
                 cur = read_json(path, {}) or {}
-                have = {(h["quelle"], h["art"], h["text"]) for h in cur.get("liste", [])}
                 for h in o["hinweise"]:
-                    if (h["quelle"], h["art"], h["text"]) not in have:
+                    # the same news often arrives twice (Canvas announcement + its notification mail, reminder mails):
+                    # one notice per event, not one per source
+                    if not any(same_notice(h, old) for old in cur.get("liste", [])):
                         h["erkannt"] = stamp
                         cur.setdefault("liste", []).append(h)
                 cur["bis"] = stamp

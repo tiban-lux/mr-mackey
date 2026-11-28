@@ -44,8 +44,12 @@ def _auto(store: Store) -> str:
          "| `_system/` | lage.json (alles berechnet), kursregeln.json, handlungen.json, projekte.json, anwesenheit.json, ki_state.json, ki_log.jsonl |",
          "| `briefings/` | ein Briefing pro Tag |", "",
          "## Regeln für Claude",
-         "- Erledigtes nicht erneut vorschlagen: `4_student/erledigt.json` (Schlüssel `task:<id>`, `proj:<projekt>:<schritt>`).",
+         "- Erledigtes nicht erneut vorschlagen: `4_student/erledigt.json` (Schlüssel `task:<id>`, `proj:<projekt>:<schritt>`, "
+         "`exam:<kurs-id>:<art>` bzw. bei zwei gleichnamigen Prüfungen `exam:<kurs-id>:<art>:<datum>`, `frage:<projekt>:<text>`).",
          "- Wenn ihr an einem Projekt arbeitet: erledigte Schritte dort als `{\"status\": \"erledigt\", \"zeit\": …, \"text\": …}` eintragen.",
+         "- Was außerhalb von Canvas passiert ist, sofort dort eintragen – mit Beleg im Text: Abgabe per Mail (`task:<id>`), "
+         "Prüfung geschrieben oder Termin gilt nicht (`exam:…`, „verworfen“), offene Frage geklärt (`frage:…`). "
+         "Einen vorhandenen Eintrag mit Beleg nie durch einen kürzeren ersetzen.",
          "- Zahlen/Termine immer aus diesen Dateien, nie raten. Fehlt etwas: sagen, dass es fehlt.",
          "- Am Ende einer Sitzung den Abschnitt „Arbeitsstand“ unten aktualisieren.", ""]
 
@@ -58,12 +62,24 @@ def _auto(store: Store) -> str:
     nxt = sorted((t for t in open_t if t.get("due")), key=lambda t: t["due"])[:6]
     if nxt:
         L += ["- Nächste Fristen:"] + [f"  - {t['due'][:10]} · {t['course']}: {t['action']}" for t in nxt]
+    nodate = [t for t in open_t if t.get("undated")]
+    if nodate:
+        L += ["- Ohne Frist in Canvas, zählt aber für die Note:"] + [f"  - {t['course']}: {t['action']}" for t in nodate]
     miss = [t for t in open_t if t.get("missing")]
     if miss:
         L += ["- Laut Canvas fehlend:"] + [f"  - {t['course']}: {t['action']}" for t in miss]
     ex = [e for e in lage.get("exams", []) if e.get("datum") and date.fromisoformat(e["datum"]) >= today]
     if ex:
         L += ["- Prüfungen:"] + [f"  - {e['datum']}{' (ca.)' if e.get('ungefaehr') else ''} · {e['course']}: {e['art']} – {e.get('format') or ''}" for e in ex]
+    wrote = [(c["name"], e) for c in lage.get("courses", []) for e in c.get("exams", []) if e.get("geschrieben")]
+    if wrote:
+        L += ["- Schon geschrieben (laut Canvas):"] + [
+            f"  - {e.get('datum') or '?'} · {n}: {e['art']}" + (f" – Note {e['note']}" if e.get("note") else " – Note noch nicht freigegeben")
+            for n, e in wrote]
+    noten = [f"  - {c['name']}: {c['grade20']} / 20 (aus: " + "; ".join("{} {:g}/{:g}".format(p["name"], p["score"], p["points"]) for p in c.get("grade_parts", [])) + ")"
+             for c in lage.get("courses", []) if c.get("grade20") is not None]
+    if noten:
+        L += ["- Noten bisher (gewichtet, nur freigegebene):"] + noten
     hot = [c for c in lage.get("courses", []) if c.get("absence_status") in ("grenze", "ueber")]
     if hot:
         L += ["- Fehlzeit kritisch:"] + [f"  - {c['name']}: {c['absence_pct']} % ({'kein Fehltag mehr' if c['absence_status'] == 'grenze' else 'über der Grenze'})" for c in hot]
@@ -75,7 +91,8 @@ def _auto(store: Store) -> str:
         rows.append(f"  - {ls['kurs']}: {round(r * 100)} % ({len(ls['kapitel'])} Kapitel)")
     if rows:
         L += ["- Lern-Bereitschaft:"] + rows
-    pr = (read_json(store.system("projekte.json"), {}) or {}).get("projekte", [])
+    from . import projekte
+    pr = projekte.laden(store)["projekte"]
     if pr:
         L.append("- Gruppenprojekte:")
         for p in pr:
@@ -85,8 +102,11 @@ def _auto(store: Store) -> str:
             L.append(f"  - {p['titel']} (Frist {str(p.get('frist', ''))[:10]}): {ok}/{len(steps)} Schritte · nächster: {nxt_s}")
     # open questions + AI status ------------------------------------------------------------------
     qs = []
+    for w in lage.get("warnings", []):               # two sources disagree (e.g. a class date on a day without class)
+        if w.get("type") == "hinweis" and w.get("art") == "widerspruch" and not done.get(f"w:hinweis:{w.get('course', '')}:{w.get('title', '')}"):
+            qs.append("Widerspruch: " + w["title"])
     for p in pr:
-        for u in p.get("unbekannt", []):
+        for u in projekte.offene_fragen(p, done):
             qs.append(f"{p['titel']}: {u}")
     try:
         from . import ki

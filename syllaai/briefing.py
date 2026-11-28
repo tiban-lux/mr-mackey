@@ -199,12 +199,13 @@ def build(store: Store, today: date | None = None, weekly: bool | None = None, s
             if f"{h['quelle']}|{h['art']}|{h['text']}" not in known and h["art"] != "pruefungsformat":
                 neu.append(h["text"] if de else h.get("text_en") or h["text"])
     ask = []
-    for p in (read_json(store.system("projekte.json"), {}) or {}).get("projekte", []):
+    from . import projekte
+    for p in projekte.laden(store)["projekte"]:
         try:
             close = (_dt(p["frist"]).date() - today).days <= 30
         except (KeyError, ValueError):
             close = False
-        unk = [u for u in p.get("unbekannt", []) if u.lower() != "team"]
+        unk = [u for u in projekte.offene_fragen(p, done) if u.lower() != "team"]
         if close and unk:
             ttl = p["titel"] if p["titel"].startswith(short_course(lage, p)) else f"{short_course(lage, p)} {p['titel']}"
             ask.append(f"{ttl} – " + ("offen: " if de else "open: ") + "; ".join(unk) + (" → weißt du es?" if de else " → do you know?"))
