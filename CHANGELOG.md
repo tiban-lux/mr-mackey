@@ -3,7 +3,7 @@
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [0.5.0] – 2026-11-29
-Found with the new eval on real data (28.11.): 16 of 20 confirmed cases right. Every fix below has a test.
+Found with the new eval on real data: 15 of 20 confirmed cases right before this release, 19 of 20 after (the last one is a past event whose notice was written before the fix). Every fix below has a test.
 
 ### Added
 - **`syllaai eval`**: checks what Mr. Mackey shows against the user's own confirmed cases (`_system/eval_faelle.json` in the
@@ -12,6 +12,7 @@ Found with the new eval on real data (28.11.): 16 of 20 confirmed cases right. E
   "written" with date and grade on the course page instead of as an upcoming exam "ca. January".
 - **Contradiction warning**: a date for something in class (presentation, exam) on a day without class in the Canvas
   calendar is shown with the nearest sessions instead of being passed on silently.
+- **Hand-ins without a date in Canvas** that count for the grade are listed ("no date") instead of not at all.
 - **Open project questions can be ticked off** (✓ answered / ✕ not relevant) – they then leave the briefing and the context page.
 - Context page for the user's Claude: grades so far, exams already written, contradictions, and the rule to record
   everything done outside Canvas (hand-in by mail, date that does not apply) in `erledigt.json`.
@@ -29,6 +30,7 @@ Found with the new eval on real data (28.11.): 16 of 20 confirmed cases right. E
 - Mid-terms without a date are never moved into the final exam weeks ("Mid-Term" with a hyphen slipped through).
 - **Notices**: the same news from two sources (Canvas announcement + its notification mail) is one notice; Erasmus events
   appear once (newest reminder) and not after the event day; events get time and room from the full announcement text.
+- A note about the format of the mid-term is shown with the mid-term only – and on the course page, where it was missing.
 - **School mail**: Canvas notification mails and login-code / account mails of other services are never stored.
 
 ## [0.4.0] – 2026-11-28

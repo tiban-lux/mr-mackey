@@ -17,6 +17,7 @@ from .crawl import local
 from .storage import Store, read_json, write_json, write_md
 
 TZ = ZoneInfo("Europe/Luxembourg")
+HAND_IN = ("online_upload", "online_text_entry", "online_url", "media_recording")
 SUB_LABEL = {"online_text_entry": "Text", "online_upload": "Datei", "online_quiz": "Quiz", "external_tool": "Tool",
              "none": "in der Sitzung", "not_graded": "–", "on_paper": "Papier"}
 
@@ -259,13 +260,19 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
                     continue
                 open_ = sub.get("workflow_state") == "unsubmitted" and due and due > now
                 missing = bool(sub.get("missing"))
-                if not (open_ or missing):
+                # a real hand-in that counts for the grade but has no date in Canvas (seen: a 20 % self-reflection)
+                # was invisible – it is listed as "no date" instead of not at all
+                undated = (not due and not missing and sub.get("workflow_state") == "unsubmitted"
+                           and any(t in HAND_IN for t in types)
+                           and ((asg.get("points_possible") or 0) > 0 or (grp.get("group_weight") or 0) > 0)
+                           and not pruefung.NOT_AN_EXAM.search(asg.get("name", "")))
+                if not (open_ or missing or undated):
                     continue
                 act = (actions.get(str(asg["id"])) or {}).get(lang) or f"{asg['name']} – {', '.join(SUB_LABEL.get(t, t) for t in types)}"
                 tasks.append({"course_id": int(cid), "course": c["name"], "id": asg["id"], "title": asg["name"],
                               "action": act, "action_en": (actions.get(str(asg["id"])) or {}).get("en") or act, "due": due.isoformat() if due else None, "missing": missing,
                               "weight_group": grp["name"], "group_weight": grp.get("group_weight") or 0,
-                              "link": asg.get("html_url")})
+                              "link": asg.get("html_url"), **({"undated": True} if undated else {})})
         cex = r.get("pruefungen", [])
         for ex in cex:
             if cancelled(ex):
@@ -318,9 +325,19 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
     cname = {int(c_id): c_["name"] for c_id, c_ in (st.get("courses") or {}).items()}
     for h in notes:
         if h["art"] == "pruefungsformat" and h.get("course_id"):
+            # a note about the mid-term belongs to the mid-term only (it was shown under the final once the mid-term was over)
+            tk = set(pruefung.tokens(h.get("text")))
+            fin = bool({"final", "finals"} & tk)
+            only = "midterm" if "midterm" in tk and not fin else "final" if fin and "midterm" not in tk else None
             for e in exams:
-                if e["course_id"] == h["course_id"]:
+                if e["course_id"] == h["course_id"] and (only is None or pruefung.kind(e.get("art"))[0] == only):
                     e.setdefault("format_hinweise", []).append(h["text"])
+    by_key = {e.get("key"): e for e in exams}
+    for c in courses:                                # the course page lists the rule entries: give them the notes too
+        for e in c["exams"]:
+            hit = by_key.get(e.get("key"))
+            if hit and hit.get("format_hinweise") and e.get("datum") == hit.get("datum"):
+                e["format_hinweise"] = hit["format_hinweise"]
     active_notes = []
     for h in notes:
         d = h.get("datum")

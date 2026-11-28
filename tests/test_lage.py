@@ -175,6 +175,32 @@ class TestExamMarks(LageBase):
         self.assertEqual(sum(w["tasks"] for w in self.lage()["load"]), 0)
 
 
+class TestUndatedAndNotes(LageBase):
+    def test_graded_hand_in_without_date_is_listed(self):
+        self.groups([{"name": "Self Reflection", "group_weight": 20, "assignments": [
+                        asg(16, "Self Reflection", None, ("online_upload",), 20.0),
+                        asg(17, "Class Participation", None, ("none",), 10.0),                       # nothing to hand in
+                        asg(18, "Midterm: Mitigating circumstances", None, ("online_upload",), 20.0),  # only for special cases
+                        asg(19, "Essay", "2026-12-17T13:00:00Z")]}])
+        tasks = self.lage()["tasks"]
+        self.assertEqual([t["id"] for t in tasks], [19, 16])                               # dated first, then "no date"
+        self.assertTrue(tasks[1]["undated"])
+        self.assertIsNone(tasks[1]["due"])
+        kontext.write(self.st)
+        self.assertIn("Ohne Frist in Canvas", (self.st.root / "CLAUDE.md").read_text(encoding="utf-8"))
+
+    def test_midterm_format_note_is_not_shown_under_the_final(self):
+        self.rules([{"art": "Midterm", "datum": "2026-12-16", "format": None}, {"art": "Final", "datum": None, "format": None}])
+        write_json(self.st.system("hinweise.json"), {"liste": [
+            {"art": "pruefungsformat", "course_id": 100, "datum": None, "text": "Midterm: eigenen Laptop mitbringen", "quelle": "a", "erkannt": "2026-11-06T10:00:00"},
+            {"art": "pruefungsformat", "course_id": 100, "datum": None, "text": "Alle Prüfungen: Taschenrechner erlaubt", "quelle": "b", "erkannt": "2026-11-06T10:00:00"}]})
+        lage = self.lage()
+        notes = {e["art"]: e.get("format_hinweise", []) for e in lage["exams"]}
+        self.assertEqual(len(notes["Midterm"]), 2)
+        self.assertEqual(notes["Final"], ["Alle Prüfungen: Taschenrechner erlaubt"])
+        self.assertEqual(len(self.course_exam(lage, "Midterm")[0]["format_hinweise"]), 2)   # visible on the course page too
+
+
 class TestSpread(LageBase):
     def test_exams_without_date_are_spread_over_the_exam_period(self):
         self.rules([{"art": "Final", "datum": None, "format": None}, {"art": "Exam #2", "datum": None, "format": None}])

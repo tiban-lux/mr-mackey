@@ -62,6 +62,9 @@ def _auto(store: Store) -> str:
     nxt = sorted((t for t in open_t if t.get("due")), key=lambda t: t["due"])[:6]
     if nxt:
         L += ["- Nächste Fristen:"] + [f"  - {t['due'][:10]} · {t['course']}: {t['action']}" for t in nxt]
+    nodate = [t for t in open_t if t.get("undated")]
+    if nodate:
+        L += ["- Ohne Frist in Canvas, zählt aber für die Note:"] + [f"  - {t['course']}: {t['action']}" for t in nodate]
     miss = [t for t in open_t if t.get("missing")]
     if miss:
         L += ["- Laut Canvas fehlend:"] + [f"  - {t['course']}: {t['action']}" for t in miss]
