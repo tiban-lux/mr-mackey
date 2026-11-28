@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+# Build output (releases are built by CI, never committed)
+dist/
+build/
+*.zip
+# Never commit personal data, tokens or local config
+.env
+*.token
+*canvas_token*
+config.json
+*.log
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

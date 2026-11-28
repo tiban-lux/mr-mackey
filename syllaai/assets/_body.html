@@ -1,0 +1,483 @@
+.loadc{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;align-items:end;height:150px;padding-top:8px}
+.loadc .col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.loadc .b{width:100%;max-width:38px;border-radius:5px 5px 2px 2px;background:var(--line-2);min-height:3px}
+.loadc .b.mid{background:var(--accent-line)} .loadc .b.hot{background:var(--accent)}
+.loadc .w{font-size:10px;color:var(--faint)} .loadc .s{font-size:11px;color:var(--muted)}
+.loadc .col.now .w{color:var(--text)}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--panel-2)}
+a.lnk{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line-2)} a.lnk:hover{color:var(--text)}
+.quote{font-size:12px;color:var(--muted);border-left:2px solid var(--accent-line);padding:6px 10px;margin-top:8px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;font-size:13px} .kv dt{color:var(--faint)}
+.sess li{display:grid;grid-template-columns:90px 70px 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.sess li:first-child{border-top:0} .sess .opt{color:var(--faint)}
+.empty{color:var(--faint);font-size:13px}
+.back{color:var(--muted);text-decoration:none;font-size:12px}
+.dl li{grid-template-columns:62px 1fr auto}
+td.wrap{white-space:normal}
+nav a b{white-space:nowrap;margin-left:8px} nav a{gap:6px}
+.bars.wide .bar{grid-template-columns:150px 1fr 48px}
+span.nx{display:inline-block;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.dl .k{max-width:110px;text-align:right}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs a{padding:8px 12px;color:var(--muted);text-decoration:none;font-size:13px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--text)} .tabs a.on{color:var(--text);border-color:var(--accent)}
+.btn{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line);border-radius:8px;padding:8px 14px;font:500 13px Geist,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{filter:brightness(1.2)} .btn.ghost{background:var(--panel);color:var(--muted);border-color:var(--line-2)} .btn.ghost:hover{color:var(--text)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.bar-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chap .row{display:grid;grid-template-columns:30px 1fr 150px 130px auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+.chap .row:first-child{border-top:0} .chap .row:hover .tt{color:var(--text)}
+.chap .tt{color:var(--text)} .chap .tt small{display:block;color:var(--faint);font-size:11px;margin-top:1px}
+.kz{list-style:none;padding:2px 0 14px 42px;display:flex;flex-direction:column;gap:9px;font-size:13px}
+.kz li{position:relative} .kz li:before{content:"";position:absolute;left:-14px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--accent-line)}
+.nat{color:var(--muted);font-size:12.5px;margin-top:3px}
+.st{font-size:11px;color:var(--faint)} .st.schwach{color:var(--accent)} .st.sicher{color:#17b26a} .st.inarbeit{color:var(--muted)}
+.prog{height:5px;background:var(--panel-2);border-radius:3px;overflow:hidden;flex:1} .prog i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.qwrap{max-width:780px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.qcard{padding:26px 28px} .qcard .q{font-size:19px;font-weight:500;line-height:1.4;letter-spacing:-.2px}
+.qcard .q .nat{font-size:14px;font-weight:400;margin-top:6px}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.opt{text-align:left;background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:12px 14px;color:var(--text);font:14px/1.4 Geist,sans-serif;cursor:pointer;display:grid;grid-template-columns:22px 1fr;gap:8px}
+.opt:hover:not([disabled]){border-color:var(--muted)} .opt[disabled]{cursor:default}
+.opt .n{color:var(--faint);font-family:"Geist Mono",monospace;font-size:12px;padding-top:2px}
+.opt.ok{border-color:#17b26a;background:rgba(23,178,106,.12)} .opt.bad{border-color:var(--accent);background:var(--accent-soft)}
+.ans{margin-top:20px;border-left:2px solid var(--accent-line);padding:10px 14px;font-size:14px;background:var(--panel-2);border-radius:0 8px 8px 0}
+.ans.ok{border-color:#17b26a} .ans b{font-weight:500}
+.qact{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;align-items:center}
+.hint{font-size:11px;color:var(--faint);margin-left:auto} kbd{font-family:"Geist Mono",monospace;font-size:10px;border:1px solid var(--line-2);border-radius:3px;padding:0 4px}
+.qmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);gap:10px}
+.tag2{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--faint);border:1px solid var(--line-2);border-radius:4px;padding:1px 6px}
+.dl li{grid-template-columns:62px 1fr auto auto}
+.mk2{display:inline-flex;gap:4px;align-items:center;justify-content:flex-end;min-width:56px}
+.mk2 button{width:24px;height:22px;border-radius:6px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--faint);cursor:pointer;font-size:12px;line-height:1}
+.mk2 button:hover{color:var(--text);border-color:var(--muted)} .mk2 button.ok:hover{color:#17b26a;border-color:#17b26a}
+.dl li.done>span:not(.mk2){opacity:.4;text-decoration:line-through} .dl li.done .mk2 .st{font-size:10px;margin-right:2px}
+.alert li.wl{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.alert li.wl .mk2 button{background:transparent;border-color:var(--accent-line);color:var(--muted)}
+.sess li{grid-template-columns:90px 70px 1fr auto} .sess li.done>span:not(.mk2){opacity:.4;text-decoration:line-through}
+.pgrid{display:grid;grid-template-columns:minmax(240px,.8fr) 1.4fr;gap:22px}
+.pgrid .kv{grid-template-columns:110px 1fr;align-content:start}
+.steps li{padding:7px 0}
+.hotx{color:var(--accent)!important}
+details.req{margin-top:12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+details.req summary{cursor:pointer;color:var(--text);font-size:12px} details.req ul{margin:8px 0 0 18px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:1100px){.pgrid{grid-template-columns:1fr}}
+.plan .tag2{margin-right:6px} .tag2.wdh{color:var(--muted)} .tag2.probe{color:var(--accent);border-color:var(--accent-line)}
+.plan li.late .t{color:var(--accent)} .plan .nat.inl{display:inline;margin-left:4px;font-size:12px}
+.plan li{grid-template-columns:82px 1fr auto auto}
+.plan li.now{background:linear-gradient(90deg,var(--accent-soft),transparent 60%)} .plan li.now .t{color:var(--text)}
+.plan .pc{display:inline-block;margin:2px 8px 2px 0;font-size:13px} .plan .pc:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;border:1px solid var(--muted);margin-right:6px;vertical-align:middle}
+.plan .pc.seen:before{background:#17b26a;border-color:#17b26a}
+.dl.own li{grid-template-columns:62px 1fr auto} .dl.own small{display:block;color:var(--faint);font-size:11px}
+.ownp{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.connbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.grid2e{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tl svg{width:100%;height:auto;max-height:290px;display:block;overflow:visible}
+.tl text{font-family:Geist,system-ui,sans-serif}
+.tl .mk{cursor:default}
+.tlinfo{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px;align-items:center}
+.tlinfo b{color:var(--text);font-weight:500} .tlinfo em{font-style:normal;color:var(--accent)}
+.tlinfo i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+@media (max-width:1100px){.grid2e{grid-template-columns:1fr}}
+.lcards .ph{gap:14px;align-items:flex-start} .lcards .ph span{text-align:right;max-width:55%}
+.lcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+@media (max-width:720px){.chap .row{grid-template-columns:26px 1fr auto}.chap .row .hide-s{display:none}.qcard{padding:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><i></i>Mr. Mackey</div>
+  <nav id="nav1"></nav>
+  <nav id="nav2"></nav>
+  <div class="side-foot" id="sidefoot"></div>
+</aside>
+<main id="main"></main>
+</div>
+<script>
+/* every request to the own service carries X-SyllaAI (the service refuses changes without it) */
+(()=>{const f0=window.fetch.bind(window);window.fetch=(u,o={})=>{o=Object.assign({},o);o.headers=Object.assign({'X-SyllaAI':'1'},o.headers||{});return f0(u,o)}})();
+const LAGE = /*__LAGE_JSON__*/;
+const T={
+de:{status:'Lage',overview:'Übersicht',deadlines:'Fristen',attendance:'Anwesenheit',grades:'Noten',courses:'Kurse',last:'Letzter Lauf',
+ sub:n=>`Semester · ${n} Kurse`,week:(a,b)=>`Woche ${a} von ${b}`,color:'Farbe',
+ k1:'Fehlzeit über / an 15 %',k1v:n=>`${n} Kurs${n===1?'':'e'}`,k2:'Fristen nächste 7 Tage',k2d:'nächste:',k3:'Laut Canvas fehlend',k4:'Nächste Prüfung',days:'T',
+ today:'Wichtig',att_h:'Fehlzeit pro Kurs',att_s:'Tage · Kalender bis Semesterende',from15:'ab 15 %',limit15:'Grenze 15 %',
+ grd_h:'Note pro Fach',grd_s:'gewichtet · 0–20',nograde:'– = noch keine Note freigegeben',load_h:'Belastung',load_s:'Fristen + Prüfungen, nächste 10 Wochen',
+ click:'Klick → Kurs',th:['Kurs','Fehlzeit','Puffer','Note','Nächstes'],todo:'Zu tun',chrono:'nach Frist',missing:'fehlt',
+ day:'Tag',daysW:'Tage',foot:'Stand Anwesenheit',back:'← Übersicht',teacher:'Lehrkraft',next_class:'Nächste Sitzung',absence:'Fehlzeit',buffer:'Puffer',
+ grade:'Note',rule:'Regel',consequence:'Folge',thresholds:'Schwellen',weights:'Gewichtung (Syllabus)',canvasw:'Canvas rechnet gewichtet',yes:'ja',no:'nein – Canvas-Prozent ≠ echte Note',
+ pass:'Bestehensgrenze',exams:'Prüfungen',sessions:'Kommende Sitzungen',optional:'freiwillig',other:'Kursregeln',peer:'Peer Review',unknown:'unbekannt (Student Guide)',
+ basis:'Grundlage',notyet:'noch keine Note freigegeben',w_abs:(c,p)=>`${c}: ${p} % Fehlzeit – kein Fehltag mehr möglich, pünktlich sein`,w_over:(c,p)=>`${c}: ${p} % Fehlzeit – über 15 %`,
+ w_miss:(c,a)=>`${c}: ${a}`,w_due:(c,a,d)=>`${c} – ${a} (bis ${d})`,w_eras:t=>`⭐ Erasmus-Punkte: ${t} – anmelden/hingehen`,
+ thisweek:'Diese Woche',later:'Später',overdue:'Fehlt laut Canvas',none:'Nichts offen',all:'alle Kurse',wd:['So','Mo','Di','Mi','Do','Fr','Sa'],dec:','},
+en:{status:'Status',overview:'Overview',deadlines:'Deadlines',attendance:'Attendance',grades:'Grades',courses:'Courses',last:'Last run',
+ sub:n=>`Semester · ${n} courses`,week:(a,b)=>`Week ${a} of ${b}`,color:'Colour',
+ k1:'Absence at / above 15 %',k1v:n=>`${n} course${n===1?'':'s'}`,k2:'Deadlines next 7 days',k2d:'next:',k3:'Missing per Canvas',k4:'Next exam',days:'d',
+ today:'Important',att_h:'Absence per course',att_s:'days · calendar to end of term',from15:'from 15 %',limit15:'15 % limit',
+ grd_h:'Grade per course',grd_s:'weighted · 0–20',nograde:'– = no grade released yet',load_h:'Workload',load_s:'deadlines + exams, next 10 weeks',
+ click:'Click → course',th:['Course','Absence','Buffer','Grade','Next'],todo:'To do',chrono:'by deadline',missing:'missing',
+ day:'day',daysW:'days',foot:'Attendance as of',back:'← Overview',teacher:'Lecturer',next_class:'Next class',absence:'Absence',buffer:'Buffer',
+ grade:'Grade',rule:'Rule',consequence:'Consequence',thresholds:'Thresholds',weights:'Weighting (syllabus)',canvasw:'Canvas applies weights',yes:'yes',no:'no – Canvas % ≠ real grade',
+ pass:'Pass requirement',exams:'Exams',sessions:'Upcoming classes',optional:'optional',other:'Course rules',peer:'Peer review',unknown:'unknown (student guide)',
+ basis:'Basis',notyet:'no grade released yet',w_abs:(c,p)=>`${c}: ${p} % absence – no more absences possible, be on time`,w_over:(c,p)=>`${c}: ${p} % absence – above 15 %`,
+ w_miss:(c,a)=>`${c}: ${a}`,w_due:(c,a,d)=>`${c} – ${a} (due ${d})`,w_eras:t=>`⭐ Erasmus points: ${t} – register/attend`,
+ thisweek:'This week',later:'Later',overdue:'Missing per Canvas',none:'Nothing open',all:'all courses',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],dec:'.'}};
+const LERN = /*__LERN_JSON__*/;
+const PROJ = /*__PROJ_JSON__*/;
+const EIGEN = /*__EIGEN_JSON__*/;
+function openF(p){if(!location.protocol.startsWith('http'))return;fetch('/oeffnen?pfad='+p).catch(()=>{})}
+function fileRows(list,n){return `<ul class="dl own">${list.slice(0,n).map(f=>`<li><span class="t num">${dm(f.geaendert)}</span><span><a class="lnk" href="#" onclick="event.preventDefault();openF('${encodeURIComponent(f.pfad)}')">${esc(f.pfad.split('/').pop())}</a><small>${esc(f.pfad.split('/').slice(0,-1).join(' / '))}</small></span><span class="k">${esc(f.typ)}</span></li>`).join('')}</ul>`}
+function feedbackPanel(cid){const F=LAGE.feedback||{},rows=((F.kommentare||{})[cid]||[]).filter(r=>r.kommentare.length),m=((F.muster||{}).kurse||{})[cid];
+ if(!rows.length&&!m)return '';
+ return `<div class="panel"><div class="ph"><h3>${t().fb_h}</h3><span>${m?t().fb_pattern:t().fb_thin}</span></div>
+  ${m?`<dl class="kv" style="margin-bottom:12px">${m.staerken.length?`<dt>${t().fb_plus}</dt><dd>${m.staerken.map(esc).join(' · ')}</dd>`:''}${m.schwaechen.length?`<dt>${t().fb_minus}</dt><dd>${m.schwaechen.map(esc).join(' · ')}</dd>`:''}${m.tipp?`<dt>${t().fb_tip}</dt><dd><b style="font-weight:500">${esc(m.tipp)}</b></dd>`:''}</dl>`:''}
+  <ul class="dl">${rows.slice(0,6).map(r=>`<li><span class="t num">${r.punkte!=null?r.punkte+'/'+r.von:'–'}</span><span>${esc(r.aufgabe||'')}${r.kommentare.map(k=>`<small style="display:block;color:var(--muted)">„${esc(k.text)}“ – ${esc(k.autor||'')}</small>`).join('')}</span><span class="k"></span></li>`).join('')}</ul></div>`}
+function checkPage(tid){const x=LAGE.tasks.find(q=>q.id==tid);if(!x)return overview();const e=((EIGEN||{}).kurse||{})[x.course_id];const files=e?e.neueste:[];
+ return `<a class="back" href="#course/${x.course_id}">← ${esc(short(x.course))}</a>`+hdr(t().chk_h,`${esc(x.course)} · ${esc(x.action)}`)+`
+ <div class="grid2"><div class="panel"><div class="ph"><h3>${t().chk_pick}</h3><span>${e?esc(e.ordner):t().chk_nofolder}</span></div>
+  ${files.length?`<ul class="dl own">${files.map(f=>`<li><span class="t num">${dm(f.geaendert)}</span><span>${esc(f.pfad.split('/').pop())}<small>${esc(f.pfad.split('/').slice(0,-1).join(' / '))}</small></span><span class="k"><button class="btn sm" onclick="startCheck(${tid},'${encodeURIComponent(f.pfad)}')">${t().chk_go}</button></span></li>`).join('')}</ul>`:`<p class="empty">${t().chk_none}</p>`}</div>
+ <div class="panel"><div class="ph"><h3>${t().chk_res}</h3><span>${x.due?dm(x.due)+' '+hm(x.due):''}</span></div><div id="chkres"><p class="empty">…</p></div></div></div>`}
+function showCheck(r){const el=document.getElementById('chkres');if(!el)return;
+ if(!r||!r.ergebnis){el.innerHTML=r&&r.laeuft?`<p>⏳ ${t().chk_run}</p>`:`<p class="empty">${t().chk_never}</p>`;return}
+ const g=r.ergebnis;if(!g.ok){el.innerHTML=`<p style="color:var(--accent)">${esc(g.fehler||'Fehler')}</p>`;return}
+ const L2=(h,a)=>a&&a.length?`<div class="st" style="margin-top:10px">${h}</div><ul style="margin:4px 0 0 18px;font-size:13px">${a.map(z=>`<li>${esc(z)}</li>`).join('')}</ul>`:'';
+ el.innerHTML=`<div class="v" style="font-size:20px">${g.bereit?'✅ '+t().chk_ready:'⚠️ '+t().chk_notready}</div><p style="color:var(--muted);margin-top:6px">${esc(g.fazit)}</p>
+  <p class="st">${esc(g.datei)} · ${dm(g.zeit)} ${hm(g.zeit)}</p>${L2(t().chk_missing,g.fehlt)}${L2(t().chk_risk,g.risiken)}${L2(t().chk_ok,g.erfuellt)}`}
+async function loadCheck(tid){try{const r=await (await fetch('/api/abgabe_check?task_id='+tid)).json();showCheck(r);if(r.laeuft)setTimeout(()=>loadCheck(tid),5000)}catch(e){}}
+async function startCheck(tid,p){showCheck({laeuft:true});try{await fetch('/api/abgabe_check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task_id:tid,pfad:decodeURIComponent(p)})})}catch(e){}setTimeout(()=>loadCheck(tid),4000)}
+function eigenPanel(cid){const e=((EIGEN||{}).kurse||{})[cid];if(!e)return '';
+ return `<div class="panel"><div class="ph"><h3>${t().own_h}</h3><span>${esc(e.ordner)} · ${t().own_open}</span></div>${e.neueste.length?fileRows(e.neueste,8):`<p class="empty">–</p>`}
+ ${e.unterordner.length?`<div class="bar-row" style="margin-top:10px">${e.unterordner.map(u=>`<span class="chip">${esc(u)}</span>`).join('')}</div>`:''}</div>`}
+Object.assign(T.de,{learn:'Lernen',tab_over:'Überblick',cards:'Karten',due:'Fällig heute',sure:'Sicher',weak:'Schwachstelle',chapters:'Kapitel',
+ practice_due:n=>`Fällige üben (${n})`,practice:'Üben',summary:'Kurzfassung',session:'Sitzung',slide:'Folie',source:'Quelle',
+ show:'Antwort zeigen',knew:'Gewusst',notknew:'Nicht gewusst',next:'Weiter',tf_t:'Richtig',tf_f:'Falsch',correct:'Richtig',wrong:'Falsch',
+ done:'Runde fertig',again:'Noch eine Runde',back_learn:'← Lernen',result:(r,n)=>`${r} von ${n} beim ersten Versuch richtig`,repeat:'wird in dieser Runde wiederholt',
+ saved_srv:'Fortschritt wird im Datenordner gespeichert',saved_loc:'Nur in diesem Browser gespeichert · im Ordner speichern: python -m syllaai app',
+ nolern:'Für diesen Kurs gibt es noch keinen Lernstoff.',nodue:'Heute nichts fällig – alle Karten sind eingeplant.',practice_all:'Alle Karten üben',
+ st:{'nicht beurteilbar':'nicht beurteilbar','schwach':'schwach','in Arbeit':'in Arbeit','sicher':'sicher'},notass:'noch nicht beurteilbar',
+ exam_in:(a,d)=>`${a} in ${d} Tagen`,learn_sub:'Kurzfassungen · Karten · Quiz',ofn:(i,n)=>`${i} / ${n}`,qtype:{open:'Frage',mc:'Multiple Choice',tf:'Richtig/Falsch'},
+ keys:'Leertaste = weiter · 1–4 = Antwort',nat_on:n=>`+ ${n}`,weak_none:'–'});
+Object.assign(T.en,{learn:'Learn',tab_over:'Overview',cards:'Cards',due:'Due today',sure:'Secure',weak:'Weak spot',chapters:'Chapters',
+ practice_due:n=>`Practise due (${n})`,practice:'Practise',summary:'Summary',session:'Session',slide:'Slide',source:'Source',
+ show:'Show answer',knew:'Knew it',notknew:'Didn’t know',next:'Next',tf_t:'True',tf_f:'False',correct:'Correct',wrong:'Wrong',
+ done:'Round complete',again:'Another round',back_learn:'← Learn',result:(r,n)=>`${r} of ${n} right first time`,repeat:'will come back this round',
+ saved_srv:'Progress is saved in the data folder',saved_loc:'Saved in this browser only · to save in the folder: python -m syllaai app',
+ nolern:'No learning material for this course yet.',nodue:'Nothing due today – all cards are scheduled.',practice_all:'Practise all cards',
+ st:{'nicht beurteilbar':'not assessable','schwach':'weak','in Arbeit':'in progress','sicher':'secure'},notass:'not assessable yet',
+ exam_in:(a,d)=>`${a} in ${d} days`,learn_sub:'Summaries · cards · quiz',ofn:(i,n)=>`${i} / ${n}`,qtype:{open:'Question',mc:'Multiple choice',tf:'True/false'},
+ keys:'Space = next · 1–4 = answer',nat_on:n=>`+ ${n}`,weak_none:'–'});
+const LANGN={de:'Deutsch',en:'English',fr:'Français',es:'Español',it:'Italiano',pt:'Português',lb:'Lëtzebuergesch',nl:'Nederlands',pl:'Polski',ru:'Русский',uk:'Українська',ar:'العربية',tr:'Türkçe',zh:'中文',hi:'हिन्दी'};
+Object.assign(T.de,{ex_none:'findet nicht statt',ex_past:'vorbei',no_more:'Keine Sitzung mehr',per_cal:'laut Canvas-Kalender',conn_lost:'Verbindung zu Mr. Mackey unterbrochen – Desktop-Symbol „Mr. Mackey“ öffnen, dann geht es weiter.',chk_h:'Abgabe-Check',chk_pick:'Welche Datei prüfen?',chk_nofolder:'kein Kursordner',chk_none:'Keine eigenen Dateien in diesem Kurs gefunden.',chk_go:'Prüfen',chk_res:'Ergebnis',chk_run:'Claude prüft die Datei … (ca. 1 Min.)',chk_never:'Noch nicht geprüft – links eine Datei wählen.',chk_ready:'bereit zur Abgabe',chk_notready:'noch nicht bereit',chk_missing:'Fehlt',chk_risk:'Risiken',chk_ok:'Erfüllt',fb_h:'Feedback der Lehrkräfte',fb_pattern:'Muster erkannt',fb_thin:'noch zu wenig für Muster',fb_plus:'Stärken',fb_minus:'Schwächen',fb_tip:'Nächstes Mal',probe:'Probeprüfung',probe_res:'Ergebnis der Probeprüfung',probe_nofmt:'Format unbekannt – gemischte Fragen',refresh:'Aktualisieren',refreshing:'lädt … (bis zu ein paar Minuten)',wa_fix:'WhatsApp nicht erreichbar → in Chrome web.whatsapp.com öffnen und mit dem Handy den QR-Code scannen (WhatsApp → Verknüpfte Geräte)',tok_fix:'Canvas-Token konnte nicht erneuert werden → einmal „syllaai setup“ ausführen',own_h:'Deine Dateien',own_open:'Klick = öffnen',run_fail:'Letzter Lauf fehlgeschlagen',run_token:'Canvas-Token ungültig/abgelaufen – neu erstellen: syllaai setup',ki_none:'Claude Code nicht gefunden – KI-Schritte ruhen',ki_fail:n=>`KI: ${n} Schritt${n>1?'e':''} fehlgeschlagen – wird erneut versucht`,ch_started:'Kapitel angefangen',ch_started_d:'mindestens einmal geübt',exam_l:'Prüfung',band_ex:'Prüfungswochen',band_hol:'Ferien',band_ap:n=>`+ ${n} Finals ohne genaues Datum`,ready:'Bereitschaft',r1:'am Anfang',r2:'im Aufbau',r3:'gut dabei',r4:'bereit',thisweek_l:'Diese Woche',status_l:'Stand',ontrack:'auf Kurs',behind:'hinterher',catchup:'aufholen / frei',rev_week:'Wiederholung, schwächste zuerst',probe_on:'Probeprüfung',wk_from:'ab',practice_now:'Jetzt üben',ca:'ca.',exweeks:'11.–22.01. (Prüfungswochen)',result_w:q=>q>=.8?'Sitzt gut.':q>=.5?'Wird – die wackligen Karten kommen bald wieder.':'Noch wacklig – die Karten kommen morgen wieder.',plan_h:(a,d)=>`Lernplan bis ${a} · ${d}`,plan_ics:'In Kalender (.ics)',plan_art:{erst:'Lernen',wdh:'Wiederholen',probe:'Probeprüfung'},plan_all:'alle Kapitel, Format wie die Prüfung',plan_late:'nachholen',plan_more:n=>`Ganzen Plan zeigen (${n} Tage)`,plan_less:'Weniger zeigen',plan_rule:'Wochenziele statt fester Tage – Zeit frei einteilen · je näher die Prüfung, desto mehr · volle Wochen bekommen weniger · letzte Woche: Wiederholung + Probeprüfung',projects:'Projekte',proj_sub:(n,d,a)=>`${n} Gruppenprojekte · ${d} von ${a} Schritten erledigt`,p_art:'Art',p_share:'Anteil',p_topic:'Thema',p_team:'Team',p_dates:'Termine',p_next:'Nächster Schritt',p_req:'Anforderungen',p_unk:'Unbekannt',p_src:'Quelle',p_all:'alles erledigt',unknown_s:'unbekannt',session:'Sitzung',m_done:'erledigt',m_drop:'verworfen',m_undo:'rückgängig',m_list:'Erledigt / verworfen',load_s2:(a,b)=>`Tag für Tag · ${a} – ${b}`,heute:'Heute',peak:(d,n)=>`Höchste Last um <b>${d}</b> – <em>in ${n} Tagen</em>`,peak_now:d=>`Höchste Last <em>jetzt</em> (${d})`,
+ next_ev:(x,n)=>`Nächstes: <b>${x}</b> ${n===0?'heute':n===1?'morgen':'in '+n+' Tagen'}`,load_note:'Kurve = Schätzung: Frist 5 Tage, Prüfung 10 Tage Vorbereitung',lg_dead:'Frist',lg_exam:'Prüfung',in_d:n=>n===0?'heute':n===1?'morgen':`in ${n} Tagen`});
+Object.assign(T.en,{ex_none:'does not take place',ex_past:'past',no_more:'No more classes',per_cal:'per Canvas calendar',conn_lost:'Connection to Mr. Mackey lost – open the “Mr. Mackey” desktop icon to continue.',chk_h:'Submission check',chk_pick:'Which file to check?',chk_nofolder:'no course folder',chk_none:'No own files found in this course.',chk_go:'Check',chk_res:'Result',chk_run:'Claude is checking the file … (~1 min)',chk_never:'Not checked yet – pick a file on the left.',chk_ready:'ready to submit',chk_notready:'not ready yet',chk_missing:'Missing',chk_risk:'Risks',chk_ok:'Done',fb_h:'Teacher feedback',fb_pattern:'pattern found',fb_thin:'not enough for patterns yet',fb_plus:'Strengths',fb_minus:'Weaknesses',fb_tip:'Next time',probe:'Mock exam',probe_res:'Mock exam result',probe_nofmt:'Format unknown – mixed questions',refresh:'Refresh',refreshing:'loading … (up to a few minutes)',wa_fix:'WhatsApp unreachable → open web.whatsapp.com in Chrome and scan the QR code with your phone (WhatsApp → Linked devices)',tok_fix:'Canvas token could not be renewed → run “syllaai setup” once',own_h:'Your files',own_open:'click = open',run_fail:'Last run failed',run_token:'Canvas token invalid/expired – create a new one: syllaai setup',ki_none:'Claude Code not found – AI steps paused',ki_fail:n=>`AI: ${n} step${n>1?'s':''} failed – will retry`,ch_started:'Chapters started',ch_started_d:'practised at least once',exam_l:'Exam',band_ex:'Exam weeks',band_hol:'Holidays',band_ap:n=>`+ ${n} finals without exact date`,ready:'Readiness',r1:'just started',r2:'building up',r3:'doing well',r4:'ready',thisweek_l:'This week',status_l:'Status',ontrack:'on track',behind:'behind',catchup:'catch up / free',rev_week:'Review, weakest first',probe_on:'Mock exam',wk_from:'from',practice_now:'Practise now',ca:'approx.',exweeks:'11–22 Jan (exam weeks)',result_w:q=>q>=.8?'Solid.':q>=.5?'Getting there – shaky cards come back soon.':'Still shaky – these cards come back tomorrow.',plan_h:(a,d)=>`Study plan to ${a} · ${d}`,plan_ics:'Add to calendar (.ics)',plan_art:{erst:'Learn',wdh:'Review',probe:'Mock exam'},plan_all:'all chapters, exam format',plan_late:'catch up',plan_more:n=>`Show full plan (${n} days)`,plan_less:'Show less',plan_rule:'Weekly goals instead of fixed days – plan your own time · more as the exam gets closer · busy weeks get less · last week: review + mock exam',projects:'Projects',proj_sub:(n,d,a)=>`${n} group projects · ${d} of ${a} steps done`,p_art:'Type',p_share:'Weight',p_topic:'Topic',p_team:'Team',p_dates:'Dates',p_next:'Next step',p_req:'Requirements',p_unk:'Unknown',p_src:'Source',p_all:'all done',unknown_s:'unknown',session:'Session',m_done:'done',m_drop:'dismissed',m_undo:'undo',m_list:'Done / dismissed',load_s2:(a,b)=>`day by day · ${a} – ${b}`,heute:'Today',peak:(d,n)=>`Peak load around <b>${d}</b> – <em>in ${n} days</em>`,peak_now:d=>`Peak load <em>now</em> (${d})`,
+ next_ev:(x,n)=>`Next: <b>${x}</b> ${n===0?'today':n===1?'tomorrow':'in '+n+' days'}`,load_note:'Curve = estimate: deadline 5 days, exam 10 days of preparation',lg_dead:'Deadline',lg_exam:'Exam',in_d:n=>n===0?'today':n===1?'tomorrow':`in ${n} days`});
+/* extra UI languages: Claude translates the English UI once (template with {0} placeholders) */
+function uiTemplate(){const o={};for(const[k,v] of Object.entries(T.en)){if(typeof v==='function'){try{o[k]={fn:String(v('{0}','{1}','{2}','{3}'))}}catch(e){}}else o[k]={v}}return o}
+Object.entries(LAGE.ui_tr||{}).forEach(([lg,tr])=>{const d={...T.en};Object.entries(tr).forEach(([k,x])=>{if(x&&typeof x==='object'&&'fn' in x)d[k]=(...a)=>String(x.fn).replace(/\{(\d)\}/g,(m,i)=>a[i]??'');else if(x&&typeof x==='object'&&'v' in x){let v=x.v;const o=T.en[k];if(o&&typeof o==='object'&&typeof v==='string'){try{v=JSON.parse(v)}catch(e){return}}if(Array.isArray(o)&&(!Array.isArray(v)||v.length!==o.length))return;if(o&&typeof o==='object'&&(typeof v!=='object'||!v))return;d[k]=v}});T[lg]=d});
+let L='de',A='';
+try{L=new URLSearchParams(location.search).get('lang')||localStorage.getItem('sylla_lang')||LAGE.language||'de';if(!T[L]){const want=L;L='en';if(location.protocol.startsWith('http')&&(LAGE.sprachen||[]).includes(want)){fetch('/api/ui_vorlage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sprache:want,vorlage:uiTemplate()})}).then(()=>{const iv=setInterval(async()=>{try{const r=await (await fetch('/api/ui_status?sprache='+want)).json();if(r.fertig){clearInterval(iv);location.reload()}}catch(e){}},5000)})}}A=localStorage.getItem('sylla_accent')||'';}catch(e){}
+/* content texts (AI, main language) -> current language via inhalt_<lang>.json; keys for ✓/✕ stay on the original */
+const trContent=s=>{const m=(LAGE.inhalt_tr||{})[L];return typeof s==='string'&&m&&m[s]!=null?m[s]:s};
+const esc=s=>String(trContent(s)??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const t=()=>T[L]; const num=v=>v==null?'–':v.toFixed(1).replace('.',t().dec);
+const D=iso=>iso?new Date(iso):null;
+const dm=iso=>{const d=D(iso);return d?String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.':'–'};
+const hm=iso=>{const d=D(iso);return d?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):''};
+const wd=iso=>{const d=D(iso);return d?t().wd[d.getDay()]:''};
+const TODAY=new Date(LAGE.today+'T12:00:00');
+const daysUntil=iso=>Math.round((new Date(iso.slice(0,10)+'T12:00:00')-TODAY)/864e5);
+const short=n=>({'Critical Thinking / Problem solving':'CT','Writing and Persuasion':'W&P','Organization and Behavior':'OB','Social Psychology':'SP','Management Fundamentals':'MF','Microeconomics':'Micro','IT Skills for Business':'IT'}[n]||n.split(' ').map(w=>w[0]).join('').slice(0,4));
+const hot=c=>c.absence_status==='ueber'||c.absence_status==='grenze';
+function setA(a){A=a;if(a)document.documentElement.dataset.accent=a;else delete document.documentElement.dataset.accent;try{localStorage.setItem('sylla_accent',a)}catch(e){}}
+function setL(l){L=l;try{localStorage.setItem('sylla_lang',l)}catch(e){};if(location.search)history.replaceState(null,'',location.pathname+location.hash);render()}
+function bar(label,val,max,mark,isHot,txt){return `<div class="bar"><span class="n">${esc(label)}</span><div class="track">${val!=null?`<div class="fill ${isHot?'hot':''}" style="width:${Math.min(100,val/max*100)}%"></div>`:''}${mark!=null?`<div class="mark" style="left:${mark/max*100}%"></div>`:''}</div><span class="num" style="text-align:right;color:${isHot?'var(--accent)':'var(--muted)'}">${txt}</span></div>`}
+function hdr(title,sub){return `<div class="top"><div><h1>${title}</h1><div class="sub">${sub}</div></div><div class="chips">
+ <span class="chip">${dm(LAGE.semester.start)} – ${dm(LAGE.semester.end)}</span><span class="chip">${t().week(LAGE.semester.week,LAGE.semester.weeks)}</span>
+ <div class="sw">${t().color} ${[['','#e0262f'],['kobalt','#3d6bff'],['smaragd','#17b26a'],['bernstein','#f59e0b'],['weiss','#e8e8ec']].map(([k,c])=>`<button style="background:${c}" onclick="setA('${k}')"></button>`).join('')}</div>
+ ${location.protocol.startsWith('http')?`<button class="btn ghost sm" id="refbtn" onclick="refreshNow()">↻ ${t().refresh}</button>`:''}
+ <div class="lang">${(LAGE.sprachen||['de','en']).map(l=>`<button class="${l===L?'on':''}" onclick="setL('${l}')">${l.toUpperCase()}</button>`).join('')}</div></div></div>`}
+/* ---------- Haken: erledigt ✓ / verworfen ✕ (4_student/erledigt.json) ---------- */
+let ST={},KEYS=[];
+const tkey=x=>'task:'+x.id;
+const wkey=x=>'w:'+x.type+':'+(x.course||'')+':'+(x.action_de||x.action||x.title||'')+(x.type==='absence'?':'+x.pct:'');
+const stOf=k=>(ST[k]||{}).status;
+const TK=()=>LAGE.tasks.filter(x=>!stOf(tkey(x)));
+async function loadST(){if(location.protocol.startsWith('http')){try{const r=await fetch('/api/status');if(r.ok)ST=await r.json()}catch(e){}}
+ else{try{ST=JSON.parse(localStorage.getItem('sylla_status')||'{}')}catch(e){}}render(false)}
+function mark(i,s){const it=KEYS[i];if(!it)return;if(s)ST[it.k]={status:s,zeit:new Date().toISOString().slice(0,19),text:it.txt};else delete ST[it.k];
+ if(location.protocol.startsWith('http'))fetch('/api/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:it.k,status:s||null,text:it.txt})}).catch(()=>{});
+ else{try{localStorage.setItem('sylla_status',JSON.stringify(ST))}catch(e){}}render(false)}
+function marks(k,txt){const i=KEYS.push({k,txt})-1,st=stOf(k);
+ if(st)return `<span class="mk2"><span class="st" title="${esc((ST[k]||{}).beleg||'')}">${st==='erledigt'?'✓ '+t().m_done:'✕ '+t().m_drop}${(ST[k]||{}).von==='KI'?' · KI':''}</span><button title="${t().m_undo}" onclick="event.stopPropagation();mark(${i},null)">↺</button></span>`;
+ return `<span class="mk2"><button class="ok" title="${t().m_done}" onclick="event.stopPropagation();mark(${i},'erledigt')">✓</button><button title="${t().m_drop}" onclick="event.stopPropagation();mark(${i},'verworfen')">✕</button></span>`}
+function warnings(){const w=[];const wa=(LAGE.kanal||{}).whatsapp;if(wa&&wa.ok===false)w.push({k:'sys:wa:'+(wa.zeit||'').slice(0,10),s:t().wa_fix});if((LAGE.lauf||{}).token_fehler)w.push({k:'sys:tok:'+(LAGE.lauf.ende||'').slice(0,10),s:t().tok_fix});LAGE.warnings.forEach(x=>{const k=wkey(x);if(stOf(k))return;const push=s=>w.push({k,s});
+ if(x.type==='absence')push(x.status==='ueber'?t().w_over(short(x.course),num(x.pct)):t().w_abs(short(x.course),num(x.pct))+(x.next_class?` · ${wd(x.next_class.start)} ${dm(x.next_class.start)} ${hm(x.next_class.start)}`:''));
+ else if(x.type==='due_soon')push(t().w_due(short(x.course),x.action,`${wd(x.due)} ${dm(x.due)} ${hm(x.due)}`));
+ else if(x.type==='hinweis')push(({ausfall:'⛔ ',termin_aenderung:'🔁 ',frist:'⏰ ',aufgabe:'✏️ ',info:'ℹ️ '}[x.art]||'')+((L==='en'&&x.title_en)?x.title_en:x.title)+(x.datum?` · ${wd(x.datum)} ${dm(x.datum)}`:''));
+ else if(x.type==='erasmus')push(t().w_eras(x.title.replace(/^\W*(final\s+)?reminder\W*/i,'')));});
+ return w}
+function nav(route){const tk=TK().filter(x=>!x.missing&&daysUntil(x.due)<=7).length;
+ document.getElementById('nav1').innerHTML=`<p>${t().status}</p>`+[['',t().overview,''],['deadlines',t().deadlines,tk||''],...(PROJ.projekte.length?[['projekte',t().projects,PROJ.projekte.filter(p=>projStats(p).done<projStats(p).tot).length]]:[]),['attendance',t().attendance,LAGE.courses.some(hot)?'!':''],['grades',t().grades,''],...(Object.keys(LERN.kurse).length?[['lernen',t().learn,'']]:[])].map(([r,l,b])=>`<a href="#${r}" class="${route===r?'on':''}">${l}${b!==''?` <b>${b}</b>`:''}</a>`).join('');
+ document.getElementById('nav2').innerHTML=`<p>${t().courses}</p>`+[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0)).map(c=>`<a href="#course/${c.id}" class="${route==='course/'+c.id?'on':''}">${esc(c.name)}${hot(c)?` <b>${Math.round(c.absence_pct)} %</b>`:''}</a>`).join('');
+ document.getElementById('sidefoot').innerHTML=`<strong>${t().last}</strong>${dm(LAGE.generated)}${new Date(LAGE.generated).getFullYear()} · ${hm(LAGE.generated)}<br>${t().foot} ${LAGE.attendance_stand?dm(LAGE.attendance_stand):'–'}${kiNote()}`}
+function kiNote(){const k=LAGE.ki||{},lf=LAGE.lauf||{};if(lf.ok===false)return `<br><span style="color:var(--accent)" title="${esc(lf.fehler||'')}">${t().run_fail} ${lf.ende?dm(lf.ende)+' '+hm(lf.ende):''}: ${esc(/401|Token/i.test(lf.fehler||'')?t().run_token:(lf.fehler||'').slice(0,60))}</span>`;const f=(k.fehlgeschlagen||[]);if(!k.claude)return `<br><span style="color:var(--accent)">${t().ki_none}</span>`;if(!f.length)return '';return `<br><span style="color:var(--accent)" title="${esc(f.map(x=>x.titel+': '+(x.fehler||x.art)).join(' | '))}">${t().ki_fail(f.length)}</span>`}
+function taskList(tasks){if(!tasks.length)return `<p class="empty">${t().none}</p>`;
+ const o=tasks.filter(x=>!stOf(tkey(x))),d=tasks.filter(x=>stOf(tkey(x)));
+ return `<ul class="dl">${[...o,...d].map(x=>{const dn=stOf(tkey(x));return `<li class="${dn?'done':x.missing||daysUntil(x.due)<=2?'hot':''}"><span class="t num">${x.missing?t().missing:dm(x.due)}</span><span><a class="lnk" href="#course/${x.course_id}">${short(x.course)}</a> · ${esc(x.action)}${location.protocol.startsWith('http')&&!x.missing?` <a class="lnk" title="${t().chk_h}" href="#check/${x.id}">🔍</a>`:''}</span><span class="k">${x.missing?'':wd(x.due)}</span>${marks(tkey(x),short(x.course)+' · '+x.action)}</li>`}).join('')}</ul>`}
+function overview(){const C=LAGE.courses,hc=C.filter(hot),open=TK().filter(x=>!x.missing),soon=open.filter(x=>daysUntil(x.due)<=7),miss=TK().filter(x=>x.missing),ex=LAGE.exams[0];
+ const W=warnings(),maxL=Math.max(1,...LAGE.load.map(w=>w.score));
+ const sorted=[...C].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0));
+ return hdr(t().overview,t().sub(C.length))+`
+ <section class="kpis">
+  <div class="panel kpi ${hc.length?'hot':''}"><div class="l">${t().k1}</div><div class="v num">${t().k1v(hc.length)}</div><div class="d">${hc.map(c=>`<em>${short(c.name)} ${num(c.absence_pct)} %</em>`).join(' · ')||'–'}</div></div>
+  <div class="panel kpi"><div class="l">${t().k2}</div><div class="v num">${soon.length}</div><div class="d">${soon[0]?`${t().k2d} ${short(soon[0].course)} · <em>${dm(soon[0].due)}</em>`:'–'}</div></div>
+  <div class="panel kpi ${miss.length?'hot':''}"><div class="l">${t().k3}</div><div class="v num">${miss.length}</div><div class="d">${Object.entries(miss.reduce((m,x)=>(m[short(x.course)]=(m[short(x.course)]||0)+1,m),{})).map(([k,v])=>`${k} ${v}`).join(' · ')||'–'}</div></div>
+  <div class="panel kpi"><div class="l">${t().k4}</div><div class="v num">${ex?daysUntil(ex.datum)+' '+t().days:'–'}</div><div class="d">${ex?`${short(ex.course)} ${esc(ex.art)} · ${dm(ex.datum)}${new Date(ex.datum).getFullYear()}`:''}</div></div>
+ </section>
+ ${W.length?`<div class="alert"><span class="tag">${t().today}</span><ul>${W.map(x=>`<li class="wl"><span>${esc(x.s)}</span>${marks(x.k,x.s)}</li>`).join('')}</ul></div>`:''}
+ ${loadChart()}
+ <section class="grid2e">
+  <div class="panel"><div class="ph"><h3>${t().att_h}</h3><span>${t().att_s}</span></div><div class="bars">${sorted.map(c=>bar(short(c.name),c.absence_pct,30,15,hot(c),c.absence_pct==null?'–':num(c.absence_pct)+' %')).join('')}</div>
+   <div class="legend"><span><i style="background:var(--accent)"></i>${t().from15}</span><span><i style="background:var(--muted);width:1px;height:10px"></i>${t().limit15}</span></div></div>
+  <div class="panel"><div class="ph"><h3>${t().grd_h}</h3><span>${t().grd_s}</span></div><div class="bars">${sorted.map(c=>bar(short(c.name),c.grade20,20,10,c.grade20!=null&&c.grade20<10,c.grade20==null?'–':num(c.grade20))).join('')}</div>
+   <div class="legend"><span>${t().nograde}</span></div></div>
+ </section>
+ <section class="grid2">
+  <div class="panel"><div class="ph"><h3>${t().courses}</h3><span>${t().click}</span></div><table><thead><tr>${t().th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
+  ${sorted.map(c=>{const nt=TK().find(x=>x.course_id===c.id&&!x.missing);const nx=hot(c)&&c.next_class?`${wd(c.next_class.start)} ${dm(c.next_class.start)} ${hm(c.next_class.start)}`:(nt?`${dm(nt.due)} · ${esc(nt.action).slice(0,38)}${nt.action.length>38?'…':''}`:'–');
+   return `<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num"><span class="mini"><i class="${hot(c)?'hot':''}" style="width:${Math.min(100,(c.absence_pct||0)/30*100)}%"></i></span>${c.absence_pct==null?'–':num(c.absence_pct)+' %'}</td>
+   <td>${c.buffer_days==null?'–':c.buffer_days===0?`<span class="pill hot">0 ${t().daysW}</span>`:`<span class="pill">${c.buffer_days} ${c.buffer_days>1?t().daysW:t().day}</span>`}</td><td class="num m">${c.grade20==null?'–':num(c.grade20)+' /20'}</td><td class="m"><span class="nx" title="${esc(nt?nt.action:'')}">${nx}</span></td></tr>`}).join('')}
+  </tbody></table></div>
+  <div class="panel"><div class="ph"><h3>${t().todo}</h3><span>${t().chrono}</span></div>${taskList([...miss,...open].slice(0,9))}</div>
+ </section>`}
+function deadlines(){const miss=TK().filter(x=>x.missing),open=TK().filter(x=>!x.missing),dn=LAGE.tasks.filter(x=>stOf(tkey(x)));
+ const wk=open.filter(x=>daysUntil(x.due)<=7),lt=open.filter(x=>daysUntil(x.due)>7);
+ return hdr(t().deadlines,t().all)+[[t().overdue,miss],[t().thisweek,wk],[t().later,lt],...(dn.length?[[t().m_list,dn]]:[])].map(([h,l])=>`<div class="panel"><div class="ph"><h3>${h}</h3><span>${l.length}</span></div>${taskList(l)}</div>`).join('')}
+function attendance(){const s=[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0));
+ return hdr(t().attendance,t().att_s)+`<div class="panel"><table><thead><tr><th>${t().th[0]}</th><th>${t().absence}</th><th>${t().buffer}</th><th>${t().consequence}</th></tr></thead><tbody>
+ ${s.map(c=>`<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num">${c.absent??'–'} / ${c.days_total} · ${num(c.absence_pct)} %</td><td>${c.buffer_days===0?`<span class="pill hot">0</span>`:`<span class="pill">${c.buffer_days}</span>`}</td><td class="m wrap">${esc((c.absence_rule||{}).folge||'–')}</td></tr>`).join('')}</tbody></table></div>`}
+function grades(){return hdr(t().grades,t().grd_s)+`<div class="panel"><table><thead><tr><th>${t().th[0]}</th><th>${t().grade}</th><th>${t().basis}</th></tr></thead><tbody>
+ ${LAGE.courses.map(c=>`<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num">${c.grade20==null?'–':num(c.grade20)+' /20'}</td><td class="m wrap">${c.grade_parts.map(p=>`${esc(p.name)} ${p.score}/${p.points}`).join(' · ')||t().notyet}</td></tr>`).join('')}</tbody></table></div>`}
+function course(id){const c=LAGE.courses.find(x=>x.id==id);if(!c)return overview();const r=c.absence_rule||{};
+ const tasks=LAGE.tasks.filter(x=>x.course_id===c.id),now=new Date();const up=c.sessions.filter(s=>new Date(s.start)>now).slice(0,8);
+ const wsum=Object.values(c.weights||{}).reduce((a,b)=>a+b,0)||100;
+ return `<a class="back" href="#">${t().back}</a>`+hdr(esc(c.name),`${t().teacher}: ${esc(c.teachers.join(', ')||'–')}`)+tabs(c.id,'over')+`
+ <section class="kpis">
+  <div class="panel kpi ${hot(c)?'hot':''}"><div class="l">${t().absence}</div><div class="v num">${c.absence_pct==null?'–':num(c.absence_pct)+' %'}</div><div class="d">${c.absent??'–'} / ${c.days_total} ${t().daysW}</div></div>
+  <div class="panel kpi ${c.buffer_days===0?'hot':''}"><div class="l">${t().buffer}</div><div class="v num">${c.buffer_days??'–'} ${c.buffer_days===1?t().day:t().daysW}</div><div class="d">${t().limit15}</div></div>
+  <div class="panel kpi"><div class="l">${t().grade}</div><div class="v num">${c.grade20==null?'–':num(c.grade20)}</div><div class="d">${c.grade20==null?t().notyet:'/20'}</div></div>
+  <div class="panel kpi"><div class="l">${t().next_class}</div><div class="v num" style="font-size:20px">${c.next_class?wd(c.next_class.start)+' '+dm(c.next_class.start):t().no_more}</div><div class="d">${c.next_class?hm(c.next_class.start)+' · '+esc(c.next_class.room||''):t().per_cal}</div></div>
+ </section>
+ ${PROJ.projekte.filter(p=>p.course_id===c.id).map(projCard).join('')}
+ ${eigenPanel(c.id)}
+ ${feedbackPanel(c.id)}
+ <section class="grid2">
+  <div class="panel"><div class="ph"><h3>${t().todo}</h3><span>${tasks.length}</span></div>${taskList(tasks)}</div>
+  <div class="panel"><div class="ph"><h3>${t().attendance}</h3><span>Roll Call</span></div><dl class="kv"><dt>${t().thresholds}</dt><dd>${esc(r.schwellen||'–')}</dd><dt>${t().consequence}</dt><dd>${esc(r.folge||'–')}</dd></dl>${r.wortlaut?`<div class="quote">„${esc(r.wortlaut)}“</div>`:''}</div>
+ </section>
+ <section class="grid3">
+  <div class="panel"><div class="ph"><h3>${t().weights}</h3><span>${t().canvasw}: ${c.canvas_weighted?t().yes:t().no}</span></div><div class="bars wide">${Object.entries(c.weights||{}).map(([k,v])=>bar(k.length>26?k.slice(0,25)+'…':k,v,Math.max(...Object.values(c.weights)),null,false,v+' %')).join('')}</div>
+   ${c.pass_rules?`<div class="quote">${t().pass}: „${esc(c.pass_rules.wortlaut)}“ – ${esc(c.pass_rules.gilt_fuer)}</div>`:''}</div>
+  <div class="panel"><div class="ph"><h3>${t().exams}</h3><span></span></div><ul class="dl">${c.exams.map(e=>{const k='exam:'+c.id+':'+e.art;
+   if(e.entfaellt)return `<li class="empty" style="opacity:.7"><span class="t num">–</span><span>${esc(e.art)} · ${esc(e.format||'')}</span><span class="k">${t().ex_none}</span></li>`;
+   if(e.datum&&!e.ungefaehr&&daysUntil(e.datum)<0)return `<li class="done"><span class="t num">${dm(e.datum)}</span><span>${esc(e.art)} · ${esc(e.format||'')}</span><span class="k">${t().ex_past}</span></li>`;
+   return `<li class="${stOf(k)?'done':e.datum&&daysUntil(e.datum)>=0&&daysUntil(e.datum)<=14?'hot':''}"><span class="t num">${e.ungefaehr?t().ca:e.datum?dm(e.datum):'?'}</span><span>${esc(e.art)} · ${esc(e.format||'')}${(e.format_hinweise||[]).map(f=>`<small style="display:block;color:var(--muted)">ℹ️ ${esc(f)}</small>`).join('')}</span><span class="k">${e.ungefaehr?t().exweeks:e.datum?'':t().unknown}</span>${marks(k,short(c.name)+' · '+e.art)}</li>`}).join('')}</ul></div>
+  <div class="panel"><div class="ph"><h3>${t().sessions}</h3><span>${c.days_total-c.days_past?(c.days_total-c.days_past)+' '+t().daysW:''}</span></div><ul class="sess" style="list-style:none">${up.map(s=>{const k='sess:'+c.id+':'+s.start;return `<li class="${s.optional?'opt':''} ${stOf(k)?'done':''}"><span class="num">${wd(s.start)} ${dm(s.start)}</span><span class="num">${hm(s.start)}</span><span>${esc(s.room||'')}${s.optional?' · '+t().optional:''}${s.note?' · '+esc(s.note):''}</span>${marks(k,short(c.name)+' · '+t().session+' '+dm(s.start))}</li>`}).join('')||`<li class="empty">${t().no_more} · ${t().per_cal}</li>`}</ul></div>
+ </section>
+ <div class="panel"><div class="ph"><h3>${t().other}</h3><span></span></div><ul style="list-style:none;display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)">${c.peer_review?`<li>${t().peer}: ${esc(c.peer_review)}</li>`:''}${c.other.map(o=>`<li>${esc(o)}</li>`).join('')}</ul></div>`}
+/* ---------- Gruppenprojekte: Teilschritte + Fortschritt ---------- */
+const pkey=(p,s)=>'proj:'+p.id+':'+s.id;
+function projStats(p){const st=p.schritte.map(s=>stOf(pkey(p,s)));const drop=st.filter(x=>x==='verworfen').length,done=st.filter(x=>x==='erledigt').length,tot=p.schritte.length-drop;
+ return {done,tot,pct:tot?Math.round(done/tot*100):0,next:p.schritte.find(s=>!stOf(pkey(p,s)))}}
+const cname=id=>(LAGE.courses.find(c=>c.id===id)||{}).name||'';
+function projCard(p){const s=projStats(p),dd=daysUntil(p.frist);
+ const row=(l,v)=>v?`<dt>${l}</dt><dd>${v}</dd>`:'';
+ return `<div class="panel proj"><div class="ph"><h3><a class="lnk" href="#course/${p.course_id}" style="color:var(--text);border:0">${esc(short(cname(p.course_id)))}</a> · ${esc(p.titel)}</h3><span class="${dd<=14?'hotx':''}">${wd(p.frist)} ${dm(p.frist)} · ${t().in_d(dd)}</span></div>
+  <div class="bar-row" style="margin-bottom:14px"><span class="prog"><i style="width:${s.pct}%"></i></span><span class="num" style="font-size:12px;color:var(--muted)">${s.done} / ${s.tot} · ${s.pct} %</span></div>
+  <div class="pgrid"><dl class="kv">${row(t().p_art,esc(p.art))}${row(t().p_share,esc(p.anteil))}${row(t().p_topic,p.thema?esc(p.thema):`<span class="st">${t().unknown_s}</span>`)}
+   ${row(t().p_team,p.team.length?p.team.map(esc).join(' · '):`<span class="st">${t().unknown_s}</span>`)}${row(t().p_dates,p.termine.map(x=>`${x.datum?dm(x.datum)+' · ':''}${esc(x.was)}`).join('<br>'))}
+   ${row(t().p_next,s.next?`<b style="font-weight:500">${esc(s.next.text)}</b>`:`<span class="st sicher">${t().p_all}</span>`)}</dl>
+  <ul class="dl steps">${p.schritte.map((x,i)=>{const k=pkey(p,x),dn=stOf(k);return `<li class="${dn?'done':x.frist&&daysUntil(x.frist)<=3?'hot':''}"><span class="t num">${i+1}.</span><span>${esc(x.text)}</span><span class="k">${x.frist?dm(x.frist):''}</span>${marks(k,short(cname(p.course_id))+' · '+x.text)}</li>`}).join('')}</ul></div>
+  ${(()=>{const e=((EIGEN||{}).projekte||{})[p.id];return e&&e.neueste.length?`<div class="ownp"><div class="st">${t().own_h} · ${t().own_open}</div>${fileRows(e.neueste,5)}</div>`:''})()}
+  <details class="req"><summary>${t().p_req}${p.unbekannt.length?` · <span style="color:var(--accent)">${p.unbekannt.length} ${t().unknown_s}</span>`:''}</summary><ul>${p.anforderungen.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+   ${p.unbekannt.length?`<p class="st" style="margin-top:6px">${t().p_unk}: ${p.unbekannt.map(esc).join(' · ')}</p>`:''}<p class="st" style="margin-top:4px">${t().p_src}: ${esc(p.quelle)}</p></details></div>`}
+function projekte(){const ps=[...PROJ.projekte].sort((a,b)=>a.frist.localeCompare(b.frist));
+ const all=ps.reduce((a,p)=>{const s=projStats(p);a.d+=s.done;a.t+=s.tot;return a},{d:0,t:0});
+ return hdr(t().projects,t().proj_sub(ps.length,all.d,all.t))+ps.map(projCard).join('')}
+/* ---------- Belastung: Zeitachse Tag für Tag ---------- */
+function loadChart(){const DAY=864e5,PRE=3,PT=5,PE=10;
+ const dayIdx=iso=>Math.round((new Date(iso.slice(0,10)+'T12:00:00')-TODAY)/DAY)+PRE;
+ const ev=[...TK().filter(x=>!x.missing&&x.due&&daysUntil(x.due)>=0).map(x=>({d:dayIdx(x.due),w:x.group_weight>=15?2:1,P:PT,ex:false,lab:short(x.course),tip:`${short(x.course)} · ${x.action} · ${wd(x.due)} ${dm(x.due)}`})),
+  ...LAGE.exams.filter(e=>e.datum&&daysUntil(e.datum)>=0).map(e=>({d:dayIdx(e.datum),w:3,P:PE,ex:true,ap:!!e.ungefaehr,lab:`${short(e.course)} ${e.art.replace(/\s*\(.*\)/,'')}`,tip:`${short(e.course)} · ${e.art} · ${wd(e.datum)} ${dm(e.datum)}${e.zeit?' '+e.zeit:''}`}))].sort((a,b)=>a.d-b.d);
+ const KAL=(LAGE.kalender||[]).filter(z=>(z.art==='ferien'||z.art==='pruefungen')&&daysUntil(z.bis)>=-PRE&&daysUntil(z.von)<=100);   // this term only
+ const N=Math.max(PRE+56,(ev.length?ev[ev.length-1].d:0)+5,...KAL.filter(z=>z.art==='pruefungen').map(z=>dayIdx(z.bis)+4));
+ const raw=new Array(N).fill(0);ev.forEach(e=>{for(let k=0;k<e.P;k++){const i=e.d-k;if(i>=0&&i<N)raw[i]+=e.w*(1-k/e.P)}});
+ const ld=raw.map((v,i)=>((raw[i-1]??v)+2*v+(raw[i+1]??v))/4);const mx=Math.max(1,...ld);
+ const W=1000,TOP=34,CH=120,BASE=TOP+CH,PL=4,PR=4,H=BASE+58;const x=i=>PL+i*(W-PL-PR)/(N-1),y=v=>BASE-v/mx*CH;
+ const date=i=>{const d=new Date(TODAY.getTime()+(i-PRE)*DAY);return d};
+ const pts=ld.map((v,i)=>[x(i),y(v)]);let path=`M${pts[0][0]},${pts[0][1]}`;
+ for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+  path+=` C${p1[0]+(p2[0]-p0[0])/6},${Math.min(BASE,p1[1]+(p2[1]-p0[1])/6)} ${p2[0]-(p3[0]-p1[0])/6},${Math.min(BASE,p2[1]-(p3[1]-p1[1])/6)} ${p2[0]},${p2[1]}`}
+ let g='';const nW=Math.ceil(N/7),every=nW>12?2:1;let wk=0,lastM=-1;
+ for(let i=0;i<N;i++){const d=date(i);if(d.getDay()===1){g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${TOP-6}" y2="${BASE}" style="stroke:var(--line)" />`;
+   if(wk++%every===0)g+=`<text x="${x(i)}" y="${BASE+44}" text-anchor="middle" style="fill:var(--faint);font-size:10px">${dm(d.toISOString())}</text>`}
+  if(d.getMonth()!==lastM&&(d.getDate()<=7||i===0)){lastM=d.getMonth();g+=`<text x="${x(i)+2}" y="${H}" style="fill:var(--muted);font-size:11px;font-weight:500">${d.toLocaleString(L,{month:'long'})}</text>`}}
+ let mk='',lastLab=-99,row=0,lastEx=-99,exRow=0;
+ ev.forEach(e=>{const cx=x(e.d);
+  if(e.ap)return;
+  if(e.ex){exRow=e.d-lastEx<6?exRow+1:0;lastEx=e.d;}if(e.ex)mk+=`<g class="mk"><title>${esc(e.tip)}</title><line x1="${cx}" x2="${cx}" y1="${TOP-14-exRow*13}" y2="${BASE}" style="stroke:var(--accent);stroke-dasharray:2 3;opacity:.8"/><rect x="${cx-5}" y="${BASE-5}" width="10" height="10" transform="rotate(45 ${cx} ${BASE})" style="fill:var(--accent)"/><text x="${cx}" y="${TOP-18-exRow*13}" text-anchor="${exRow?'start':'middle'}" style="fill:var(--accent);font-size:11px;font-weight:500">${esc(e.lab)}</text></g>`;
+  else{row=e.d-lastLab<5?(row+1)%2:0;lastLab=e.d;mk+=`<g class="mk"><title>${esc(e.tip)}</title><circle cx="${cx}" cy="${BASE}" r="4" style="fill:var(--panel);stroke:var(--text);stroke-width:1.5"/><text x="${cx}" y="${BASE+16+row*11}" text-anchor="middle" style="fill:var(--muted);font-size:9.5px">${esc(e.lab)}</text></g>`}});
+ const tx0=x(PRE);
+ const now=`<line x1="${tx0}" x2="${tx0}" y1="${TOP-24}" y2="${BASE}" style="stroke:var(--text);stroke-width:1.5"/><text x="${tx0+5}" y="${TOP-16}" style="fill:var(--text);font-size:11px;font-weight:600">${t().heute}</text>`;
+ let pk=PRE;for(let i=PRE;i<N;i++)if(ld[i]>ld[pk])pk=i;const pkD=date(pk),pkN=pk-PRE;
+ const nx=ev.find(e=>e.d>=PRE&&!e.ap);
+ const nAp=ev.filter(e=>e.ap).length;
+ const bands=KAL.map(z0=>{let z=z0;
+  if(z.art==='pruefungen'){const inR=LAGE.exams.filter(e=>e.datum&&e.datum>=z.von&&e.datum<=z.bis),ex=inR.filter(e=>!e.ungefaehr).map(e=>e.datum).sort();
+   if(!inR.length)return '';if(!inR.some(e=>e.ungefaehr))z={...z,von:ex[0],bis:ex[ex.length-1]}}
+  const a=Math.max(0,dayIdx(z.von)),b=Math.min(N-1,dayIdx(z.bis)+1);if(b<=0||a>=N-1)return '';const xa=x(a),xb=x(b),ex=z.art==='pruefungen';
+  return `<g><title>${esc(z.name)} · ${dm(z.von)}–${dm(z.bis)}</title><rect x="${xa}" y="${TOP-6}" width="${xb-xa}" height="${CH+6}" style="fill:${ex?'var(--accent-soft)':'url(#hatch)'};opacity:${ex?.55:.45}"/>
+  <line x1="${xa}" x2="${xa}" y1="${TOP-6}" y2="${BASE+30}" style="stroke:${ex?'var(--accent-line)':'var(--muted)'};stroke-width:1.2"/><line x1="${xb}" x2="${xb}" y1="${TOP-6}" y2="${BASE+30}" style="stroke:${ex?'var(--accent-line)':'var(--muted)'};stroke-width:1.2"/>
+  ${ex&&KAL.filter(q=>q.art==='pruefungen').indexOf(z0)>0?'':`<text x="${xa+5}" y="${TOP+8}" style="fill:${ex?'var(--accent)':'var(--muted)'};font-size:10.5px;font-weight:500">${ex?t().band_ex:t().band_hol}</text>`}</g>`}).join('')
+  +(nAp&&KAL.some(z=>z.art==='pruefungen')?(()=>{const z=KAL.find(z=>z.art==='pruefungen');return `<text x="${x(Math.max(0,dayIdx(z.von)))+5}" y="${TOP+21}" style="fill:var(--accent);font-size:9.5px;opacity:.85">${t().band_ap(nAp)}</text>`})():'');
+ const svg=`<svg viewBox="0 0 ${W} ${H+4}" role="img"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--panel-2)"/><line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--line-2);stroke-width:2"/></pattern><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="${TOP}" x2="0" y2="${BASE}"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.55"/><stop offset=".55" style="stop-color:var(--accent);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:.02"/></linearGradient>
+  <linearGradient id="ls" gradientUnits="userSpaceOnUse" x1="0" y1="${TOP}" x2="0" y2="${BASE}"><stop offset="0" style="stop-color:var(--accent)"/><stop offset=".6" style="stop-color:var(--accent);stop-opacity:.6"/><stop offset="1" style="stop-color:var(--muted);stop-opacity:.5"/></linearGradient></defs>
+  <rect x="0" y="${TOP-6}" width="${tx0}" height="${CH+6}" style="fill:var(--panel-2);opacity:.6"/>${bands}${g}
+  <path d="${path} L${x(N-1)},${BASE} L${x(0)},${BASE} Z" fill="url(#lg)"/><path d="${path}" fill="none" stroke="url(#ls)" stroke-width="2"/>
+  <line x1="0" x2="${W}" y1="${BASE}" y2="${BASE}" style="stroke:var(--line-2)"/>${now}${mk}</svg>`;
+ return `<div class="panel tl"><div class="ph"><h3>${t().load_h}</h3><span>${t().load_s2(dm(date(0).toISOString()),dm(date(N-1).toISOString())+date(N-1).getFullYear())}</span></div>${svg}
+  <div class="tlinfo"><span>${pkN<=1?t().peak_now(dm(pkD.toISOString())):t().peak(`${wd(pkD.toISOString())} ${dm(pkD.toISOString())}`,pkN)}</span>${nx?`<span>${t().next_ev(esc(nx.tip.split(' · ').slice(0,2).join(' · ')),nx.d-PRE)}</span>`:''}
+  <span style="margin-left:auto"><i style="background:var(--panel);border:1.5px solid var(--text)"></i>${t().lg_dead} <i style="background:var(--accent);border-radius:1px;transform:rotate(45deg);margin-left:10px"></i>${t().lg_exam}</span><span><i style="background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:2px"></i>${t().band_ex} <i style="background:var(--panel-2);border:1px solid var(--muted);border-radius:2px;margin-left:10px"></i>${t().band_hol}</span><span style="color:var(--faint)">${t().load_note}</span></div></div>`}
+/* ---------- Etappe 8: Lernen ---------- */
+const SRV=location.protocol.startsWith('http');
+const INTV={1:1,2:2,3:4,4:8,5:16},MIN_ANS=3,WEAK=0.6;
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const TD=isoD(new Date());
+let P={karten:{},verlauf:[]},NAT=true,OPEN=new Set(),S=null;
+try{NAT=localStorage.getItem('sylla_nat')!=='0'}catch(e){}
+function setNat(v){NAT=v;try{localStorage.setItem('sylla_nat',v?'1':'0')}catch(e){};render(false)}
+const natIdx=k=>{const i=(k.sprachen||[]).indexOf(LERN.muttersprache);return i>0?i:-1};
+const tx=(k,pair,cls)=>{const i=natIdx(k);return esc(pair[0])+(NAT&&i>0&&pair[i]?`<div class="nat ${cls||''}">${esc(pair[i])}</div>`:'')};
+const allCards=k=>k.kapitel.flatMap(ch=>ch.karten.map(c=>({...c,ch})));
+const isDue=c=>{const r=P.karten[c.id];return !r||(r.faellig||TD)<=TD};
+const dueCards=k=>allCards(k).filter(isDue);
+function chStats(ch){const recs=ch.karten.map(c=>P.karten[c.id]);let r=0,w=0;recs.forEach(x=>{if(x){r+=x.richtig;w+=x.falsch}});const n=r+w,q=n?r/n:null;
+ const sure=recs.filter(x=>x&&x.box>=4).length,due=ch.karten.filter(isDue).length,seen=recs.filter(Boolean).length;
+ const st=n<MIN_ANS?'nicht beurteilbar':q<WEAK?'schwach':sure===ch.karten.length?'sicher':'in Arbeit';return {n,q,sure,due,seen,st,total:ch.karten.length}}
+function courseStats(k){const cs=k.kapitel.map(ch=>({ch,s:chStats(ch)}));const total=cs.reduce((a,x)=>a+x.s.total,0);
+ return {total,due:cs.reduce((a,x)=>a+x.s.due,0),sure:cs.reduce((a,x)=>a+x.s.sure,0),weak:cs.filter(x=>x.s.st==='schwach').sort((a,b)=>a.s.q-b.s.q),cs}}
+async function loadP(){if(SRV){try{const r=await fetch('/api/fortschritt');if(r.ok)P=await r.json()}catch(e){}}
+ else{try{P=JSON.parse(localStorage.getItem('sylla_lern')||'null')||P}catch(e){}}P.karten=P.karten||{};render(false)}
+function record(id,ok){const r=P.karten[id]||{box:0,richtig:0,falsch:0};
+ if(ok){r.box=r.box?Math.min(5,Math.max(1,r.box)+1):2;r.richtig++}else{r.box=1;r.falsch++}
+ const d=new Date();d.setDate(d.getDate()+(ok?INTV[r.box]:0));r.faellig=isoD(d);r.zuletzt=new Date().toISOString().slice(0,19);P.karten[id]=r;
+ if(SRV)fetch('/api/antwort',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({karte:id,ok})}).then(x=>x.json()).then(x=>{if(!x.fehler){delete x.karte;P.karten[id]=x}}).catch(()=>{});
+ else{try{localStorage.setItem('sylla_lern',JSON.stringify(P))}catch(e){}}}
+function tabs(id,act){if(!LERN.kurse[id])return '';return `<div class="tabs"><a href="#course/${id}" class="${act==='over'?'on':''}">${t().tab_over}</a><a href="#course/${id}/lernen" class="${act==='lernen'?'on':''}">${t().learn}</a></div>`}
+function natToggle(k){const i=natIdx(k);if(i<0)return '';const n=LANGN[LERN.muttersprache]||LERN.muttersprache.toUpperCase();
+ return `<div class="lang"><button class="${NAT?'':'on'}" onclick="setNat(false)">${esc(LANGN[k.sprachen[0]]||k.sprachen[0])}</button><button class="${NAT?'on':''}" onclick="setNat(true)">${esc(t().nat_on(n))}</button></div>`}
+const saveNote=()=>`<span class="meta" style="font-size:11px;color:var(--faint)">${SRV?'✓ '+t().saved_srv:t().saved_loc}</span>`;
+const stTag=s=>`<span class="st ${s.st.replace(' ','').toLowerCase().replace('nichtbeurteilbar','')}">${t().st[s.st]}</span>`;
+function examOf(id){return LAGE.exams.find(e=>e.course_id==id&&e.datum&&daysUntil(e.datum)>=0)}
+function ready(k){const cs=allCards(k);if(!cs.length)return 0;return cs.reduce((a,c)=>{const r=P.karten[c.id];return a+(r?Math.min(r.box,4)/4:0)},0)/cs.length}
+const readyWord=v=>v<.25?t().r1:v<.5?t().r2:v<.8?t().r3:t().r4;
+const readyBar=v=>`<span class="prog" style="display:block;max-width:100%"><i style="width:${Math.max(2,v*100)}%"></i></span>`;
+function weekNow(k){const p=k.plan;if(!p||!p.wochen)return null;const td=new Date(TD+'T12:00:00');return p.wochen.find(w=>{const a=new Date(w.woche+'T12:00:00');return td>=a&&td<new Date(a.getTime()+7*864e5)})||p.wochen.find(w=>new Date(w.woche+'T12:00:00')>td)||null}
+function behind(k){const p=k.plan;if(!p||!p.wochen)return [];const by=Object.fromEntries(k.kapitel.map(c=>[c.id,c]));
+ return p.wochen.filter(w=>w.art==='lernen'&&new Date(w.woche+'T12:00:00')<new Date(new Date(TD+'T12:00:00').getTime()-6*864e5)).flatMap(w=>w.kapitel).filter(i=>by[i]&&!chStats(by[i]).seen)}
+function exTxt(id){const ex=examOf(id);return ex?`${esc(ex.art)} ${ex.ungefaehr?t().ca+' '+t().exweeks:dm(ex.datum)}`:''}
+function chReady(ch){if(!ch.karten.length)return 0;return ch.karten.reduce((a,c)=>{const r=P.karten[c.id];return a+(r?Math.min(r.box,4)/4:0)},0)/ch.karten.length}
+const pct=v=>Math.round(v*100)+' %';
+function exTxt(id){const ex=examOf(id);if(!ex)return '';const d=daysUntil(ex.datum);return `${esc(ex.art)} ${ex.ungefaehr?t().ca+' '+t().exweeks:dm(ex.datum)} · ${ex.ungefaehr?t().ca+' ':''}${t().in_d(d)}`}
+function lernOverview(){const ks=Object.entries(LERN.kurse);
+ return hdr(t().learn,t().learn_sub)+`<div class="lcards">${ks.map(([id,k])=>{const v=ready(k),s=courseStats(k);return `<div class="panel">
+  <div class="ph"><h3><a class="lnk" href="#course/${id}/lernen" style="border:0;color:var(--text)">${esc(k.kurs)}</a></h3><span>${exTxt(id)}</span></div>
+  <div class="bar-row" style="margin:4px 0 12px"><span class="v num" style="font-size:26px">${pct(v)}</span><span style="color:var(--muted)">${t().ready} · ${readyWord(v)}</span></div>${readyBar(v)}
+  <dl class="kv" style="grid-template-columns:110px 1fr;margin-top:12px"><dt>${t().weak}</dt><dd>${s.weak.length?s.weak.slice(0,2).map(x=>esc(x.ch.titel[0])).join(' · '):`<span class="st">${t().notass}</span>`}</dd></dl>
+  <div class="qact" style="margin-top:14px"><a class="btn" href="#course/${id}/ueben">${t().practice_now}</a><a class="btn ghost" href="#course/${id}/lernen">${t().summary}</a></div></div>`}).join('')}</div>`}
+function courseLernen(id){const c=LAGE.courses.find(x=>x.id==id),k=LERN.kurse[id];const name=c?c.name:(k?k.kurs:'');
+ const head=`<a class="back" href="#lernen">${t().back_learn}</a>`+hdr(esc(name),t().learn_sub)+tabs(id,'lernen');
+ if(!k)return head+`<p class="empty">${t().nolern}</p>`;const v=ready(k),s=courseStats(k),ex=examOf(id);
+ const seen=k.kapitel.filter(ch=>chStats(ch).seen).length/k.kapitel.length;
+ return head+`<section class="kpis">
+  <div class="panel kpi"><div class="l">${t().ready}</div><div class="v num">${pct(v)}</div><div class="d">${readyWord(v)}${readyBar(v)}</div></div>
+  <div class="panel kpi"><div class="l">${t().ch_started}</div><div class="v num">${pct(seen)}</div><div class="d">${t().ch_started_d}</div></div>
+  <div class="panel kpi ${s.weak.length?'hot':''}"><div class="l">${t().weak}</div><div class="v" style="font-size:15px;line-height:1.35">${s.weak.length?s.weak.slice(0,2).map(x=>esc(x.ch.titel[0])).join('<br>'):'–'}</div><div class="d">${s.weak.length?'':t().notass}</div></div>
+  <div class="panel kpi"><div class="l">${t().exam_l}</div><div class="v" style="font-size:20px">${ex?(ex.ungefaehr?t().ca+' ':'')+t().in_d(daysUntil(ex.datum)):'–'}</div><div class="d">${ex?esc(ex.art)+' · '+(ex.ungefaehr?t().exweeks:dm(ex.datum)):''}</div></div>
+ </section>
+ <div class="bar-row"><a class="btn" href="#course/${id}/ueben">${t().practice_now}</a><a class="btn ghost" href="#course/${id}/ueben/probe">📝 ${t().probe}</a><a class="btn ghost" href="#course/${id}/ueben/alle">${t().practice_all}</a>${natToggle(k)}<span style="margin-left:auto">${saveNote()}</span></div>
+ <div class="panel chap"><div class="ph"><h3>${t().chapters}</h3><span>${t().ready} · ${t().summary} · ${t().practice}</span></div>
+ ${k.kapitel.map(ch=>{const cs=chStats(ch),r=chReady(ch),o=OPEN.has(ch.id);return `<div class="row" onclick="tog('${ch.id}')"><span class="num" style="color:var(--faint)">${ch.kapitel}</span>
+   <span class="tt">${tx(k,ch.titel)}<small>${ch.sitzung?t().session+' '+ch.sitzung+' · ':''}${ch.datum?dm(ch.datum):''}</small></span>
+   <span class="bar-row hide-s"><span class="prog"><i style="width:${r*100}%"></i></span><span class="num st" style="min-width:34px;text-align:right">${pct(r)}</span></span>
+   <span class="hide-s">${stTag(cs)}</span>
+   <span><a class="btn sm ${cs.due?'':'ghost'}" href="#course/${id}/ueben/${ch.id}" onclick="event.stopPropagation()">${t().practice}</a></span></div>
+   ${o?`<ul class="kz">${ch.kurz.map(p=>`<li>${tx(k,p)}</li>`).join('')}<li class="st" style="list-style:none">${t().source}: ${esc(ch.datei)}</li></ul>`:''}`}).join('')}</div>`}
+function tog(id){OPEN.has(id)?OPEN.delete(id):OPEN.add(id);render(false)}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function examFor(id){const e=LAGE.exams.find(x=>x.course_id==id)||null;return e}
+function probeMix(id){const e=examFor(id)||{};const txt=((e.format||'')+' '+(e.format_hinweise||[]).join(' ')).toLowerCase();
+ const n=re=>{const m=txt.match(re);return m?+m[1]:0};
+ let mc=n(/(\d+)\s*(?:x\s*)?(?:multiple|mc)/),tf=n(/(\d+)\s*(?:x\s*)?(?:ja\/nein|wahr|true|richtig)/),op=n(/(\d+)\s*(?:x\s*)?(?:offen|open|kurz|short|lang|long|essay)/);
+ if(!mc&&!tf&&!op){mc=/multiple|mc/.test(txt)?8:0;tf=/ja\/nein|wahr|true|richtig|yes\/no/.test(txt)?6:0;op=/offen|open|essay|kurz|short/.test(txt)?6:0;if(!mc&&!tf&&!op){mc=8;tf=6;op=6}}
+ return {mc,tf,open:op,quelle:e.format?(e.art+': '+e.format):''}}
+function startRound(id,scope){const k=LERN.kurse[id];if(!k)return null;let cs=allCards(k);
+ if(scope==='probe'){const mix=probeMix(id),pick=[];['mc','tf','open'].forEach(tp=>pick.push(...shuffle(cs.filter(c=>c.t===tp)).slice(0,mix[tp])));
+  return {id,scope,key:id+'/probe',q:shuffle(pick),i:0,state:null,first:{},retry:new Set(),probe:true,mix}}
+ if(scope&&scope!=='alle')cs=cs.filter(c=>c.ch.id===scope);if(scope!=='alle'&&!(scope&&cs.every(c=>!isDue(c))))cs=cs.filter(isDue);
+ return {id,scope:scope||'',key:id+'/'+(scope||''),q:shuffle(cs).slice(0,20),i:0,state:null,first:{},retry:new Set()}}
+function practice(id,scope){const k=LERN.kurse[id];if(!k)return courseLernen(id);const key=id+'/'+(scope||'');
+ if(!S||S.key!==key)S=startRound(id,scope);
+ const head=`<a class="back" href="#course/${id}/lernen">${t().back_learn}</a>`;
+ if(!S.q.length)return head+hdr(esc(k.kurs),t().learn)+`<div class="panel"><p class="empty">${t().nodue}</p><div class="qact"><a class="btn ghost" href="#course/${id}/ueben/alle">${t().practice_all}</a></div></div>`;
+ if(S.i>=S.q.length){const ids=Object.keys(S.first),r=ids.filter(x=>S.first[x]).length;
+  if(S.probe){const q=ids.length?r/ids.length:0;return head+hdr(esc(k.kurs),t().probe)+`<div class="qwrap"><div class="panel qcard"><div class="q">${t().probe_res}</div><div class="v num" style="font-size:40px;margin:10px 0">${Math.round(q*100)} %</div><p style="color:var(--muted)">${t().result_w(q)}</p><p class="st">${esc(S.mix.quelle||t().probe_nofmt)}</p>
+   <div class="qact"><button class="btn" onclick="S=null;render()">${t().again}</button><a class="btn ghost" href="#course/${id}/lernen">${t().back_learn}</a></div></div></div>`}
+  return head+hdr(esc(k.kurs),t().done)+`<div class="qwrap"><div class="panel qcard"><div class="q">${t().done}</div><p style="margin-top:10px;color:var(--muted)">${t().result_w(ids.length?r/ids.length:0)}</p>
+   <div class="qact"><button class="btn" onclick="S=null;render()">${t().again}</button><a class="btn ghost" href="#course/${id}/lernen">${t().back_learn}</a></div></div>${saveNote()}</div>`}
+ const c=S.q[S.i],st=S.state,ni=natIdx(k);
+ let body=`<div class="q">${tx(k,c.q)}</div>`;
+ if(c.t==='mc'||c.t==='tf'){const opts=c.t==='tf'?[[t().tf_t],[t().tf_f]]:c.o;const right=c.t==='tf'?(c.c?0:1):c.c;
+  body+=`<div class="opts">${opts.map((o,i)=>{const cl=st==null?'':i===right?'ok':i===st?'bad':'';return `<button class="opt ${cl}" ${st!=null?'disabled':''} onclick="pick(${i})"><span class="n">${i+1}</span><span>${c.t==='tf'?esc(o[0]):tx(k,o)}</span></button>`}).join('')}</div>`;
+  if(st!=null)body+=`<div class="ans ${st===right?'ok':''}"><b>${st===right?t().correct:t().wrong}</b> · ${tx(k,c.a)}</div><div class="qact"><button class="btn" onclick="nextQ()">${t().next}</button>${S.retry.has(c.id)&&st!==right?`<span class="st">${t().repeat}</span>`:''}<span class="hint">${t().keys}</span></div>`;
+  else body+=`<div class="qact"><span class="hint">${t().keys}</span></div>`}
+ else{if(st==null)body+=`<div class="qact"><button class="btn" onclick="reveal()">${t().show}</button><span class="hint">${t().keys}</span></div>`;
+  else body+=`<div class="ans">${tx(k,c.a)}</div><div class="qact"><button class="btn" onclick="judge(true)">✓ ${t().knew}</button><button class="btn ghost" onclick="judge(false)">✗ ${t().notknew}</button><span class="hint"><kbd>1</kbd> / <kbd>2</kbd></span></div>`}
+ return head+hdr(esc(k.kurs),`${t().learn} · ${S.probe?t().probe:S.scope&&S.scope!=='alle'?esc(c.ch.titel[0]):t().practice}`)+`<div class="qwrap">
+  <div class="qmeta"><span></span><span class="prog" style="max-width:340px"><i style="width:${S.i/S.q.length*100}%"></i></span><span>${natToggle(k)}</span></div>
+  <div class="panel qcard"><div class="qmeta" style="margin-bottom:14px"><span class="tag2">${t().qtype[c.t]}</span><span>${t().chapters.slice(0,3)}. ${c.ch.kapitel} · ${esc(c.ch.titel[0])} · ${t().slide} ${c.s}</span></div>${body}</div>${saveNote()}</div>`}
+function done1(ok){const c=S.q[S.i];if(!(c.id in S.first))S.first[c.id]=ok;record(c.id,ok);if(!ok&&!S.probe&&!S.retry.has(c.id)){S.retry.add(c.id);S.q.push(c)}}
+function pick(i){if(S.state!=null)return;const c=S.q[S.i],right=c.t==='tf'?(c.c?0:1):c.c;S.state=i;done1(i===right);render(false)}
+function reveal(){S.state='shown';render(false)}
+function judge(ok){done1(ok);nextQ()}
+function nextQ(){S.i++;S.state=null;render(false)}
+document.addEventListener('keydown',e=>{if(!S||!location.hash.includes('/ueben')||e.target.tagName==='INPUT')return;const c=S.q[S.i];if(!c)return;
+ if(c.t==='open'){if(S.state==null&&(e.key===' '||e.key==='Enter')){e.preventDefault();reveal()}else if(S.state!=null&&e.key==='1')judge(true);else if(S.state!=null&&e.key==='2')judge(false)}
+ else{const n=c.t==='tf'?2:c.o.length;if(S.state==null&&/^[1-9]$/.test(e.key)&&+e.key<=n)pick(+e.key-1);else if(S.state!=null&&(e.key===' '||e.key==='Enter')){e.preventDefault();nextQ()}}});
+function render(top=true){KEYS=[];[...LAGE.tasks,...LAGE.warnings].forEach(x=>{if(x.action_de===undefined)x.action_de=x.action;if(x.action_de!=null)x.action=(L==='en'&&x.action_en)?x.action_en:x.action_de});document.documentElement.lang=L;setA(A);const h=location.hash.replace('#','');const pt=h.split('/');
+ nav(pt[0]==='course'?'course/'+pt[1]:h);
+ const m=document.getElementById('main');
+ m.innerHTML=pt[0]==='check'?checkPage(pt[1]):pt[0]==='course'?(pt[2]==='lernen'?courseLernen(pt[1]):pt[2]==='ueben'?practice(pt[1],pt[3]):course(pt[1])):h==='deadlines'?deadlines():h==='attendance'?attendance():h==='grades'?grades():h==='lernen'?lernOverview():h==='projekte'?projekte():overview();
+ m.insertAdjacentHTML('beforeend',`<div class="foot">Mr. Mackey · ${t().foot} ${LAGE.attendance_stand?dm(LAGE.attendance_stand):'–'} · privat</div>`);if(top)window.scrollTo(0,0);if(pt[0]==='check')loadCheck(pt[1])}
+/* refresh: button + automatic reload when a new run finished (not while practising) */
+let RUN_END=(LAGE.lauf||{}).ende||null;
+async function stand(){try{const r=await fetch('/api/stand');return await r.json()}catch(e){return null}}
+async function refreshNow(){const b=document.getElementById('refbtn');if(b){b.disabled=true;b.textContent='↻ '+t().refreshing}
+ try{await fetch('/api/aktualisieren',{method:'POST'})}catch(e){}
+ const t0=Date.now();const iv=setInterval(async()=>{const s=await stand();if(s&&!s.laeuft&&s.ende!==RUN_END&&Date.now()-t0>3000){clearInterval(iv);location.reload()}
+  if(Date.now()-t0>15*60e3){clearInterval(iv);if(b){b.disabled=false;b.textContent='↻ '+t().refresh}}},4000)}
+/* live page: reload when a run finished, data changed (other device via cloud) or the program was updated;
+   visible banner when the background service is not reachable */
+let BASE=null,LOST=0;
+function connBanner(on){let b=document.getElementById('connbar');if(on&&!b){b=document.createElement('div');b.id='connbar';b.className='connbar';b.textContent=t().conn_lost;document.body.appendChild(b)}if(!on&&b)b.remove()}
+if(location.protocol.startsWith('http')){stand().then(s=>{if(s)BASE=s});
+ setInterval(async()=>{const s=await stand();if(!s){if(++LOST>=2)connBanner(true);return}
+  if(LOST>=2){connBanner(false);LOST=0;location.reload();return}LOST=0;
+  if(!BASE){BASE=s;return}
+  const changed=s.code!==BASE.code||(s.ende&&s.ende!==BASE.ende&&!s.laeuft)||(s.daten&&s.daten!==BASE.daten&&!s.laeuft);
+  if(changed&&!location.hash.includes('/ueben')&&!location.hash.includes('check/'))location.reload()},30000)}
+window.addEventListener('hashchange',()=>{if(!location.hash.includes('/ueben'))S=null;render()});render();loadP();loadST();
+</script>
+</body>
+</html>

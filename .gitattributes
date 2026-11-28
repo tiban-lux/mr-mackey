@@ -1,0 +1,13 @@
+# Line endings – enforced for every OS (the CRLF bug of 22.11. must not come back)
+* text=auto eol=lf
+*.sh  text eol=lf
+*.py  text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+# Binary assets
+*.png binary
+*.ico binary
+*.icns binary
+*.zip binary
+*.pdf binary

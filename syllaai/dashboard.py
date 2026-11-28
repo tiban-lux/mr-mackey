@@ -1,0 +1,87 @@
+"""Etappe 6 – Dashboard (architecture 09_Ablauf: Lage). One clickable local page:
+overview (all courses compared) -> course detail; deadlines, attendance, grades.
+Etappe 8 adds the "Lernen" view (summaries, cards, quiz) from lernen/lernstoff.json.
+Design per draft v1 (Kazi Mithu structure, CodedThemes mood, scarlet accent, DE/EN).
+
+Two ways to open it:
+- `python -m syllaai app`  -> local program (app.py), progress is saved into the SyllaAI folder
+- dashboard.html           -> static file, progress only in this browser
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from . import lernen
+from .storage import Store, read_json
+
+ASSETS = Path(__file__).parent / "assets"
+
+
+def _js(obj) -> str:
+    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+
+
+def page(store: Store) -> str:
+    lage = read_json(store.system("lage.json"))
+    if not lage:
+        return waiting_page(store)
+    last = read_json(store.system("letzter_lauf.json"), {}) or {}
+    lage["lauf"] = {k: last.get(k) for k in ("ok", "fehler", "ende", "geraet")}
+    tok = ((last.get("schritte") or {}).get("token") or {})
+    lage["lauf"]["token_fehler"] = tok.get("fehler")
+    lage["kanal"] = read_json(store.system("kanal_status.json"), {}) or {}
+    from . import feedback as fb
+    lage["feedback"] = {"kommentare": {str(k): v for k, v in fb.collected(store).items()},
+                        "muster": read_json(store.student("feedback.json"), {}) or {}}
+    try:
+        from . import ki
+        lage["ki"] = ki.status(store)
+    except Exception as e:            # status display must never break the page
+        lage["ki"] = {"claude": True, "fehlgeschlagen": [{"titel": "Status", "fehler": str(e)}]}
+    kurse = lernen.load_all(store)   # no time plan (learning is not tied to dates; readiness in % instead)
+    lern = {"muttersprache": lage.get("language", "en"), "kurse": {str(k): v for k, v in kurse.items()}}
+    head = (ASSETS / "_head.html").read_text(encoding="utf-8")
+    body = (ASSETS / "_body.html").read_text(encoding="utf-8")
+    proj = read_json(store.system("projekte.json"), {}) or {}
+    proj.setdefault("projekte", [])
+    teams = read_json(store.raw("groups.json"), []) or []
+    for p in proj["projekte"]:          # team from Canvas groups (measured) beats "unknown"
+        g = next((t for t in teams if t.get("course_id") == p.get("course_id") and t.get("mitglieder")), None)
+        if g and not p.get("team"):
+            p["team"] = g["mitglieder"]
+            p["team_quelle"] = f"Canvas-Gruppe „{g['name']}“"
+            p["unbekannt"] = [u for u in p.get("unbekannt", []) if u.lower() != "team"]
+    settings = read_json(store.system("settings.json"), {}) or {}
+    sprachen = settings.get("sprachen") or [settings.get("language", "en")] + (["en"] if settings.get("language") != "en" else [])
+    ui_tr = {l: read_json(store.system(f"ui_{l}.json")) for l in sprachen if l not in ("de", "en")}
+    lage["sprachen"] = sprachen
+    lage["ui_tr"] = {k: v for k, v in ui_tr.items() if v}
+    from . import inhalt
+    lage["inhalt_tr"] = {l: inhalt.load(store, l) for l in sprachen if l != settings.get("language", "en")}
+    eigen = read_json(store.system("eigene_dateien.json"), {}) or {}
+    body = body.replace("/*__EIGEN_JSON__*/", _js(eigen))
+    body = (body.replace("/*__LAGE_JSON__*/", _js(lage)).replace("/*__LERN_JSON__*/", _js(lern))
+                .replace("/*__PROJ_JSON__*/", _js(proj)))
+    return head + "\n" + body
+
+
+def waiting_page(store: Store) -> str:
+    """Before the first run has finished (new install, or a second device whose cloud folder is still syncing)."""
+    import html
+    last = read_json(store.system("letzter_lauf.json"), {}) or {}
+    err = last.get("fehler") if last and not last.get("ok") else None
+    detail = (f"<p style='color:#e5484d'>Last run failed: {html.escape(str(err)[:300])}</p><p>Terminal: <code>syllaai status</code></p>"
+              if err else "<p>The first run collects Canvas and lets Claude read your courses – this takes 20–60 minutes. "
+                          "You can close this window; it also refreshes by itself.</p>")
+    return ("<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=30><title>Mr. Mackey</title>"
+            "<body style='font-family:system-ui;background:#111;color:#eee;padding:48px;max-width:640px'>"
+            "<h2>Mr. Mackey is preparing your data …</h2>" + detail +
+            "<p style='color:#888;font-size:13px'>Second device? The data comes via your cloud folder – it appears as soon as it has synced.</p>")
+
+
+def build(store: Store) -> Path:
+    lernen.write_summaries(store)
+    out = store.root / "dashboard.html"
+    out.write_text(page(store), encoding="utf-8")
+    return out
