@@ -103,6 +103,7 @@ details.req summary{cursor:pointer;color:var(--text);font-size:12px} details.req
 .lgd i.po{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--muted) 3px 4.5px);opacity:.6;border:1px solid var(--line-2)}
 .lgd i.pl{width:2px;height:12px;background:var(--text);border-radius:0}
 .lgd i.of{background:repeating-linear-gradient(135deg,var(--panel-2) 0 3px,var(--line-2) 3px 5px);border:1px solid var(--line-2)}
+.lgd i.sf{background:var(--kc,var(--text))}
 .lgd i.as{background:color-mix(in srgb,var(--kc,var(--accent)) 38%,var(--panel-2))}
 .wb{display:flex;gap:2px;height:22px}
 .wb .sg{position:relative;border-radius:3px;background:var(--panel-2);overflow:hidden;min-width:5px;border:1px solid var(--line)}
@@ -157,6 +158,12 @@ nav a b.edge{color:var(--lv-edge);border:1px dashed var(--lv-edge);border-radius
 .dayb small{display:block;color:var(--faint);font-size:11px;font-weight:400;margin-top:2px} .dayb:hover{border-color:var(--muted)}
 .dayb.on{border-color:var(--text);background:var(--panel);box-shadow:inset 0 0 0 1px var(--text)}
 .wis{margin:14px 0 4px;font-size:14px;line-height:1.55} .wis b{font-weight:600}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--kc,var(--muted));margin-right:7px;flex:none}
+.top h1 .cdot{width:11px;height:11px;margin-right:10px;vertical-align:1px}
+.bar{grid-template-columns:74px 1fr 54px} .bar .n{white-space:nowrap}
+#nav2 a.on{box-shadow:inset 2px 0 0 var(--kc,var(--accent))} #nav2 a>span{display:flex;align-items:baseline;min-width:0}
+.proj .prog i{background:var(--kc,var(--accent))}
+.dayb small{display:flex;gap:8px;flex-wrap:wrap} .dayb small span{white-space:nowrap} .dayb .cdot{width:6px;height:6px;margin-right:4px}
 </style>
 </head>
 <body>
@@ -348,7 +355,7 @@ const fzPill=f=>!f?'–':`<span class="pill ${LV[f.stufe]}">${f.stufe==='ok'?t()
 function fzBar(c,plus){const f=fzOf(c);if(!f)return '<div class="fz"></div>';const p=v=>Math.min(100,v/45*100),g=plus?fzOf(c,plus):null;
  return `<div class="fz">${g?`<i class="gh ${LV[g.stufe]}" style="width:${p(g.pct)}%"></i>`:''}<i class="${LV[f.stufe]}" style="width:${p(f.pct)}%"></i><b style="left:${p(f.limit)}%"></b><b class="x" style="left:${p(f.aus_grenze)}%"></b></div>`}
 const fzLegend=()=>`<div class="lgd" style="margin-top:12px"><span><i style="background:var(--lv-ok)"></i>${t().fz_lg[0]}</span><span><i class="edge"></i>${t().fz_lg[1]}</span><span><i style="background:var(--lv-over)"></i>${t().fz_lg[2]}</span><span><i class="pl" style="background:var(--muted)"></i>${t().fz_lg[3]}</span><span><i class="pl" style="background:var(--lv-over);opacity:.6"></i>${t().fz_lg[4]}</span></div>`;
-function fzBars(list){return `<div class="bars">${list.map(c=>{const f=fzOf(c);return `<div class="bar" style="cursor:pointer" onclick="location.hash='course/${c.id}'"><span class="n">${esc(short(c.name))}</span>${fzBar(c)}<span class="num lvt ${lv(c)}" style="text-align:right">${f?num(f.pct)+' %':'–'}</span></div>`}).join('')}</div>${fzLegend()}`}
+function fzBars(list){return `<div class="bars">${list.map(c=>{const f=fzOf(c);return `<div class="bar" style="cursor:pointer" onclick="location.hash='course/${c.id}'"><span class="n">${cdot(c)}${esc(short(c.name))}</span>${fzBar(c)}<span class="num lvt ${lv(c)}" style="text-align:right">${f?num(f.pct)+' %':'–'}</span></div>`}).join('')}</div>${fzLegend()}`}
 function fzKpi(){const C=LAGE.courses.filter(c=>fzOf(c)),ov=C.filter(c=>lv(c)==='over'),ed=C.filter(c=>lv(c)==='edge');
  const list=(a,cl)=>a.map(c=>`<em class="${cl}">${esc(short(c.name))} ${num(c.absence_pct)} %</em>`).join(' · ');
  return `<div class="panel kpi click ${ov.length?'over':ed.length?'edge':''}" onclick="location.hash='attendance'"><div class="l">${t().absence}</div>
@@ -365,12 +372,27 @@ function fzWhatIf(){const days=fzDays().slice(0,14);if(!days.length)return '';
  const hit=LAGE.courses.filter(c=>cnt[c.id]),sel=days.filter(x=>FZD.has(x.d)),dl=x=>`${wd(x.d+'T12:00:00')} ${dm(x.d+'T12:00:00')}`;
  const lead=sel.length===1?t().fz_wi_1(dl(sel[0])):t().fz_wi_n(sel.length,sel.map(dl).join(', '));
  return `<div class="panel"><div class="ph"><h3>${t().fz_wi_h}</h3><span>${sel.length?`<a class="lnk" href="#" onclick="event.preventDefault();FZD.clear();render(false)">${t().fz_wi_clear}</a>`:t().fz_wi_s}</span></div>
-  <div class="days">${days.map(x=>`<button class="dayb ${FZD.has(x.d)?'on':''}" onclick="fzTog('${x.d}')">${dl(x)}<small>${x.cs.map(c=>esc(short(c.name))).join(' · ')}</small></button>`).join('')}</div>
+  <div class="days">${days.map(x=>`<button class="dayb ${FZD.has(x.d)?'on':''}" onclick="fzTog('${x.d}')">${dl(x)}<small>${x.cs.map(c=>`<span>${cdot(c)}${esc(short(c.name))}</span>`).join('')}</small></button>`).join('')}</div>
   ${hit.length?`<p class="wis">${lead} ${hit.map(c=>{const b=fzOf(c,cnt[c.id]);return `<b>${esc(short(c.name))}</b> ${num(b.pct)} % <span class="lvt ${LV[b.stufe]}">(${fzTxt(b)})</span>`}).join(' · ')}</p>
    <table><thead><tr><th>${t().th[0]}</th><th>${t().fz_now}</th><th>${t().fz_then}</th><th style="width:20%"></th><th>${t().consequence}</th></tr></thead><tbody>${hit.map(c=>{const a=fzOf(c),b=fzOf(c,cnt[c.id]);
     const cons=b.stufe==='ueber'?esc((c.absence_rule||{}).folge||t().fz_over):b.stufe==='grenze'?t().fz_last:t().fz_none+' · '+t().fz_free(b.frei);
-    return `<tr><td class="c">${esc(c.name)}</td><td class="num">${num(a.pct)} % ${fzPill(a)}</td><td class="num">${num(b.pct)} % ${fzPill(b)}</td><td>${fzBar(c,cnt[c.id])}</td><td class="m wrap">${cons}</td></tr>`}).join('')}</tbody></table>`
+    return `<tr><td class="c">${cdot(c)}${esc(c.name)}</td><td class="num">${num(a.pct)} % ${fzPill(a)}</td><td class="num">${num(b.pct)} % ${fzPill(b)}</td><td>${fzBar(c,cnt[c.id])}</td><td class="m wrap">${cons}</td></tr>`}).join('')}</tbody></table>`
    :`<p class="empty" style="margin-top:12px">${t().fz_wi_pick}</p>`}</div>`}
+/* ---------- Kursfarben: die Farbe, die der Kurs in Canvas hat – überall dieselbe ---------- */
+/*KC:START*/
+const KC={PAL:['#0b9be3','#e71f63','#009606','#d97900','#8f3e97','#06a3b7','#fd5d10','#4554a4'],
+ rgb(hex){const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||''));if(!m)return null;const n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255]},
+ hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return[0,0,l];
+  const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return[h,s,l]},
+ hex(h,s,l){const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h/60%2-1)),m=l-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+  return '#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')},
+ /* as drawn on the dark page: same hue, light enough to be seen (Canvas colours are often very dark), not glaring */
+ show(hex){const c=KC.rgb(hex);if(!c)return null;const[h,s,l]=KC.hsl(...c);return KC.hex(h,Math.min(s,.62),Math.min(.72,Math.max(l,.58)))}};
+/*KC:END*/
+const kcOf=c=>{if(!c)return '';if(c._kc===undefined){const i=LAGE.courses.indexOf(c);c._kc=KC.show(c.color)||KC.show(KC.PAL[(i<0?0:i)%KC.PAL.length])}return c._kc};
+const kcs=c=>{const k=kcOf(c&&typeof c==='object'?c:LAGE.courses.find(q=>q.id==c));return k?`--kc:${k}`:''};   /* style fragment for a course or its id */
+const kcv=c=>{const k=kcs(c);return k?k.slice(5):''};
+const cdot=c=>`<i class="cdot" style="${kcs(c)}"></i>`;
 function setA(a){A=a;if(a)document.documentElement.dataset.accent=a;else delete document.documentElement.dataset.accent;try{localStorage.setItem('sylla_accent',a)}catch(e){}}
 function setL(l){L=l;try{localStorage.setItem('sylla_lang',l)}catch(e){};if(location.search)history.replaceState(null,'',location.pathname+location.hash);render()}
 function bar(label,val,max,mark,isHot,txt){return `<div class="bar"><span class="n">${esc(label)}</span><div class="track">${val!=null?`<div class="fill ${isHot?'hot':''}" style="width:${Math.min(100,val/max*100)}%"></div>`:''}${mark!=null?`<div class="mark" style="left:${mark/max*100}%"></div>`:''}</div><span class="num" style="text-align:right;color:${isHot?'var(--accent)':'var(--muted)'}">${txt}</span></div>`}
@@ -407,12 +429,12 @@ function warnings(){const w=[];const wa=(LAGE.kanal||{}).whatsapp;if(wa&&wa.ok==
  return w}
 function nav(route){const tk=TK().filter(x=>!x.missing&&daysUntil(x.due)<=7).length;
  document.getElementById('nav1').innerHTML=`<p>${t().status}</p>`+[['',t().overview,''],['deadlines',t().deadlines,tk||''],...(PROJ.projekte.length?[['projekte',t().projects,PROJ.projekte.filter(p=>projStats(p).done<projStats(p).tot).length]]:[]),['attendance',t().attendance,LAGE.courses.some(isOver)?'!':''],['grades',t().grades,''],...(Object.keys(LERN.kurse).length?[['lernen',t().learn,'']]:[])].map(([r,l,b])=>`<a href="#${r}" class="${route===r?'on':''}">${l}${b!==''?` <b>${b}</b>`:''}</a>`).join('');
- document.getElementById('nav2').innerHTML=`<p>${t().courses}</p>`+[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0)).map(c=>`<a href="#course/${c.id}" class="${route==='course/'+c.id?'on':''}">${esc(c.name)}${hot(c)?` <b class="${lv(c)}">${Math.round(c.absence_pct)} %</b>`:''}</a>`).join('');
+ document.getElementById('nav2').innerHTML=`<p>${t().courses}</p>`+[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0)).map(c=>`<a href="#course/${c.id}" style="${kcs(c)}" class="${route==='course/'+c.id?'on':''}"><span>${cdot(c)}<span>${esc(c.name)}</span></span>${hot(c)?` <b class="${lv(c)}">${Math.round(c.absence_pct)} %</b>`:''}</a>`).join('');
  document.getElementById('sidefoot').innerHTML=`<strong>${t().last}</strong>${dm(LAGE.generated)}${new Date(LAGE.generated).getFullYear()} · ${hm(LAGE.generated)}<br>${t().foot} ${LAGE.attendance_stand?dm(LAGE.attendance_stand):'–'}${kiNote()}`}
 function kiNote(){const k=LAGE.ki||{},lf=LAGE.lauf||{};if(lf.ok===false)return `<br><span style="color:var(--accent)" title="${esc(lf.fehler||'')}">${t().run_fail} ${lf.ende?dm(lf.ende)+' '+hm(lf.ende):''}: ${esc(/401|Token/i.test(lf.fehler||'')?t().run_token:(lf.fehler||'').slice(0,60))}</span>`;const f=(k.fehlgeschlagen||[]);if(!k.claude)return `<br><span style="color:var(--accent)">${t().ki_none}</span>`;if(!f.length)return '';return `<br><span style="color:var(--accent)" title="${esc(f.map(x=>x.titel+': '+(x.fehler||x.art)).join(' | '))}">${t().ki_fail(f.length)}</span>`}
 function taskList(tasks){if(!tasks.length)return `<p class="empty">${t().none}</p>`;
  const o=tasks.filter(x=>!stOf(tkey(x))),d=tasks.filter(x=>stOf(tkey(x)));
- return `<ul class="dl">${[...o,...d].map(x=>{const dn=stOf(tkey(x));return `<li class="${dn?'done':x.missing||daysUntil(x.due)<=2?'hot':''}"><span class="t num">${x.missing?t().missing:dm(x.due)}</span><span><a class="lnk" href="#course/${x.course_id}">${short(x.course)}</a> · ${esc(x.action)}${location.protocol.startsWith('http')&&!x.missing?` <a class="lnk" title="${t().chk_h}" href="#check/${x.id}">🔍</a>`:''}</span><span class="k">${x.missing?'':x.due?wd(x.due):t().nodue}</span>${marks(tkey(x),short(x.course)+' · '+x.action)}</li>`}).join('')}</ul>`}
+ return `<ul class="dl">${[...o,...d].map(x=>{const dn=stOf(tkey(x));return `<li class="${dn?'done':x.missing||daysUntil(x.due)<=2?'hot':''}"><span class="t num">${x.missing?t().missing:dm(x.due)}</span><span>${cdot(x.course_id)}<a class="lnk" href="#course/${x.course_id}">${short(x.course)}</a> · ${esc(x.action)}${location.protocol.startsWith('http')&&!x.missing?` <a class="lnk" title="${t().chk_h}" href="#check/${x.id}">🔍</a>`:''}</span><span class="k">${x.missing?'':x.due?wd(x.due):t().nodue}</span>${marks(tkey(x),short(x.course)+' · '+x.action)}</li>`}).join('')}</ul>`}
 function overview(){const C=LAGE.courses,hc=C.filter(hot),open=TK().filter(x=>!x.missing),soon=open.filter(x=>daysUntil(x.due)<=7),miss=TK().filter(x=>x.missing),ex=EX()[0];
  const W=warnings(),maxL=Math.max(1,...LAGE.load.map(w=>w.score));
  const sorted=[...C].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0));
@@ -428,13 +450,13 @@ function overview(){const C=LAGE.courses,hc=C.filter(hot),open=TK().filter(x=>!x
  <section class="grid2e">
   <div class="panel"><div class="ph"><h3>${t().att_h}</h3><span>${t().att_s}</span></div>${fzBars(sorted)}</div>
   <div class="panel"><div class="ph"><h3>${t().grd_h}</h3><span>${t().grd_s}</span></div><div class="bars">${sorted.map(c=>{if(!nrHas(c))return bar(short(c.name),c.grade20,20,10,c.grade20!=null&&c.grade20<10,c.grade20==null?'–':num(c.grade20));const st=NR.stand(c.noten.teile);
-    return `<div class="bar" style="cursor:pointer" onclick="location.hash='course/${c.id}/noten'"><span class="n">${esc(short(c.name))}</span>${nrRange(st,true)}<span class="num" style="text-align:right;color:var(--muted)">${st.bisher20==null?'–':g1(st.bisher20)}</span></div>`}).join('')}</div>
-   <div class="lgd" style="margin-top:10px"><span><i></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span><span>${t().nograde}</span></div></div>
+    return `<div class="bar" style="cursor:pointer;${kcs(c)}" onclick="location.hash='course/${c.id}/noten'"><span class="n">${cdot(c)}${esc(short(c.name))}</span>${nrRange(st,true)}<span class="num" style="text-align:right;color:var(--muted)">${st.bisher20==null?'–':g1(st.bisher20)}</span></div>`}).join('')}</div>
+   <div class="lgd" style="margin-top:10px"><span><i class="sf"></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span><span>${t().nograde}</span></div></div>
  </section>
  <section class="grid2">
   <div class="panel"><div class="ph"><h3>${t().courses}</h3><span>${t().click}</span></div><table class="ov"><thead><tr>${t().th.map((h,i)=>`<th>${i===2?t().fz_lv:h}</th>`).join('')}</tr></thead><tbody>
   ${sorted.map(c=>{const nt=TK().find(x=>x.course_id===c.id&&!x.missing);const nx=hot(c)&&c.next_class?`${wd(c.next_class.start)} ${dm(c.next_class.start)} ${hm(c.next_class.start)}`:(nt?`${dm(nt.due)} · ${esc(nt.action).slice(0,38)}${nt.action.length>38?'…':''}`:'–');
-   return `<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num"><span class="mini"><i class="${lv(c)}" style="width:${Math.min(100,(c.absence_pct||0)/45*100)}%"></i></span>${c.absence_pct==null?'–':num(c.absence_pct)+' %'}</td>
+   return `<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${cdot(c)}${esc(c.name)}</td><td class="num"><span class="mini"><i class="${lv(c)}" style="width:${Math.min(100,(c.absence_pct||0)/45*100)}%"></i></span>${c.absence_pct==null?'–':num(c.absence_pct)+' %'}</td>
    <td>${fzPill(fzOf(c))}</td><td class="num m">${c.grade20==null?'–':num(c.grade20)+' /20'}</td><td class="m"><span class="nx" title="${esc(nt?nt.action:'')}">${nx}</span></td></tr>`}).join('')}
   </tbody></table></div>
   <div class="panel"><div class="ph"><h3>${t().todo}</h3><span>${t().chrono}</span></div>${taskList([...miss,...open].slice(0,9))}</div>
@@ -445,16 +467,16 @@ function deadlines(){const miss=TK().filter(x=>x.missing),open=TK().filter(x=>!x
 function attendance(){const s=[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0)),ov=s.filter(c=>isOver(c)&&(c.absence_rule||{}).folge);
  return hdr(t().attendance,t().att_s)+fzWhatIf()+`<div class="panel"><div class="ph"><h3>${t().att_h}</h3><span>Roll Call · ${t().foot} ${LAGE.attendance_stand?dm(LAGE.attendance_stand):'–'}</span></div>
  <table><thead><tr><th>${t().th[0]}</th><th>${t().absence}</th><th style="width:26%"></th><th>${t().fz_lv}</th><th>${t().fz_plus1}</th></tr></thead><tbody>
- ${s.map(c=>{const f=fzOf(c),w=f&&c.absent<c.days_total?fzOf(c,1):null;return `<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num">${c.absent??'–'} / ${c.days_total} · ${f?num(f.pct)+' %':'–'}</td><td>${fzBar(c)}</td><td>${fzPill(f)}</td><td>${w?`<span class="lvt ${LV[w.stufe]}">→ <span class="num">${num(w.pct)} %</span> · ${fzTxt(w)}</span>`:'–'}</td></tr>`}).join('')}</tbody></table>${fzLegend()}</div>
+ ${s.map(c=>{const f=fzOf(c),w=f&&c.absent<c.days_total?fzOf(c,1):null;return `<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${cdot(c)}${esc(c.name)}</td><td class="num">${c.absent??'–'} / ${c.days_total} · ${f?num(f.pct)+' %':'–'}</td><td>${fzBar(c)}</td><td>${fzPill(f)}</td><td>${w?`<span class="lvt ${LV[w.stufe]}">→ <span class="num">${num(w.pct)} %</span> · ${fzTxt(w)}</span>`:'–'}</td></tr>`}).join('')}</tbody></table>${fzLegend()}</div>
  ${ov.length?`<div class="panel"><div class="ph"><h3>${t().fz_cons}</h3><span>${t().fz_over}</span></div>${ov.map(c=>`<div class="quote" style="margin:0 0 10px"><b style="font-weight:500;color:var(--text)">${esc(short(c.name))}</b> · ${esc(c.absence_rule.folge)}</div>`).join('')}</div>`:''}`}
 function grades(){if(!LAGE.courses.some(c=>c.noten))return gradesOld();
- return hdr(t().grades,t().nr_sub)+`<div class="lgd"><span><i></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span></div><div class="nrg">${LAGE.courses.map(c=>nrCard(c)).join('')}</div>`}
+ return hdr(t().grades,t().nr_sub)+`<div class="lgd"><span><i class="sf"></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span></div><div class="nrg">${LAGE.courses.map(c=>nrCard(c)).join('')}</div>`}
 function gradesOld(){return hdr(t().grades,t().grd_s)+`<div class="panel"><table><thead><tr><th>${t().th[0]}</th><th>${t().grade}</th><th>${t().basis}</th></tr></thead><tbody>
- ${LAGE.courses.map(c=>`<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num">${c.grade20==null?'–':num(c.grade20)+' /20'}</td><td class="m wrap">${c.grade_parts.map(p=>`${esc(p.name)} ${p.score}/${p.points}`).join(' · ')||t().notyet}</td></tr>`).join('')}</tbody></table></div>`}
+ ${LAGE.courses.map(c=>`<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${cdot(c)}${esc(c.name)}</td><td class="num">${c.grade20==null?'–':num(c.grade20)+' /20'}</td><td class="m wrap">${c.grade_parts.map(p=>`${esc(p.name)} ${p.score}/${p.points}`).join(' · ')||t().notyet}</td></tr>`).join('')}</tbody></table></div>`}
 function course(id){const c=LAGE.courses.find(x=>x.id==id);if(!c)return overview();const r=c.absence_rule||{},fz=fzOf(c),fzw=fz&&c.absent<c.days_total?fzOf(c,1):null;
  const tasks=LAGE.tasks.filter(x=>x.course_id===c.id),now=new Date();const up=c.sessions.filter(s=>new Date(s.start)>now).slice(0,8);
  const wsum=Object.values(c.weights||{}).reduce((a,b)=>a+b,0)||100;
- return `<a class="back" href="#">${t().back}</a>`+hdr(esc(c.name),`${t().teacher}: ${esc(c.teachers.join(', ')||'–')}`)+tabs(c.id,'over')+`
+ return `<a class="back" href="#">${t().back}</a>`+hdr(cdot(c)+esc(c.name),`${t().teacher}: ${esc(c.teachers.join(', ')||'–')}`)+tabs(c.id,'over')+`
  <section class="kpis">
   <div class="panel kpi ${fz&&fz.stufe!=='ok'?LV[fz.stufe]:''}"><div class="l">${t().absence}</div><div class="v num">${fz?num(fz.pct)+' %':'–'}</div><div class="d">${c.absent??'–'} / ${c.days_total} ${t().daysW}${fz?` · <em class="${LV[fz.stufe]}">${fzTxt(fz)}</em>`:''}</div></div>
   <div class="panel kpi ${fz&&fz.stufe!=='ok'?LV[fz.stufe]:''}"><div class="l">${t().fz_free_h}</div><div class="v num">${fz?fz.frei:'–'}</div><div class="d">${fzw?t().fz_next(num(fzw.pct),fzTxt(fzw)):t().limit15}</div></div>
@@ -550,7 +572,7 @@ function nrKey(c){const n=c.noten,s=nrSt(c),z=s.z,f=nrF(c),x=nrX(c,z),all=NR.noe
  const how=nrOwn(c)?t().nr_mine:(st.bisher20!=null?t().nr_like(gx(st.bisher20)):t().nr_liket),r=NR.noetig(n.teile,z,f,x),p=esc(n.teile[f].name);
  const h=r.status==='offen'?t().nr_c_open(zn(z),p,g1(r.noetig20)):r.status==='sicher'?t().nr_c_fsafe(zn(z),p):t().nr_c_fno(zn(z),p,gdn(r.max20));
  return{cls:r.status==='unmoeglich'?'bad':'',h:`${h}<small>${how} · ${avg}</small>`}}
-function nrCard(c,own){if(!c.noten)return '';const ttl=own?t().nr:esc(c.name),go=`onclick="location.hash='course/${c.id}/noten'"`;
+function nrCard(c,own){if(!c.noten)return '';const ttl=own?t().nr:cdot(c)+esc(c.name),go=`style="${kcs(c)}" onclick="location.hash='course/${c.id}/noten'"`;
  if(!nrHas(c))return `<div class="panel nrc" ${go}><div class="ph"><h3>${ttl}</h3><span></span></div><p class="empty">${t().nr_none}</p>${nrGaps(c,2)}</div>`;
  const n=c.noten,s=nrSt(c),st=NR.stand(n.teile,nrX(c,s.z)),k=nrKey(c);
  return `<div class="panel nrc" ${go}><div class="ph"><h3>${ttl}</h3><span>${t().nr_known(Math.round(st.bekannt_gewicht/st.gewicht*100))}</span></div>
@@ -579,11 +601,11 @@ function nrRow(c,i,f,x){const q=c.noten.teile[i],open=q.bekannt<1,own=nrOwnV(c,q
   <td class="in"><div class="nrin">${open?`<input type="range" min="0" max="20" step="0.25" value="${val}" ${ev}>`:''}<input type="number" class="${open||own?'':'fix'}" min="0" max="20" step="0.25" value="${val==null?'':val}" ${ev}><span id="nrb${i}">${nrBtn(c,i)}</span></div></td>
   <td class="num" id="nrc${i}">${nrPts(c,i,x)}</td></tr>`}
 function nrPage(id){const c=nrC(id);if(!c||!c.noten)return course(id);const n=c.noten;
- const head=`<a class="back" href="#grades">← ${t().grades}</a>`+hdr(esc(c.name),`${t().nr} · ${t().nr_sub}`)+tabs(c.id,'noten');
+ const head=`<a class="back" href="#grades">← ${t().grades}</a>`+hdr(cdot(c)+esc(c.name),`${t().nr} · ${t().nr_sub}`)+tabs(c.id,'noten');
  if(!nrHas(c))return head+`<div class="panel"><p class="empty" style="margin-bottom:10px">${t().nr_none}</p>${nrGaps(c)}</div>`;
  const s=nrSt(c),f=nrF(c),x=nrX(c,s.z),st=NR.stand(n.teile,x);
- return head+`<div class="panel" style="display:flex;flex-direction:column;gap:14px"><div id="nr-ans">${nrAns(c)}</div><div class="nr3">${nr3(st)}</div>
-   <div><div id="nr-rg">${nrRange(st)}</div><div class="lgd"><span><i></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span></div></div></div>
+ return head+`<div style="display:contents;${kcs(c)}"><div class="panel" style="display:flex;flex-direction:column;gap:14px"><div id="nr-ans">${nrAns(c)}</div><div class="nr3">${nr3(st)}</div>
+   <div><div id="nr-rg">${nrRange(st)}</div><div class="lgd"><span><i class="sf"></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span></div></div></div>
   <div class="panel"><div class="ph"><h3>${t().nr_parts}</h3><span><button class="btn ghost sm" onclick="nrReset(${c.id})">↺ ${t().nr_reset}</button></span></div>
    <div id="nr-wb">${nrWb(c,x,f)}</div><div class="lgd" style="margin:8px 0 10px"><span><i></i>${t().nr_lg2[0]}</span><span><i class="as"></i>${t().nr_lg2[1]}</span><span><i class="of"></i>${t().nr_lg2[2]}</span>${n.quelle==='syllabus'?`<span>${t().nr_src}</span>`:''}</div>
    <table class="nrt"><thead><tr>${t().nr_th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${n.teile.map((q,i)=>nrRow(c,i,f,x)).join('')}</tbody></table>
@@ -591,7 +613,7 @@ function nrPage(id){const c=nrC(id);if(!c||!c.noten)return course(id);const n=c.
   <section class="grid2e"><div class="panel"><div class="ph"><h3>${t().nr_targets}</h3><span></span></div><div id="nr-zc">${nrChips(c)}</div></div>
    <div class="panel"><div class="ph"><h3>${t().nr_gaps}</h3><span>${n.luecken.length||''}</span></div>${nrGaps(c)}
     ${n.regel&&n.regel.wortlaut?`<div class="quote">${t().nr_rulequote}: „${esc(n.regel.wortlaut)}“${n.regel.gilt_fuer?' – '+esc(n.regel.gilt_fuer):''}</div>`:''}
-    ${c.absence_status==='ueber'&&(c.absence_rule||{}).folge?`<div class="quote">${t().nr_att} (${num(c.absence_pct)} %): ${esc(c.absence_rule.folge)}</div>`:''}</div></section>`}
+    ${c.absence_status==='ueber'&&(c.absence_rule||{}).folge?`<div class="quote">${t().nr_att} (${num(c.absence_pct)} %): ${esc(c.absence_rule.folge)}</div>`:''}</div></section></div>`}
 /* live: sliders change numbers without rebuilding the inputs */
 function nrUp(c){const n=c.noten,s=nrSt(c),f=nrF(c),x=nrX(c,s.z),st=NR.stand(n.teile,x),set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
  set('nr-ans',nrAns(c));set('nr-rg',nrRange(st));set('nr-wb',nrWb(c,x,f));set('nr-zc',nrChips(c));
@@ -610,7 +632,7 @@ function projStats(p){const st=p.schritte.map(s=>stOf(pkey(p,s)));const drop=st.
 const cname=id=>(LAGE.courses.find(c=>c.id===id)||{}).name||'';
 function projCard(p){const s=projStats(p),dd=daysUntil(p.frist);
  const row=(l,v)=>v?`<dt>${l}</dt><dd>${v}</dd>`:'';
- return `<div class="panel proj"><div class="ph"><h3><a class="lnk" href="#course/${p.course_id}" style="color:var(--text);border:0">${esc(short(cname(p.course_id)))}</a> · ${esc(p.titel)}</h3><span class="${dd<=14?'hotx':''}">${wd(p.frist)} ${dm(p.frist)} · ${t().in_d(dd)}</span></div>
+ return `<div class="panel proj" style="${kcs(p.course_id)}"><div class="ph"><h3>${cdot(p.course_id)}<a class="lnk" href="#course/${p.course_id}" style="color:var(--text);border:0">${esc(short(cname(p.course_id)))}</a> · ${esc(p.titel)}</h3><span class="${dd<=14?'hotx':''}">${wd(p.frist)} ${dm(p.frist)} · ${t().in_d(dd)}</span></div>
   <div class="bar-row" style="margin-bottom:14px"><span class="prog"><i style="width:${s.pct}%"></i></span><span class="num" style="font-size:12px;color:var(--muted)">${s.done} / ${s.tot} · ${s.pct} %</span></div>
   <div class="pgrid"><dl class="kv">${row(t().p_art,esc(p.art))}${row(t().p_share,esc(p.anteil))}${row(t().p_topic,p.thema?esc(p.thema):`<span class="st">${t().unknown_s}</span>`)}
    ${row(t().p_team,p.team.length?p.team.map(esc).join(' · '):`<span class="st">${t().unknown_s}</span>`)}${row(t().p_dates,p.termine.map(x=>`${x.datum?dm(x.datum)+' · ':''}${esc(x.was)}`).join('<br>'))}
@@ -626,8 +648,8 @@ function projekte(){const ps=[...PROJ.projekte].sort((a,b)=>a.frist.localeCompar
 function loadChart(){const DAY=864e5,PRE=3,PT=5,PE=10;
  const dayIdx=iso=>Math.round((new Date(iso.slice(0,10)+'T12:00:00')-TODAY)/DAY)+PRE;
  const exs=EX(),exk=new Set(exs.map(e=>e.key).filter(Boolean));
- const ev=[...TK().filter(x=>!x.missing&&x.due&&daysUntil(x.due)>=0&&!(x.exam_key&&exk.has(x.exam_key))).map(x=>({d:dayIdx(x.due),w:x.group_weight>=15?2:1,P:PT,ex:false,lab:short(x.course),tip:`${short(x.course)} · ${x.action} · ${wd(x.due)} ${dm(x.due)}`})),
-  ...exs.filter(e=>e.datum&&daysUntil(e.datum)>=0).map(e=>({d:dayIdx(e.ungefaehr&&e.verteilt?e.verteilt:e.datum),w:3,P:PE,ex:true,ap:!!e.ungefaehr,lab:`${short(e.course)} ${e.art.replace(/\s*\(.*\)/,'')}`,tip:`${short(e.course)} · ${e.art} · ${wd(e.datum)} ${dm(e.datum)}${e.zeit?' '+e.zeit:''}`}))].sort((a,b)=>a.d-b.d);
+ const ev=[...TK().filter(x=>!x.missing&&x.due&&daysUntil(x.due)>=0&&!(x.exam_key&&exk.has(x.exam_key))).map(x=>({d:dayIdx(x.due),w:x.group_weight>=15?2:1,P:PT,ex:false,c:kcv(x.course_id),lab:short(x.course),tip:`${short(x.course)} · ${x.action} · ${wd(x.due)} ${dm(x.due)}`})),
+  ...exs.filter(e=>e.datum&&daysUntil(e.datum)>=0).map(e=>({d:dayIdx(e.ungefaehr&&e.verteilt?e.verteilt:e.datum),w:3,P:PE,ex:true,ap:!!e.ungefaehr,c:kcv(e.course_id),lab:`${short(e.course)} ${e.art.replace(/\s*\(.*\)/,'')}`,tip:`${short(e.course)} · ${e.art} · ${wd(e.datum)} ${dm(e.datum)}${e.zeit?' '+e.zeit:''}`}))].sort((a,b)=>a.d-b.d);
  const KAL=(LAGE.kalender||[]).filter(z=>(z.art==='ferien'||z.art==='pruefungen')&&daysUntil(z.bis)>=-PRE&&daysUntil(z.von)<=100);   // this term only
  const N=Math.max(PRE+56,(ev.length?ev[ev.length-1].d:0)+5,...KAL.filter(z=>z.art==='pruefungen').map(z=>dayIdx(z.bis)+4));
  const raw=new Array(N).fill(0);ev.forEach(e=>{for(let k=0;k<e.P;k++){const i=e.d-k;if(i>=0&&i<N)raw[i]+=e.w*(1-k/e.P)}});
@@ -644,8 +666,8 @@ function loadChart(){const DAY=864e5,PRE=3,PT=5,PE=10;
  let mk='',lastLab=-99,row=0,lastEx=-99,exRow=0;
  ev.forEach(e=>{const cx=x(e.d);
   if(e.ap)return;
-  if(e.ex){exRow=e.d-lastEx<6?exRow+1:0;lastEx=e.d;}if(e.ex)mk+=`<g class="mk"><title>${esc(e.tip)}</title><line x1="${cx}" x2="${cx}" y1="${TOP-14-exRow*13}" y2="${BASE}" style="stroke:var(--accent);stroke-dasharray:2 3;opacity:.8"/><rect x="${cx-5}" y="${BASE-5}" width="10" height="10" transform="rotate(45 ${cx} ${BASE})" style="fill:var(--accent)"/><text x="${cx}" y="${TOP-18-exRow*13}" text-anchor="${exRow?'start':'middle'}" style="fill:var(--accent);font-size:11px;font-weight:500">${esc(e.lab)}</text></g>`;
-  else{row=e.d-lastLab<5?(row+1)%2:0;lastLab=e.d;mk+=`<g class="mk"><title>${esc(e.tip)}</title><circle cx="${cx}" cy="${BASE}" r="4" style="fill:var(--panel);stroke:var(--text);stroke-width:1.5"/><text x="${cx}" y="${BASE+16+row*11}" text-anchor="middle" style="fill:var(--muted);font-size:9.5px">${esc(e.lab)}</text></g>`}});
+  if(e.ex){exRow=e.d-lastEx<6?exRow+1:0;lastEx=e.d;}if(e.ex)mk+=`<g class="mk"><title>${esc(e.tip)}</title><line x1="${cx}" x2="${cx}" y1="${TOP-14-exRow*13}" y2="${BASE}" style="stroke:${e.c||'var(--accent)'};stroke-dasharray:2 3;opacity:.8"/><rect x="${cx-5}" y="${BASE-5}" width="10" height="10" transform="rotate(45 ${cx} ${BASE})" style="fill:${e.c||'var(--accent)'}"/><text x="${cx}" y="${TOP-18-exRow*13}" text-anchor="${exRow?'start':'middle'}" style="fill:${e.c||'var(--accent)'};font-size:11px;font-weight:500">${esc(e.lab)}</text></g>`;
+  else{row=e.d-lastLab<5?(row+1)%2:0;lastLab=e.d;mk+=`<g class="mk"><title>${esc(e.tip)}</title><circle cx="${cx}" cy="${BASE}" r="4" style="fill:var(--panel);stroke:${e.c||'var(--text)'};stroke-width:2"/><text x="${cx}" y="${BASE+16+row*11}" text-anchor="middle" style="fill:var(--muted);font-size:9.5px">${esc(e.lab)}</text></g>`}});
  const tx0=x(PRE);
  const now=`<line x1="${tx0}" x2="${tx0}" y1="${TOP-24}" y2="${BASE}" style="stroke:var(--text);stroke-width:1.5"/><text x="${tx0+5}" y="${TOP-16}" style="fill:var(--text);font-size:11px;font-weight:600">${t().heute}</text>`;
  let pk=PRE;for(let i=PRE;i<N;i++)if(ld[i]>ld[pk])pk=i;const pkD=date(pk),pkN=pk-PRE;
@@ -711,12 +733,12 @@ const pct=v=>Math.round(v*100)+' %';
 function exTxt(id){const ex=examOf(id);if(!ex)return '';const d=daysUntil(ex.datum);return `${esc(ex.art)} ${ex.ungefaehr?t().ca+' '+t().exweeks:dm(ex.datum)} · ${ex.ungefaehr?t().ca+' ':''}${t().in_d(d)}`}
 function lernOverview(){const ks=Object.entries(LERN.kurse);
  return hdr(t().learn,t().learn_sub)+`<div class="lcards">${ks.map(([id,k])=>{const v=ready(k),s=courseStats(k);return `<div class="panel">
-  <div class="ph"><h3><a class="lnk" href="#course/${id}/lernen" style="border:0;color:var(--text)">${esc(k.kurs)}</a></h3><span>${exTxt(id)}</span></div>
+  <div class="ph"><h3>${cdot(id)}<a class="lnk" href="#course/${id}/lernen" style="border:0;color:var(--text)">${esc(k.kurs)}</a></h3><span>${exTxt(id)}</span></div>
   <div class="bar-row" style="margin:4px 0 12px"><span class="v num" style="font-size:26px">${pct(v)}</span><span style="color:var(--muted)">${t().ready} · ${readyWord(v)}</span></div>${readyBar(v)}
   <dl class="kv" style="grid-template-columns:110px 1fr;margin-top:12px"><dt>${t().weak}</dt><dd>${s.weak.length?s.weak.slice(0,2).map(x=>esc(x.ch.titel[0])).join(' · '):`<span class="st">${t().notass}</span>`}</dd></dl>
   <div class="qact" style="margin-top:14px"><a class="btn" href="#course/${id}/ueben">${t().practice_now}</a><a class="btn ghost" href="#course/${id}/lernen">${t().summary}</a></div></div>`}).join('')}</div>`}
 function courseLernen(id){const c=LAGE.courses.find(x=>x.id==id),k=LERN.kurse[id];const name=c?c.name:(k?k.kurs:'');
- const head=`<a class="back" href="#lernen">${t().back_learn}</a>`+hdr(esc(name),t().learn_sub)+tabs(id,'lernen');
+ const head=`<a class="back" href="#lernen">${t().back_learn}</a>`+hdr(cdot(id)+esc(name),t().learn_sub)+tabs(id,'lernen');
  if(!k)return head+`<p class="empty">${t().nolern}</p>`;const v=ready(k),s=courseStats(k),ex=examOf(id);
  const seen=k.kapitel.filter(ch=>chStats(ch).seen).length/k.kapitel.length;
  return head+`<section class="kpis">

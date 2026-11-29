@@ -11,7 +11,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import fehlzeit, noten, pruefung
+from . import farben, fehlzeit, noten, pruefung
 from .crawl import local
 from .storage import Store, read_json, write_json, write_md
 
@@ -190,6 +190,8 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
     exam_weeks = [pw[0]["von"], pw[-1]["bis"]] if pw else None
 
     courses, tasks, exams, warnings = [], [], [], []
+    colors = farben.kursfarben([cid for cid, c in (st.get("courses") or {}).items() if not c.get("info")],
+                               read_json(store.raw("colors.json"), {}))
     all_days: list[date] = []
     for cid, c in (st.get("courses") or {}).items():
         if c.get("info"):
@@ -269,7 +271,8 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
                 e = pruefung.task_exam(t["weight_group"], t["title"], t["due"], own)
                 if e:
                     t["exam_key"] = e["key"]
-        courses.append({"id": int(cid), "name": c["name"], "teachers": [t.get("display_name") for t in course.get("teachers") or []],
+        courses.append({"id": int(cid), "name": c["name"], "color": colors[str(cid)]["color"], "color_src": colors[str(cid)]["src"],
+                        "teachers": [t.get("display_name") for t in course.get("teachers") or []],
                         "days_total": total, "days_past": sum(1 for d in days if d <= today), "sessions": sessions,
                         "absent": absent, "rollcall_days": a.get("tage"), "absence_pct": pct, "buffer_days": buffer,
                         "absence_status": status, "fehlzeit": fz, "absence_rule": r.get("anwesenheit"), "next_class": nxt,
