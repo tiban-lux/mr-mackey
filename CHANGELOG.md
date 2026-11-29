@@ -11,7 +11,17 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
   earlier hand-in, weights that do not add up, an exam the syllabus names without a weight, a pass rule that fits no part.
   New page per course (`Notenrechner` tab), new cards on the grades page, ranges in the overview, and one sentence per
   course on the context page for the user's Claude. No AI call, no Canvas call.
-- `syllaai eval`: new case type `notenrechner`.
+- **Absence – what if I miss a day**: pick one or more upcoming class days on the attendance page and see for every
+  course of those days where that leaves you ("If you miss Mon 30.11.: … 23.1 % – above the limit"), with the
+  consequence the syllabus names. Every course also shows the level after one more missed day and how many days are
+  left before the 40 % removal line.
+- `syllaai eval`: new case types `notenrechner` and `fehlzeit`.
+
+### Changed
+- **Absence has three clearly different levels** instead of "everything red": in the green · exactly at the limit (no
+  free day left, but still allowed – amber and dashed, never red) · above the limit (red). Before, a course exactly at
+  the limit looked the same as one above it. Only "above the limit" is listed under "Important"; the context page and
+  the briefing use the same three levels.
 
 ## [0.5.0] – 2026-11-29
 Found with the new eval on real data: 15 of 20 confirmed cases right before this release, 19 of 20 after (the last one is a past event whose notice was written before the fix). Every fix below has a test.

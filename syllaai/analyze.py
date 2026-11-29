@@ -7,12 +7,11 @@ Output: _system/lage.json (single source for dashboard + briefings) and readable
 """
 from __future__ import annotations
 
-import math
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import noten, pruefung
+from . import fehlzeit, noten, pruefung
 from .crawl import local
 from .storage import Store, read_json, write_json, write_md
 
@@ -205,9 +204,8 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
         a = (att.get("kurse") or {}).get(cid, {})
         total = len(days)
         absent = a.get("abwesend")
-        pct = round(absent / total * 100, 1) if total and absent is not None else None
-        buffer = max(0, math.floor(total * 0.15 + 1e-9) - absent) if pct is not None else None
-        status = None if pct is None else ("ueber" if pct > 15 else "grenze" if buffer == 0 else "ok")
+        fz = fehlzeit.kurs(absent, total, r.get("anwesenheit"))       # three levels + "what if I miss one more day"
+        pct, buffer, status = (fz["pct"], fz["frei"], fz["stufe"]) if fz else (None, None, None)
         nxt = next((s for s in sessions if not s["optional"] and datetime.fromisoformat(s["start"]) > now), None)
         # grade (Ableitung 2)
         g = grade_per_course(groups)
@@ -274,7 +272,7 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
         courses.append({"id": int(cid), "name": c["name"], "teachers": [t.get("display_name") for t in course.get("teachers") or []],
                         "days_total": total, "days_past": sum(1 for d in days if d <= today), "sessions": sessions,
                         "absent": absent, "rollcall_days": a.get("tage"), "absence_pct": pct, "buffer_days": buffer,
-                        "absence_status": status, "absence_rule": r.get("anwesenheit"), "next_class": nxt,
+                        "absence_status": status, "fehlzeit": fz, "absence_rule": r.get("anwesenheit"), "next_class": nxt,
                         "grade20": g["grade20"], "grade_parts": g["parts"], "weights": r.get("gewichte_syllabus"),
                         "noten": noten.rechner(groups, r.get("gewichte_syllabus"), r.get("bestehensgrenzen"), cex),
                         "canvas_weighted": course.get("apply_assignment_group_weights"),
@@ -333,7 +331,7 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
 
     # Warnungen (Ableitung 5)
     for c in courses:
-        if c["absence_status"] in ("ueber", "grenze"):
+        if c["absence_status"] == "ueber":
             warnings.append({"type": "absence", "course": c["name"], "status": c["absence_status"], "pct": c["absence_pct"],
                              "next_class": c["next_class"]})
     for t in tasks:

@@ -90,9 +90,12 @@ def _auto(store: Store) -> str:
         rech += [f"    - unklar: {notenmod.luecke_text(l)}" for l in n.get("luecken", [])]
     if rech:
         L += ["- Notenrechner (0–20, bestanden ab 10; „sicher“ = wenn alles Offene 0 wäre):"] + rech
-    hot = [c for c in lage.get("courses", []) if c.get("absence_status") in ("grenze", "ueber")]
-    if hot:
-        L += ["- Fehlzeit kritisch:"] + [f"  - {c['name']}: {c['absence_pct']} % ({'kein Fehltag mehr' if c['absence_status'] == 'grenze' else 'über der Grenze'})" for c in hot]
+    from . import fehlzeit
+    fz = [c for c in lage.get("courses", []) if c.get("fehlzeit")]
+    if fz:                                           # three levels – "exactly at the limit" is not a problem yet
+        order = {"ueber": 0, "grenze": 1, "ok": 2}
+        L += ["- Fehlzeit (erlaubt bis 15 %; „an der Grenze“ = kein Fehltag mehr frei, aber noch kein Problem):"] + [
+            "  - " + fehlzeit.satz(c["name"], c["fehlzeit"]) for c in sorted(fz, key=lambda c: (order[c["fehlzeit"]["stufe"]], -c["fehlzeit"]["pct"]))]
     prog = lernen.progress(store)
     rows = []
     for cid, ls in lernen.load_all(store).items():

@@ -110,7 +110,10 @@ def build(store: Store, today: date | None = None, weekly: bool | None = None, s
         nc = c.get("next_class")
         if nc and _dt(nc["start"]).date() == tomorrow and c.get("absence_status") in ("grenze", "ueber") \
                 and not done.get(f"w:absence:{c['name']}::{c.get('absence_pct')}"):
-            crit.append(f"• {short(c['name'])} {_dt(nc['start']):%H:%M}: " + ("Fehlzeit-Grenze – hingehen, pünktlich sein" if de else "absence limit – attend, be on time"))
+            at = c.get("absence_status") == "grenze"   # at the limit: no free day left · above: consequences already apply
+            crit.append(f"• {short(c['name'])} {_dt(nc['start']):%H:%M}: " + (
+                ("kein Fehltag mehr frei – hingehen, pünktlich sein" if at else "Fehlzeit über der Grenze – hingehen, pünktlich sein") if de else
+                ("no absence left – attend, be on time" if at else "absence above the limit – attend, be on time")))
     crit += [f"• {short(t['course'])}: {t['action']} " + ("bis morgen" if de else "due tomorrow") for t in open_tasks
              if t.get("due") and _dt(t["due"]).date() == tomorrow]
     if crit:
@@ -156,8 +159,10 @@ def build(store: Store, today: date | None = None, weekly: bool | None = None, s
         L += [f"• {short(e['course'])} {e['art']} {wd[date.fromisoformat(e['datum']).weekday()]} {date.fromisoformat(e['datum']):%d.%m.}" for e in ex]
         hot = [c for c in lage.get("courses", []) if c.get("absence_status") in ("grenze", "ueber")]
         L += ["", "📊 *Lage*" if de else "📊 *Status*"]
-        L += [f"• {short(c['name'])}: {num(c['absence_pct'], de)} % " + ("Fehlzeit" if de else "absence") + (" – kein Fehltag mehr" if de and c["absence_status"] == "grenze" else "")
-              for c in hot] or ["• Fehlzeiten ok" if de else "• absences ok"]
+        lvl = {"grenze": (" – an der Grenze, kein Fehltag mehr frei", " – at the limit, no absence left"),
+               "ueber": (" – über der Grenze", " – above the limit")}
+        L += [f"• {short(c['name'])}: {num(c['absence_pct'], de)} % " + ("Fehlzeit" if de else "absence") + lvl[c["absence_status"]][0 if de else 1]
+              for c in sorted(hot, key=lambda c: c["absence_status"] != "ueber")] or ["• Fehlzeiten im grünen Bereich" if de else "• absences in the green"]
 
     # Wochenrückblick (Monday): what was done, what was practised, what stayed open ------------------------
     if weekly:

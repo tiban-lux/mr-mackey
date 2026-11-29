@@ -135,6 +135,28 @@ details.req summary{cursor:pointer;color:var(--text);font-size:12px} details.req
 .gaps li:before{content:"?";width:15px;height:15px;line-height:15px;text-align:center;border:1px solid var(--muted);border-radius:50%;font-size:10px;color:var(--text);margin-top:1px}
 .kpi.click{cursor:pointer}
 .gaps li.more{grid-template-columns:1fr}.gaps li.more:before{display:none}.zc em{font-style:normal}
+:root{--lv-ok:#17b26a;--lv-edge:#f5a524;--lv-over:#e5484d}
+.pill{font-family:Geist,system-ui,sans-serif;white-space:nowrap}
+.pill.ok{color:var(--lv-ok);border-color:rgba(23,178,106,.4)}
+table.ov td.c{white-space:normal} table.ov .nx{max-width:150px}
+.pill.edge{color:var(--lv-edge);border:1px dashed var(--lv-edge);background:rgba(245,165,36,.07)}
+.pill.over{color:#fff;background:var(--lv-over);border-color:var(--lv-over)}
+.lvt.ok{color:var(--lv-ok)} .lvt.edge{color:var(--lv-edge)} .lvt.over{color:var(--lv-over)}
+.fz{position:relative;height:8px;background:var(--panel-2);border-radius:4px;min-width:60px}
+.fz i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;min-width:3px}
+.fz i.ok,.mini i.ok{background:var(--lv-ok)} .fz i.over,.mini i.over{background:var(--lv-over)}
+.fz i.edge,.mini i.edge,.lgd i.edge{background:repeating-linear-gradient(135deg,var(--lv-edge) 0 3px,transparent 3px 6px);outline:1px dashed var(--lv-edge);outline-offset:1px}
+.fz i.gh{opacity:.38}
+.fz b{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--muted);opacity:.8} .fz b.x{background:var(--lv-over);opacity:.6}
+.kpi.edge{border:1px dashed var(--lv-edge);background:linear-gradient(180deg,rgba(245,165,36,.07),transparent 70%),var(--panel)}
+.kpi.over{border-color:var(--lv-over);background:linear-gradient(180deg,rgba(229,72,77,.15),transparent 70%),var(--panel)}
+.kpi .d em.ok{color:var(--lv-ok)} .kpi .d em.edge{color:var(--lv-edge)} .kpi .d em.over{color:var(--lv-over)}
+nav a b.edge{color:var(--lv-edge);border:1px dashed var(--lv-edge);border-radius:5px;padding:0 5px} nav a b.over{color:#fff;background:var(--lv-over);border-radius:5px;padding:1px 6px}
+.days{display:flex;gap:8px;flex-wrap:wrap}
+.dayb{background:var(--panel-2);border:1px solid var(--line-2);border-radius:9px;padding:8px 12px;color:var(--text);font:500 13px Geist,sans-serif;cursor:pointer;text-align:left;min-width:96px}
+.dayb small{display:block;color:var(--faint);font-size:11px;font-weight:400;margin-top:2px} .dayb:hover{border-color:var(--muted)}
+.dayb.on{border-color:var(--text);background:var(--panel);box-shadow:inset 0 0 0 1px var(--text)}
+.wis{margin:14px 0 4px;font-size:14px;line-height:1.55} .wis b{font-weight:600}
 </style>
 </head>
 <body>
@@ -275,6 +297,24 @@ Object.assign(T.en,{nr:'Grade calculator',nr_sub:'What do I still need? · scale
  g_vorlaeufig:a=>`“${a}”: more grades to come here – provisional.`,g_veraltet:a=>`“${a}”: the grade belongs to an earlier hand-in. Your new one is not marked yet.`,
  g_skala_angenommen:a=>`“${a}”: Canvas gives no maximum – counted as a grade out of 20.`,g_unter_grenze:(a,b,c)=>`“${a}”: ${b} / 20 is below the minimum of ${c} from the syllabus.`,
  g_pruefung_ohne_gewicht:a=>`The exam “${a}” is in the syllabus but has no weight in the grade table – it is not included.`});
+Object.assign(T.de,{fz_ok:'im grünen Bereich',fz_edge:'an der Grenze',fz_over:'über der Grenze',fz_out:'über 40 % – Ausschluss laut Regel',
+ fz_free:n=>n===1?'1 Fehltag frei':`${n} Fehltage frei`,fz_free_h:'Fehltage frei',fz_lv:'Stufe',fz_plus1:'Noch ein Fehltag',
+ fz_k_over:n=>`${n} über der Grenze`,fz_k_edge:n=>`${n} an der Grenze`,fz_k_ok:'alles im grünen Bereich',
+ fz_lg:['im grünen Bereich','an der Grenze: kein Fehltag mehr frei, aber noch kein Problem','über 15 %','15 % erlaubt','40 % Ausschluss'],
+ fz_wi_h:'Was wäre, wenn ich fehle?',fz_wi_s:'Tage anklicken',fz_wi_clear:'Auswahl löschen',fz_wi_pick:'Einen oder mehrere Tage wählen – du siehst sofort, wo du dann stehst.',
+ fz_wi_1:d=>`Wenn du am ${d} fehlst:`,fz_wi_n:(n,d)=>`Wenn du an ${n} Tagen fehlst (${d}):`,fz_now:'Jetzt',fz_then:'Dann',fz_cons:'Folgen laut Syllabus',
+ fz_none:'keine Folge',fz_last:'keine Folge – danach ist aber kein Fehltag mehr frei',fz_next:(p,l)=>`Noch ein Fehltag: ${p} % – ${l}`,
+ fz_to_out:n=>n===0?'Jeder weitere Fehltag führt über 40 % (Ausschluss laut Regel).':`Bis zur 40-%-Grenze (Ausschluss) sind noch ${n} Fehltage möglich.`,
+ w_over:(c,p)=>`${c}: ${p} % Fehlzeit – über der Grenze von 15 %`});
+Object.assign(T.en,{fz_ok:'in the green',fz_edge:'at the limit',fz_over:'above the limit',fz_out:'above 40 % – removal per the rule',
+ fz_free:n=>n===1?'1 absence left':`${n} absences left`,fz_free_h:'Absences left',fz_lv:'Level',fz_plus1:'One more absence',
+ fz_k_over:n=>`${n} above the limit`,fz_k_edge:n=>`${n} at the limit`,fz_k_ok:'all in the green',
+ fz_lg:['in the green','at the limit: no absence left, but no problem yet','above 15 %','15 % allowed','40 % removal'],
+ fz_wi_h:'What if I miss class?',fz_wi_s:'click days',fz_wi_clear:'clear selection',fz_wi_pick:'Pick one or more days – you see at once where that leaves you.',
+ fz_wi_1:d=>`If you miss ${d}:`,fz_wi_n:(n,d)=>`If you miss ${n} days (${d}):`,fz_now:'Now',fz_then:'Then',fz_cons:'Consequences per syllabus',
+ fz_none:'no consequence',fz_last:'no consequence – but no absence left after that',fz_next:(p,l)=>`One more absence: ${p} % – ${l}`,
+ fz_to_out:n=>n===0?'Any further absence takes you above 40 % (removal per the rule).':`${n} more absences are possible before the 40 % line (removal).`,
+ w_over:(c,p)=>`${c}: ${p} % absence – above the 15 % limit`});
 /* extra UI languages: Claude translates the English UI once (template with {0} placeholders) */
 function uiTemplate(){const o={};for(const[k,v] of Object.entries(T.en)){if(typeof v==='function'){try{o[k]={fn:String(v('{0}','{1}','{2}','{3}'))}}catch(e){}}else o[k]={v}}return o}
 Object.entries(LAGE.ui_tr||{}).forEach(([lg,tr])=>{const d={...T.en};Object.entries(tr).forEach(([k,x])=>{if(x&&typeof x==='object'&&'fn' in x)d[k]=(...a)=>String(x.fn).replace(/\{(\d)\}/g,(m,i)=>a[i]??'');else if(x&&typeof x==='object'&&'v' in x){let v=x.v;const o=T.en[k];if(o&&typeof o==='object'&&typeof v==='string'){try{v=JSON.parse(v)}catch(e){return}}if(Array.isArray(o)&&(!Array.isArray(v)||v.length!==o.length))return;if(o&&typeof o==='object'&&(typeof v!=='object'||!v))return;d[k]=v}});T[lg]=d});
@@ -291,7 +331,46 @@ const wd=iso=>{const d=D(iso);return d?t().wd[d.getDay()]:''};
 const TODAY=new Date(LAGE.today+'T12:00:00');
 const daysUntil=iso=>iso?Math.round((new Date(iso.slice(0,10)+'T12:00:00')-TODAY)/864e5):9999;   /* no date = far away, never 'due soon' */
 const short=n=>({'Critical Thinking / Problem solving':'CT','Writing and Persuasion':'W&P','Organization and Behavior':'OB','Social Psychology':'SP','Management Fundamentals':'MF','Microeconomics':'Micro','IT Skills for Business':'IT'}[n]||n.split(' ').map(w=>w[0]).join('').slice(0,4));
-const hot=c=>c.absence_status==='ueber'||c.absence_status==='grenze';
+const hot=c=>{const l=lv(c);return l==='edge'||l==='over'};
+/* ---------- Fehlzeit: drei Stufen (grün · an der Grenze · über der Grenze) + Was-wäre-wenn ----------
+   FZ.stand is the same as syllaai/fehlzeit.py stand() – tests/test_fehlzeit.py compares both. */
+/*FZ:START*/
+const FZ={stand(absent,total,limit,aus){if(!total||absent==null)return null;limit=limit==null?15:limit;aus=aus==null?40:aus;
+ const erlaubt=Math.floor(total*limit/100+1e-9),maxAus=Math.floor(total*aus/100+1e-9),frei=Math.max(0,erlaubt-absent);
+ return{pct:Math.floor(absent/total*1000+.5)/10,stufe:absent>erlaubt?'ueber':frei===0?'grenze':'ok',erlaubt,frei,bis_aus:Math.max(0,maxAus-absent),aus:absent>maxAus,limit,aus_grenze:aus}}};
+/*FZ:END*/
+const LV={ok:'ok',grenze:'edge',ueber:'over'};
+const fzOf=(c,plus)=>{const f=c.fehlzeit||{};return FZ.stand(c.absent==null?null:c.absent+(plus||0),c.days_total,f.limit,f.aus_grenze)};
+const lv=c=>{const f=fzOf(c);return f?LV[f.stufe]:''};
+const isOver=c=>lv(c)==='over';
+const fzTxt=f=>f.aus?t().fz_out:f.stufe==='ok'?t().fz_ok:f.stufe==='grenze'?t().fz_edge:t().fz_over;
+const fzPill=f=>!f?'–':`<span class="pill ${LV[f.stufe]}">${f.stufe==='ok'?t().fz_free(f.frei):fzTxt(f)}</span>`;
+function fzBar(c,plus){const f=fzOf(c);if(!f)return '<div class="fz"></div>';const p=v=>Math.min(100,v/45*100),g=plus?fzOf(c,plus):null;
+ return `<div class="fz">${g?`<i class="gh ${LV[g.stufe]}" style="width:${p(g.pct)}%"></i>`:''}<i class="${LV[f.stufe]}" style="width:${p(f.pct)}%"></i><b style="left:${p(f.limit)}%"></b><b class="x" style="left:${p(f.aus_grenze)}%"></b></div>`}
+const fzLegend=()=>`<div class="lgd" style="margin-top:12px"><span><i style="background:var(--lv-ok)"></i>${t().fz_lg[0]}</span><span><i class="edge"></i>${t().fz_lg[1]}</span><span><i style="background:var(--lv-over)"></i>${t().fz_lg[2]}</span><span><i class="pl" style="background:var(--muted)"></i>${t().fz_lg[3]}</span><span><i class="pl" style="background:var(--lv-over);opacity:.6"></i>${t().fz_lg[4]}</span></div>`;
+function fzBars(list){return `<div class="bars">${list.map(c=>{const f=fzOf(c);return `<div class="bar" style="cursor:pointer" onclick="location.hash='course/${c.id}'"><span class="n">${esc(short(c.name))}</span>${fzBar(c)}<span class="num lvt ${lv(c)}" style="text-align:right">${f?num(f.pct)+' %':'–'}</span></div>`}).join('')}</div>${fzLegend()}`}
+function fzKpi(){const C=LAGE.courses.filter(c=>fzOf(c)),ov=C.filter(c=>lv(c)==='over'),ed=C.filter(c=>lv(c)==='edge');
+ const list=(a,cl)=>a.map(c=>`<em class="${cl}">${esc(short(c.name))} ${num(c.absence_pct)} %</em>`).join(' · ');
+ return `<div class="panel kpi click ${ov.length?'over':ed.length?'edge':''}" onclick="location.hash='attendance'"><div class="l">${t().absence}</div>
+  <div class="v" style="font-size:19px;line-height:1.3;margin:8px 0 6px">${ov.length?`<span class="lvt over">${t().fz_k_over(ov.length)}</span>`:''}${ov.length&&ed.length?'<br>':''}${ed.length?`<span class="lvt edge">${t().fz_k_edge(ed.length)}</span>`:''}${!ov.length&&!ed.length?`<span class="lvt ok">${t().fz_k_ok}</span>`:''}</div>
+  <div class="d">${[list(ov,'over'),list(ed,'edge')].filter(Boolean).join(' · ')||'–'}</div></div>`}
+/* what if: upcoming class days (optional sessions and sessions the user ticked off do not count) */
+let FZD=new Set();
+function fzDays(){const m={},now=new Date();LAGE.courses.forEach(c=>{if(c.absent==null||!c.days_total)return;const seen=new Set();
+  (c.sessions||[]).forEach(s=>{if(s.optional||new Date(s.start)<=now||stOf('sess:'+c.id+':'+s.start)==='verworfen')return;const d=s.start.slice(0,10);if(seen.has(d))return;seen.add(d);(m[d]=m[d]||[]).push(c)})});
+ return Object.keys(m).sort().map(d=>({d,cs:m[d]}))}
+function fzTog(d){FZD.has(d)?FZD.delete(d):FZD.add(d);render(false)}
+function fzWhatIf(){const days=fzDays().slice(0,14);if(!days.length)return '';
+ const cnt={};days.forEach(x=>{if(FZD.has(x.d))x.cs.forEach(c=>{cnt[c.id]=(cnt[c.id]||0)+1})});
+ const hit=LAGE.courses.filter(c=>cnt[c.id]),sel=days.filter(x=>FZD.has(x.d)),dl=x=>`${wd(x.d+'T12:00:00')} ${dm(x.d+'T12:00:00')}`;
+ const lead=sel.length===1?t().fz_wi_1(dl(sel[0])):t().fz_wi_n(sel.length,sel.map(dl).join(', '));
+ return `<div class="panel"><div class="ph"><h3>${t().fz_wi_h}</h3><span>${sel.length?`<a class="lnk" href="#" onclick="event.preventDefault();FZD.clear();render(false)">${t().fz_wi_clear}</a>`:t().fz_wi_s}</span></div>
+  <div class="days">${days.map(x=>`<button class="dayb ${FZD.has(x.d)?'on':''}" onclick="fzTog('${x.d}')">${dl(x)}<small>${x.cs.map(c=>esc(short(c.name))).join(' · ')}</small></button>`).join('')}</div>
+  ${hit.length?`<p class="wis">${lead} ${hit.map(c=>{const b=fzOf(c,cnt[c.id]);return `<b>${esc(short(c.name))}</b> ${num(b.pct)} % <span class="lvt ${LV[b.stufe]}">(${fzTxt(b)})</span>`}).join(' · ')}</p>
+   <table><thead><tr><th>${t().th[0]}</th><th>${t().fz_now}</th><th>${t().fz_then}</th><th style="width:20%"></th><th>${t().consequence}</th></tr></thead><tbody>${hit.map(c=>{const a=fzOf(c),b=fzOf(c,cnt[c.id]);
+    const cons=b.stufe==='ueber'?esc((c.absence_rule||{}).folge||t().fz_over):b.stufe==='grenze'?t().fz_last:t().fz_none+' · '+t().fz_free(b.frei);
+    return `<tr><td class="c">${esc(c.name)}</td><td class="num">${num(a.pct)} % ${fzPill(a)}</td><td class="num">${num(b.pct)} % ${fzPill(b)}</td><td>${fzBar(c,cnt[c.id])}</td><td class="m wrap">${cons}</td></tr>`}).join('')}</tbody></table>`
+   :`<p class="empty" style="margin-top:12px">${t().fz_wi_pick}</p>`}</div>`}
 function setA(a){A=a;if(a)document.documentElement.dataset.accent=a;else delete document.documentElement.dataset.accent;try{localStorage.setItem('sylla_accent',a)}catch(e){}}
 function setL(l){L=l;try{localStorage.setItem('sylla_lang',l)}catch(e){};if(location.search)history.replaceState(null,'',location.pathname+location.hash);render()}
 function bar(label,val,max,mark,isHot,txt){return `<div class="bar"><span class="n">${esc(label)}</span><div class="track">${val!=null?`<div class="fill ${isHot?'hot':''}" style="width:${Math.min(100,val/max*100)}%"></div>`:''}${mark!=null?`<div class="mark" style="left:${mark/max*100}%"></div>`:''}</div><span class="num" style="text-align:right;color:${isHot?'var(--accent)':'var(--muted)'}">${txt}</span></div>`}
@@ -321,14 +400,14 @@ function marks(k,txt){const i=KEYS.push({k,txt})-1,st=stOf(k);
  if(st)return `<span class="mk2"><span class="st" title="${esc((ST[k]||{}).beleg||'')}">${st==='erledigt'?'✓ '+t().m_done:'✕ '+t().m_drop}${(ST[k]||{}).von==='KI'?' · KI':''}</span><button title="${t().m_undo}" onclick="event.stopPropagation();mark(${i},null)">↺</button></span>`;
  return `<span class="mk2"><button class="ok" title="${t().m_done}" onclick="event.stopPropagation();mark(${i},'erledigt')">✓</button><button title="${t().m_drop}" onclick="event.stopPropagation();mark(${i},'verworfen')">✕</button></span>`}
 function warnings(){const w=[];const wa=(LAGE.kanal||{}).whatsapp;if(wa&&wa.ok===false)w.push({k:'sys:wa:'+(wa.zeit||'').slice(0,10),s:t().wa_fix});if((LAGE.lauf||{}).token_fehler)w.push({k:'sys:tok:'+(LAGE.lauf.ende||'').slice(0,10),s:t().tok_fix});LAGE.warnings.forEach(x=>{const k=wkey(x);if(stOf(k))return;const push=s=>w.push({k,s});
- if(x.type==='absence')push(x.status==='ueber'?t().w_over(short(x.course),num(x.pct)):t().w_abs(short(x.course),num(x.pct))+(x.next_class?` · ${wd(x.next_class.start)} ${dm(x.next_class.start)} ${hm(x.next_class.start)}`:''));
+ if(x.type==='absence'){if(x.status==='ueber')push(t().w_over(short(x.course),num(x.pct)))}
  else if(x.type==='due_soon')push(t().w_due(short(x.course),x.action,`${wd(x.due)} ${dm(x.due)} ${hm(x.due)}`));
  else if(x.type==='hinweis')push(({ausfall:'⛔ ',termin_aenderung:'🔁 ',frist:'⏰ ',aufgabe:'✏️ ',info:'ℹ️ ',widerspruch:'⚠️ '}[x.art]||'')+((L==='en'&&x.title_en)?x.title_en:x.title)+(x.datum?` · ${wd(x.datum)} ${dm(x.datum)}`:''));
  else if(x.type==='erasmus')push(t().w_eras(x.title.replace(/^\W*(final\s+)?reminder\W*/i,'')));});
  return w}
 function nav(route){const tk=TK().filter(x=>!x.missing&&daysUntil(x.due)<=7).length;
- document.getElementById('nav1').innerHTML=`<p>${t().status}</p>`+[['',t().overview,''],['deadlines',t().deadlines,tk||''],...(PROJ.projekte.length?[['projekte',t().projects,PROJ.projekte.filter(p=>projStats(p).done<projStats(p).tot).length]]:[]),['attendance',t().attendance,LAGE.courses.some(hot)?'!':''],['grades',t().grades,''],...(Object.keys(LERN.kurse).length?[['lernen',t().learn,'']]:[])].map(([r,l,b])=>`<a href="#${r}" class="${route===r?'on':''}">${l}${b!==''?` <b>${b}</b>`:''}</a>`).join('');
- document.getElementById('nav2').innerHTML=`<p>${t().courses}</p>`+[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0)).map(c=>`<a href="#course/${c.id}" class="${route==='course/'+c.id?'on':''}">${esc(c.name)}${hot(c)?` <b>${Math.round(c.absence_pct)} %</b>`:''}</a>`).join('');
+ document.getElementById('nav1').innerHTML=`<p>${t().status}</p>`+[['',t().overview,''],['deadlines',t().deadlines,tk||''],...(PROJ.projekte.length?[['projekte',t().projects,PROJ.projekte.filter(p=>projStats(p).done<projStats(p).tot).length]]:[]),['attendance',t().attendance,LAGE.courses.some(isOver)?'!':''],['grades',t().grades,''],...(Object.keys(LERN.kurse).length?[['lernen',t().learn,'']]:[])].map(([r,l,b])=>`<a href="#${r}" class="${route===r?'on':''}">${l}${b!==''?` <b>${b}</b>`:''}</a>`).join('');
+ document.getElementById('nav2').innerHTML=`<p>${t().courses}</p>`+[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0)).map(c=>`<a href="#course/${c.id}" class="${route==='course/'+c.id?'on':''}">${esc(c.name)}${hot(c)?` <b class="${lv(c)}">${Math.round(c.absence_pct)} %</b>`:''}</a>`).join('');
  document.getElementById('sidefoot').innerHTML=`<strong>${t().last}</strong>${dm(LAGE.generated)}${new Date(LAGE.generated).getFullYear()} · ${hm(LAGE.generated)}<br>${t().foot} ${LAGE.attendance_stand?dm(LAGE.attendance_stand):'–'}${kiNote()}`}
 function kiNote(){const k=LAGE.ki||{},lf=LAGE.lauf||{};if(lf.ok===false)return `<br><span style="color:var(--accent)" title="${esc(lf.fehler||'')}">${t().run_fail} ${lf.ende?dm(lf.ende)+' '+hm(lf.ende):''}: ${esc(/401|Token/i.test(lf.fehler||'')?t().run_token:(lf.fehler||'').slice(0,60))}</span>`;const f=(k.fehlgeschlagen||[]);if(!k.claude)return `<br><span style="color:var(--accent)">${t().ki_none}</span>`;if(!f.length)return '';return `<br><span style="color:var(--accent)" title="${esc(f.map(x=>x.titel+': '+(x.fehler||x.art)).join(' | '))}">${t().ki_fail(f.length)}</span>`}
 function taskList(tasks){if(!tasks.length)return `<p class="empty">${t().none}</p>`;
@@ -339,7 +418,7 @@ function overview(){const C=LAGE.courses,hc=C.filter(hot),open=TK().filter(x=>!x
  const sorted=[...C].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0));
  return hdr(t().overview,t().sub(C.length))+`
  <section class="kpis">
-  <div class="panel kpi ${hc.length?'hot':''}"><div class="l">${t().k1}</div><div class="v num">${t().k1v(hc.length)}</div><div class="d">${hc.map(c=>`<em>${short(c.name)} ${num(c.absence_pct)} %</em>`).join(' · ')||'–'}</div></div>
+  ${fzKpi()}
   <div class="panel kpi"><div class="l">${t().k2}</div><div class="v num">${soon.length}</div><div class="d">${soon[0]?`${t().k2d} ${short(soon[0].course)} · <em>${dm(soon[0].due)}</em>`:'–'}</div></div>
   <div class="panel kpi ${miss.length?'hot':''}"><div class="l">${t().k3}</div><div class="v num">${miss.length}</div><div class="d">${Object.entries(miss.reduce((m,x)=>(m[short(x.course)]=(m[short(x.course)]||0)+1,m),{})).map(([k,v])=>`${k} ${v}`).join(' · ')||'–'}</div></div>
   <div class="panel kpi"><div class="l">${t().k4}</div><div class="v num">${ex?daysUntil(ex.datum)+' '+t().days:'–'}</div><div class="d">${ex?`${short(ex.course)} ${esc(ex.art)} · ${dm(ex.datum)}${new Date(ex.datum).getFullYear()}`:''}</div></div>
@@ -347,37 +426,38 @@ function overview(){const C=LAGE.courses,hc=C.filter(hot),open=TK().filter(x=>!x
  ${W.length?`<div class="alert"><span class="tag">${t().today}</span><ul>${W.map(x=>`<li class="wl"><span>${esc(x.s)}</span>${marks(x.k,x.s)}</li>`).join('')}</ul></div>`:''}
  ${loadChart()}
  <section class="grid2e">
-  <div class="panel"><div class="ph"><h3>${t().att_h}</h3><span>${t().att_s}</span></div><div class="bars">${sorted.map(c=>bar(short(c.name),c.absence_pct,30,15,hot(c),c.absence_pct==null?'–':num(c.absence_pct)+' %')).join('')}</div>
-   <div class="legend"><span><i style="background:var(--accent)"></i>${t().from15}</span><span><i style="background:var(--muted);width:1px;height:10px"></i>${t().limit15}</span></div></div>
+  <div class="panel"><div class="ph"><h3>${t().att_h}</h3><span>${t().att_s}</span></div>${fzBars(sorted)}</div>
   <div class="panel"><div class="ph"><h3>${t().grd_h}</h3><span>${t().grd_s}</span></div><div class="bars">${sorted.map(c=>{if(!nrHas(c))return bar(short(c.name),c.grade20,20,10,c.grade20!=null&&c.grade20<10,c.grade20==null?'–':num(c.grade20));const st=NR.stand(c.noten.teile);
     return `<div class="bar" style="cursor:pointer" onclick="location.hash='course/${c.id}/noten'"><span class="n">${esc(short(c.name))}</span>${nrRange(st,true)}<span class="num" style="text-align:right;color:var(--muted)">${st.bisher20==null?'–':g1(st.bisher20)}</span></div>`}).join('')}</div>
    <div class="lgd" style="margin-top:10px"><span><i></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span><span>${t().nograde}</span></div></div>
  </section>
  <section class="grid2">
-  <div class="panel"><div class="ph"><h3>${t().courses}</h3><span>${t().click}</span></div><table><thead><tr>${t().th.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
+  <div class="panel"><div class="ph"><h3>${t().courses}</h3><span>${t().click}</span></div><table class="ov"><thead><tr>${t().th.map((h,i)=>`<th>${i===2?t().fz_lv:h}</th>`).join('')}</tr></thead><tbody>
   ${sorted.map(c=>{const nt=TK().find(x=>x.course_id===c.id&&!x.missing);const nx=hot(c)&&c.next_class?`${wd(c.next_class.start)} ${dm(c.next_class.start)} ${hm(c.next_class.start)}`:(nt?`${dm(nt.due)} · ${esc(nt.action).slice(0,38)}${nt.action.length>38?'…':''}`:'–');
-   return `<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num"><span class="mini"><i class="${hot(c)?'hot':''}" style="width:${Math.min(100,(c.absence_pct||0)/30*100)}%"></i></span>${c.absence_pct==null?'–':num(c.absence_pct)+' %'}</td>
-   <td>${c.buffer_days==null?'–':c.buffer_days===0?`<span class="pill hot">0 ${t().daysW}</span>`:`<span class="pill">${c.buffer_days} ${c.buffer_days>1?t().daysW:t().day}</span>`}</td><td class="num m">${c.grade20==null?'–':num(c.grade20)+' /20'}</td><td class="m"><span class="nx" title="${esc(nt?nt.action:'')}">${nx}</span></td></tr>`}).join('')}
+   return `<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num"><span class="mini"><i class="${lv(c)}" style="width:${Math.min(100,(c.absence_pct||0)/45*100)}%"></i></span>${c.absence_pct==null?'–':num(c.absence_pct)+' %'}</td>
+   <td>${fzPill(fzOf(c))}</td><td class="num m">${c.grade20==null?'–':num(c.grade20)+' /20'}</td><td class="m"><span class="nx" title="${esc(nt?nt.action:'')}">${nx}</span></td></tr>`}).join('')}
   </tbody></table></div>
   <div class="panel"><div class="ph"><h3>${t().todo}</h3><span>${t().chrono}</span></div>${taskList([...miss,...open].slice(0,9))}</div>
  </section>`}
 function deadlines(){const miss=TK().filter(x=>x.missing),open=TK().filter(x=>!x.missing),dn=LAGE.tasks.filter(x=>stOf(tkey(x)));
  const wk=open.filter(x=>daysUntil(x.due)<=7),lt=open.filter(x=>daysUntil(x.due)>7);
  return hdr(t().deadlines,t().all)+[[t().overdue,miss],[t().thisweek,wk],[t().later,lt],...(dn.length?[[t().m_list,dn]]:[])].map(([h,l])=>`<div class="panel"><div class="ph"><h3>${h}</h3><span>${l.length}</span></div>${taskList(l)}</div>`).join('')}
-function attendance(){const s=[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0));
- return hdr(t().attendance,t().att_s)+`<div class="panel"><table><thead><tr><th>${t().th[0]}</th><th>${t().absence}</th><th>${t().buffer}</th><th>${t().consequence}</th></tr></thead><tbody>
- ${s.map(c=>`<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num">${c.absent??'–'} / ${c.days_total} · ${num(c.absence_pct)} %</td><td>${c.buffer_days===0?`<span class="pill hot">0</span>`:`<span class="pill">${c.buffer_days}</span>`}</td><td class="m wrap">${esc((c.absence_rule||{}).folge||'–')}</td></tr>`).join('')}</tbody></table></div>`}
+function attendance(){const s=[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0)),ov=s.filter(c=>isOver(c)&&(c.absence_rule||{}).folge);
+ return hdr(t().attendance,t().att_s)+fzWhatIf()+`<div class="panel"><div class="ph"><h3>${t().att_h}</h3><span>Roll Call · ${t().foot} ${LAGE.attendance_stand?dm(LAGE.attendance_stand):'–'}</span></div>
+ <table><thead><tr><th>${t().th[0]}</th><th>${t().absence}</th><th style="width:26%"></th><th>${t().fz_lv}</th><th>${t().fz_plus1}</th></tr></thead><tbody>
+ ${s.map(c=>{const f=fzOf(c),w=f&&c.absent<c.days_total?fzOf(c,1):null;return `<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num">${c.absent??'–'} / ${c.days_total} · ${f?num(f.pct)+' %':'–'}</td><td>${fzBar(c)}</td><td>${fzPill(f)}</td><td>${w?`<span class="lvt ${LV[w.stufe]}">→ <span class="num">${num(w.pct)} %</span> · ${fzTxt(w)}</span>`:'–'}</td></tr>`}).join('')}</tbody></table>${fzLegend()}</div>
+ ${ov.length?`<div class="panel"><div class="ph"><h3>${t().fz_cons}</h3><span>${t().fz_over}</span></div>${ov.map(c=>`<div class="quote" style="margin:0 0 10px"><b style="font-weight:500;color:var(--text)">${esc(short(c.name))}</b> · ${esc(c.absence_rule.folge)}</div>`).join('')}</div>`:''}`}
 function grades(){if(!LAGE.courses.some(c=>c.noten))return gradesOld();
  return hdr(t().grades,t().nr_sub)+`<div class="lgd"><span><i></i>${t().nr_lg[0]}</span><span><i class="po"></i>${t().nr_lg[1]}</span><span><i class="pl"></i>${t().nr_lg[2]}</span></div><div class="nrg">${LAGE.courses.map(c=>nrCard(c)).join('')}</div>`}
 function gradesOld(){return hdr(t().grades,t().grd_s)+`<div class="panel"><table><thead><tr><th>${t().th[0]}</th><th>${t().grade}</th><th>${t().basis}</th></tr></thead><tbody>
  ${LAGE.courses.map(c=>`<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${esc(c.name)}</td><td class="num">${c.grade20==null?'–':num(c.grade20)+' /20'}</td><td class="m wrap">${c.grade_parts.map(p=>`${esc(p.name)} ${p.score}/${p.points}`).join(' · ')||t().notyet}</td></tr>`).join('')}</tbody></table></div>`}
-function course(id){const c=LAGE.courses.find(x=>x.id==id);if(!c)return overview();const r=c.absence_rule||{};
+function course(id){const c=LAGE.courses.find(x=>x.id==id);if(!c)return overview();const r=c.absence_rule||{},fz=fzOf(c),fzw=fz&&c.absent<c.days_total?fzOf(c,1):null;
  const tasks=LAGE.tasks.filter(x=>x.course_id===c.id),now=new Date();const up=c.sessions.filter(s=>new Date(s.start)>now).slice(0,8);
  const wsum=Object.values(c.weights||{}).reduce((a,b)=>a+b,0)||100;
  return `<a class="back" href="#">${t().back}</a>`+hdr(esc(c.name),`${t().teacher}: ${esc(c.teachers.join(', ')||'–')}`)+tabs(c.id,'over')+`
  <section class="kpis">
-  <div class="panel kpi ${hot(c)?'hot':''}"><div class="l">${t().absence}</div><div class="v num">${c.absence_pct==null?'–':num(c.absence_pct)+' %'}</div><div class="d">${c.absent??'–'} / ${c.days_total} ${t().daysW}</div></div>
-  <div class="panel kpi ${c.buffer_days===0?'hot':''}"><div class="l">${t().buffer}</div><div class="v num">${c.buffer_days??'–'} ${c.buffer_days===1?t().day:t().daysW}</div><div class="d">${t().limit15}</div></div>
+  <div class="panel kpi ${fz&&fz.stufe!=='ok'?LV[fz.stufe]:''}"><div class="l">${t().absence}</div><div class="v num">${fz?num(fz.pct)+' %':'–'}</div><div class="d">${c.absent??'–'} / ${c.days_total} ${t().daysW}${fz?` · <em class="${LV[fz.stufe]}">${fzTxt(fz)}</em>`:''}</div></div>
+  <div class="panel kpi ${fz&&fz.stufe!=='ok'?LV[fz.stufe]:''}"><div class="l">${t().fz_free_h}</div><div class="v num">${fz?fz.frei:'–'}</div><div class="d">${fzw?t().fz_next(num(fzw.pct),fzTxt(fzw)):t().limit15}</div></div>
   <div class="panel kpi ${c.noten?'click':''}" ${c.noten?`onclick="location.hash='course/${c.id}/noten'"`:''}><div class="l">${t().grade}</div><div class="v num">${c.grade20==null?'–':num(c.grade20)}</div><div class="d">${nrHas(c)?`${t().nr_safe} ${gdn(c.noten.sicher20)} · ${t().nr_max} ${gdn(c.noten.max20)}`:c.grade20==null?t().notyet:'/20'}</div></div>
   <div class="panel kpi"><div class="l">${t().next_class}</div><div class="v num" style="font-size:20px">${c.next_class?wd(c.next_class.start)+' '+dm(c.next_class.start):t().no_more}</div><div class="d">${c.next_class?hm(c.next_class.start)+' · '+esc(c.next_class.room||''):t().per_cal}</div></div>
  </section>
@@ -387,7 +467,7 @@ function course(id){const c=LAGE.courses.find(x=>x.id==id);if(!c)return overview
  ${feedbackPanel(c.id)}
  <section class="grid2">
   <div class="panel"><div class="ph"><h3>${t().todo}</h3><span>${tasks.length}</span></div>${taskList(tasks)}</div>
-  <div class="panel"><div class="ph"><h3>${t().attendance}</h3><span>Roll Call</span></div><dl class="kv"><dt>${t().thresholds}</dt><dd>${esc(r.schwellen||'–')}</dd><dt>${t().consequence}</dt><dd>${esc(r.folge||'–')}</dd></dl>${r.wortlaut?`<div class="quote">„${esc(r.wortlaut)}“</div>`:''}</div>
+  <div class="panel"><div class="ph"><h3>${t().attendance}</h3><span>Roll Call</span></div>${fz?`<div style="margin:4px 0 8px">${fzBar(c,fzw?1:0)}</div><p style="font-size:13px;margin-bottom:12px"><span class="lvt ${LV[fz.stufe]}">${num(fz.pct)} % · ${fzTxt(fz)}</span>${fzw?` · ${t().fz_next(num(fzw.pct),`<span class="lvt ${LV[fzw.stufe]}">${fzTxt(fzw)}</span>`)}`:''}<br><span class="st">${t().fz_to_out(fz.bis_aus)}</span></p>`:''}<dl class="kv"><dt>${t().thresholds}</dt><dd>${esc(r.schwellen||'–')}</dd><dt>${t().consequence}</dt><dd>${esc(r.folge||'–')}</dd></dl>${r.wortlaut?`<div class="quote">„${esc(r.wortlaut)}“</div>`:''}</div>
  </section>
  <section class="grid3">
   <div class="panel"><div class="ph"><h3>${t().weights}</h3><span>${t().canvasw}: ${c.canvas_weighted?t().yes:t().no}</span></div><div class="bars wide">${Object.entries(c.weights||{}).map(([k,v])=>bar(k.length>26?k.slice(0,25)+'…':k,v,Math.max(...Object.values(c.weights)),null,false,v+' %')).join('')}</div>
