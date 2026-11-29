@@ -19,6 +19,8 @@ Case types (field "typ"):
                 bestehen_rest (average needed in everything still open to pass), teil + teil_noetig (part the question
                 "what do I need in …" refers to, and the grade needed there with the default assumption),
                 luecken [..] / keine_luecken [..] (kinds of unknowns that must / must not be listed)
+  fehlzeit      kurs + any of: stufe ("ok" | "grenze" | "ueber"), prozent, frei (days still free),
+                wenn_prozent / wenn_stufe (after one more missed day)
 Every case also has "nr", "frage" (plain question) and "antwort" (the confirmed answer in plain words).
 """
 from __future__ import annotations
@@ -200,7 +202,26 @@ def _notenrechner(case, lage, **_):
     return fehler, ist
 
 
-PRUEFER = {"notenrechner": _notenrechner, "frist": _frist, "pruefung": _pruefung, "ankuendigung": _ankuendigung, "hinweis": _hinweis,
+def _fehlzeit(case, lage, **_):
+    kurs = next((c for c in lage.get("courses", []) if _norm(c.get("name")) == _norm(case["kurs"])), None)
+    if kurs is None:
+        return ["Kurs nicht gefunden"], "nicht vorhanden"
+    f = kurs.get("fehlzeit")
+    if not f:
+        return ["keine Fehlzeit für diesen Kurs (Anwesenheit nicht gemessen)"], "nicht gemessen"
+    w = f.get("wenn") or {}
+    ist = (f"{f['pct']} % · {f['stufe']} · {f['frei']} frei" + (f" · noch ein Fehltag: {w['pct']} % ({w['stufe']})" if w else ""))
+    fehler = []
+    for feld, wert, was in (("stufe", f["stufe"], "Stufe"), ("frei", f["frei"], "freie Fehltage"), ("wenn_stufe", w.get("stufe"), "Stufe nach einem weiteren Fehltag")):
+        if feld in case and wert != case[feld]:
+            fehler.append(f"{was} „{wert}“ statt „{case[feld]}“")
+    for feld, wert, was in (("prozent", f["pct"], "Fehlzeit"), ("wenn_prozent", w.get("pct"), "Fehlzeit nach einem weiteren Fehltag")):
+        if feld in case and (wert is None or abs(float(wert) - float(case[feld])) > 0.06):
+            fehler.append(f"{was} {wert if wert is not None else '–'} % statt {case[feld]} %")
+    return fehler, ist
+
+
+PRUEFER = {"fehlzeit": _fehlzeit, "notenrechner": _notenrechner, "frist": _frist, "pruefung": _pruefung, "ankuendigung": _ankuendigung, "hinweis": _hinweis,
            "aufgabentext": _aufgabentext, "warnung": _warnung, "note": _note}
 
 

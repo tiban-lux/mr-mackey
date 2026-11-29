@@ -21,7 +21,7 @@ SKIP_KEYS = {
     "quellen", "quelle_datei", "code", "wortlaut", "title", "kommentare", "zeitraum", "zeitraeume", "weights",
     "gewichte_syllabus", "load", "beleg", "von_ki", "fp", "grade_parts", "action_en",
     "key", "exam_key", "status", "canvas", "note", "verteilt", "event",      # technical exam fields (0.5.0), never shown as prose
-    "noten",                                                                 # grade calculator: Canvas names and numbers only
+    "noten", "fehlzeit",                                                     # calculators: Canvas names and numbers only
 }
 CHUNK = 80
 
