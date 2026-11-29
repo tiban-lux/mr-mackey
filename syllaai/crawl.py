@@ -47,6 +47,16 @@ def local(dt_iso: str | None):
     return datetime.fromisoformat(dt_iso.replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
 
 
+def save_colors(cv, store: Store) -> int:
+    """The user's course colours from the Canvas dashboard -> _system/raw/colors.json. An unusable answer keeps the
+    colours of the last run (colours are decoration – they never stop a run)."""
+    from . import farben
+    cols = farben.from_canvas(cv.get_all("users/self/colors"))
+    if cols:
+        write_json(store.raw("colors.json"), cols)
+    return len(cols)
+
+
 def run(cv: Canvas, store: Store, academic_start: str | None = None, log=print) -> dict:
     from .storage import academic_year
     academic_start, academic_end = (academic_start, academic_year()[1]) if academic_start else academic_year()
@@ -62,6 +72,7 @@ def run(cv: Canvas, store: Store, academic_start: str | None = None, log=print) 
     unread = cv.get_all("conversations/unread_count")
     todo = cv.get_all("users/self/todo")
     write_json(store.raw("todo.json"), todo)
+    report["farben"] = save_colors(cv, store)
     report["inbox_unread"] = int((unread or {}).get("unread_count", 0)) if isinstance(unread, dict) else 0
 
     # E1 course list -----------------------------------------------------

@@ -15,7 +15,11 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
   course of those days where that leaves you ("If you miss Mon 30.11.: … 23.1 % – above the limit"), with the
   consequence the syllabus names. Every course also shows the level after one more missed day and how many days are
   left before the 40 % removal line.
-- `syllaai eval`: new case types `notenrechner` and `fehlzeit`.
+- **Course colours from Canvas**: every course carries the colour it has on the user's Canvas dashboard
+  (`users/self/colors`) – as a small marker next to the course in the sidebar and wherever the course appears: deadlines,
+  workload chart, projects, grades, attendance, study cards. Very dark Canvas colours are lightened on the dark page
+  (same hue). A course without a Canvas colour gets a fixed one.
+- `syllaai eval`: new case types `notenrechner`, `fehlzeit` and `farbe`.
 
 ### Changed
 - **Absence has three clearly different levels** instead of "everything red": in the green · exactly at the limit (no

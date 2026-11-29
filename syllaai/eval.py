@@ -21,6 +21,7 @@ Case types (field "typ"):
                 luecken [..] / keine_luecken [..] (kinds of unknowns that must / must not be listed)
   fehlzeit      kurs + any of: stufe ("ok" | "grenze" | "ueber"), prozent, frei (days still free),
                 wenn_prozent / wenn_stufe (after one more missed day)
+  farbe         kurs, farbe ("#rrggbb" – the colour the course has in Canvas)
 Every case also has "nr", "frage" (plain question) and "antwort" (the confirmed answer in plain words).
 """
 from __future__ import annotations
@@ -221,7 +222,20 @@ def _fehlzeit(case, lage, **_):
     return fehler, ist
 
 
-PRUEFER = {"fehlzeit": _fehlzeit, "notenrechner": _notenrechner, "frist": _frist, "pruefung": _pruefung, "ankuendigung": _ankuendigung, "hinweis": _hinweis,
+def _farbe(case, lage, **_):
+    kurs = next((c for c in lage.get("courses", []) if _norm(c.get("name")) == _norm(case["kurs"])), None)
+    if kurs is None:
+        return ["Kurs nicht gefunden"], "nicht vorhanden"
+    ist = f"{kurs.get('color') or 'keine Farbe'}" + (" (aus Canvas)" if kurs.get("color_src") == "canvas" else " (selbst vergeben)")
+    fehler = []
+    if _norm(kurs.get("color")) != _norm(case.get("farbe")):
+        fehler.append(f"Farbe {kurs.get('color') or '–'} statt {case.get('farbe')}")
+    elif kurs.get("color_src") != "canvas":
+        fehler.append("Farbe stimmt, kommt aber nicht aus Canvas")
+    return fehler, ist
+
+
+PRUEFER = {"farbe": _farbe, "fehlzeit": _fehlzeit, "notenrechner": _notenrechner, "frist": _frist, "pruefung": _pruefung, "ankuendigung": _ankuendigung, "hinweis": _hinweis,
            "aufgabentext": _aufgabentext, "warnung": _warnung, "note": _note}
 
 
