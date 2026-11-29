@@ -418,5 +418,30 @@ class TestEval(LageBase):
         self.assertIn("Trefferquote", "\n".join(str(c.args[0]) for c in out.call_args_list if c.args))
 
 
+class TestFirstRun(unittest.TestCase):
+    """What went wrong on a second-year account (29.11.2026): last year's courses were read, and only one course had
+    study material after the first run."""
+
+    def test_only_courses_of_this_academic_year(self):
+        from syllaai import crawl
+        year = "2026-08-01"
+        self.assertTrue(crawl.is_current({}, [{"title": "Class"}], [], year))                              # classes in the calendar
+        due = [{"assignments": [{"due_at": "2026-12-11T09:00:00Z", "submission": {}}]}]
+        self.assertTrue(crawl.is_current({}, [], due, year))                                               # a hand-in this year
+        self.assertTrue(crawl.is_current({"created_at": "2026-09-01T08:00:00Z"}, [], [], year))            # brand new course
+        old = [{"assignments": [{"due_at": "2026-01-15T09:00:00Z", "submission": {"graded_at": "2026-02-01T10:00:00Z"}},
+                                {"due_at": None, "submission": {}}]}]
+        self.assertFalse(crawl.is_current({"created_at": "2025-09-01T08:00:00Z"}, [], old, year))          # last year's course
+        self.assertFalse(crawl.is_current({}, {"_status": 403}, {"_status": 403}, year))
+
+    def test_courses_take_turns_inside_one_priority(self):
+        T = lambda key, prio: ki.Task(key, key, prio, [key], "", {}, lambda o: None)                       # noqa: E731
+        tasks = [T("kapitel:1:a", 5), T("kapitel:1:b", 5), T("kapitel:1:c", 5), T("kursregeln:1", 1),
+                 T("kapitel:2:a", 5), T("kapitel:2:b", 5), T("kursregeln:2", 1), T("kapitel:3:a", 5), T("kalender", 0)]
+        self.assertEqual([t.key for t in ki.fair_order(tasks)],
+                         ["kalender", "kursregeln:1", "kursregeln:2",
+                          "kapitel:1:a", "kapitel:2:a", "kapitel:3:a", "kapitel:1:b", "kapitel:2:b", "kapitel:1:c"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

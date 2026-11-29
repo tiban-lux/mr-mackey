@@ -297,6 +297,21 @@ class Task:
         self.fp = h.hexdigest()[:20]
 
 
+def fair_order(tasks: list) -> list:
+    """Lower prio first; inside one prio the courses take turns (1st task of every course, then the 2nd of every
+    course …). Before, all study chapters of the first course were done before the second course got one – when the time
+    of a run was over, a new user saw study material for one course only."""
+    seen: dict = {}
+    ranked = []
+    for i, t in enumerate(tasks):
+        part = t.key.split(":")
+        kurs = part[1] if len(part) > 1 and part[1].isdigit() else ""
+        n = seen.get((t.prio, kurs), 0)
+        seen[(t.prio, kurs)] = n + 1
+        ranked.append((t.prio, n if kurs else 0, i, t))
+    return [t for *_, t in sorted(ranked, key=lambda r: r[:3])]
+
+
 def _txt(p: Path, limit: int = 0) -> str:
     try:
         t = p.read_text(encoding="utf-8", errors="replace")
@@ -413,7 +428,7 @@ class Pipeline:
         T += self._t_schulmail()
         T += self._t_hinweise()
         T += self._t_feedback()
-        return sorted(T, key=lambda t: t.prio)
+        return fair_order(T)
 
     def _t_kalender(self) -> list[Task]:
         ud = self.uni_dir()

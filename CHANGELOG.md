@@ -2,7 +2,7 @@
 
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [0.6.0] – 2026-11-29
 ### Added
 - **Grade calculator** ("What do I need in the final to pass / to reach grade X?"): per course from the Canvas weights
   (syllabus weights when Canvas has none), the released grades and the pass rules of the syllabus. Shows what is safe,
@@ -20,12 +20,22 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
   workload chart, projects, grades, attendance, study cards. Very dark Canvas colours are lightened on the dark page
   (same hue). A course without a Canvas colour gets a fixed one.
 - `syllaai eval`: new case types `notenrechner`, `fehlzeit` and `farbe`.
+- Grades are shown in two bars: the grades so far against the pass mark ("how am I doing"), and the range the final
+  grade can still reach – a single "safe" bar looked like failing all year.
 
 ### Changed
-- **Absence has three clearly different levels** instead of "everything red": in the green · exactly at the limit (no
-  free day left, but still allowed – amber and dashed, never red) · above the limit (red). Before, a course exactly at
+- **Absence has three clearly different levels** instead of "everything red": in the green · at the limit (no free day
+  left, or up to 4 points above 15 % – amber and dashed, never red; the syllabus consequence is still shown) · above the
+  limit (red, from 19 %). Before, a course exactly at
   the limit looked the same as one above it. Only "above the limit" is listed under "Important"; the context page and
   the briefing use the same three levels.
+
+### Fixed
+- **First run on an account with older courses**: only courses of the current academic year are read (active enrolment
+  plus classes, a hand-in or a creation date in this year). Before, last year's courses were read first and used up the
+  AI time, so not all current courses were ready.
+- **Study material for every course**: inside one priority the courses now take turns. Before, all chapters of the
+  first course were made before the second course got one – a new user saw material for one course only.
 
 ## [0.5.0] – 2026-11-29
 Found with the new eval on real data: 15 of 20 confirmed cases right before this release, 19 of 20 after (the last one is a past event whose notice was written before the fix). Every fix below has a test.
