@@ -35,8 +35,15 @@ class TestLevels(unittest.TestCase):
         self.assertEqual(self.lvl(3, 20), ("grenze", 0, 15.0))
         self.assertEqual(self.lvl(4, 20), ("ueber", 0, 20.0))
 
-    def test_just_above_15_percent_is_above(self):
-        self.assertEqual(self.lvl(2, 13), ("ueber", 0, 15.4))
+    def test_just_above_the_limit_is_borderline_not_above(self):
+        """User's rule (29.11.2026): 15.4 % or 16 % is borderline; "above" starts 4 points over the limit, at 19 %."""
+        self.assertEqual(self.lvl(2, 13), ("grenze", 0, 15.4))
+        self.assertTrue(fehlzeit.stand(2, 13)["knapp"])
+        self.assertFalse(fehlzeit.stand(2, 14)["knapp"])              # 14.3 %: at the limit, not above it
+        self.assertEqual(self.lvl(3, 16), ("grenze", 0, 18.8))       # 18.75 % – still below 19
+        self.assertEqual(self.lvl(19, 100), ("ueber", 0, 19.0))      # exactly 19 % counts as above
+        self.assertEqual(self.lvl(18, 100), ("grenze", 0, 18.0))
+        self.assertIn("knapp über 15 %", fehlzeit.satz("W&P", fehlzeit.kurs(2, 13)))
 
     def test_short_course_has_no_free_day_from_the_start(self):
         self.assertEqual(self.lvl(0, 6), ("grenze", 0, 0.0))         # one day of six would already be 16.7 %
@@ -59,15 +66,15 @@ class TestLevels(unittest.TestCase):
 
     def test_what_if_one_more_day(self):
         k = fehlzeit.kurs(2, 14)
-        self.assertEqual(k["wenn"], {"pct": 21.4, "stufe": "ueber", "frei": 0, "aus": False})
+        self.assertEqual(k["wenn"], {"pct": 21.4, "stufe": "ueber", "knapp": False, "frei": 0, "aus": False})
         self.assertEqual(fehlzeit.kurs(0, 14)["wenn"]["stufe"], "ok")
         self.assertIsNone(fehlzeit.kurs(3, 3)["wenn"])               # nothing left to miss
 
     def test_plain_sentence(self):
         de = fehlzeit.satz("W&P", fehlzeit.kurs(2, 14))
-        self.assertIn("14,3 % – genau an der Grenze (kein Fehltag mehr frei, aber noch kein Problem)", de)
+        self.assertIn("14,3 % – an der Grenze (kein Fehltag mehr frei, aber noch kein Problem)", de)
         self.assertIn("noch ein Fehltag → 21,4 % (über der Grenze)", de)
-        self.assertIn("exactly at the limit", fehlzeit.satz("W&P", fehlzeit.kurs(2, 14), de=False))
+        self.assertIn("at the limit", fehlzeit.satz("W&P", fehlzeit.kurs(2, 14), de=False))
         self.assertIn("1 Fehltag frei", fehlzeit.satz("X", fehlzeit.kurs(1, 14)))
         self.assertIn("Ausschluss", fehlzeit.satz("X", fehlzeit.kurs(4, 8)))
 
@@ -111,7 +118,7 @@ class TestInTheRun(unittest.TestCase):
         kontext.write(self.st)
         text = (self.st.root / "CLAUDE.md").read_text(encoding="utf-8")
         self.assertIn("Over: 21,4 % – über der Grenze", text)
-        self.assertIn("Edge: 14,3 % – genau an der Grenze (kein Fehltag mehr frei, aber noch kein Problem)", text)
+        self.assertIn("Edge: 14,3 % – an der Grenze (kein Fehltag mehr frei, aber noch kein Problem)", text)
         self.assertIn("Green: 7,1 % – im grünen Bereich (1 Fehltag frei)", text)
         self.assertLess(text.index("Over: 21,4"), text.index("Edge: 14,3"))                  # the problem first
         self.assertNotIn("Fehlzeit kritisch", text)

@@ -47,6 +47,20 @@ def local(dt_iso: str | None):
     return datetime.fromisoformat(dt_iso.replace("Z", "+00:00")).astimezone(ZoneInfo(TZ_NAME))
 
 
+def is_current(course: dict, events, groups, academic_start: str) -> bool:
+    """A course of THIS academic year: it has classes in the calendar, a hand-in due, or was created this year.
+    Schools often leave last year's courses open in Canvas (seen on a second-year account: old courses were read first
+    and used up the AI time of the first run) – those have none of the three and are left out."""
+    if isinstance(events, list) and events:
+        return True                                   # events are fetched for the academic year only
+    for g in groups if isinstance(groups, list) else []:
+        for a in g.get("assignments") or []:
+            sub = a.get("submission") or {}
+            if any(str(d or "")[:10] >= academic_start for d in (a.get("due_at"), sub.get("submitted_at"), sub.get("graded_at"))):
+                return True
+    return str(course.get("created_at") or "")[:10] >= academic_start
+
+
 def save_colors(cv, store: Store) -> int:
     """The user's course colours from the Canvas dashboard -> _system/raw/colors.json. An unusable answer keeps the
     colours of the last run (colours are decoration – they never stop a run)."""
@@ -62,7 +76,7 @@ def run(cv: Canvas, store: Store, academic_start: str | None = None, log=print) 
     academic_start, academic_end = (academic_start, academic_year()[1]) if academic_start else academic_year()
     st = store.state()
     report = {"started": datetime.now().isoformat(timespec="seconds"), "new_courses": [], "invited": [],
-              "courses": {}, "changed_syllabus": []}
+              "courses": {}, "changed_syllabus": [], "alte_kurse": []}
 
     # E0 account ---------------------------------------------------------
     profile = cv.get("users/self/profile")
@@ -76,9 +90,10 @@ def run(cv: Canvas, store: Store, academic_start: str | None = None, log=print) 
     report["inbox_unread"] = int((unread or {}).get("unread_count", 0)) if isinstance(unread, dict) else 0
 
     # E1 course list -----------------------------------------------------
-    enr = cv.get_all("users/self/enrollments", {"state[]": ["active", "invited", "creation_pending", "completed"]})
+    enr = cv.get_all("users/self/enrollments", {"state[]": ["active", "invited", "creation_pending"]})
+    # only courses the user is enrolled in NOW (concluded ones are history, not work)
     courses = cv.get_all("courses", {"include[]": ["term", "teachers", "syllabus_body"],
-                                     "state[]": ["available", "completed"]})
+                                     "enrollment_state": "active", "state[]": ["available"]})
     write_json(store.raw("enrollments.json"), enr)
     by_id = {c["id"]: c for c in courses if isinstance(courses, list) and "name" in c}
     known = set(st.get("known_courses", []))
@@ -101,20 +116,24 @@ def run(cv: Canvas, store: Store, academic_start: str | None = None, log=print) 
         raw = store.raw(str(cid))
         log(f"  · {name}")
 
-        # E2 tabs --------------------------------------------------------
-        tabs = cv.get_all(f"courses/{cid}/tabs")
-        tab_ids = {t["id"] for t in tabs} if isinstance(tabs, list) else set()
-
-        # E3 element lists ----------------------------------------------
+        # E3 element lists (the two that tell whether the course belongs to this year come first) ----------
         groups = cv.get_all(f"courses/{cid}/assignment_groups", {"include[]": ["assignments", "submission"]})
         events = cv.get_all("calendar_events", {"type": "event", "context_codes[]": f"course_{cid}",
                                                 "start_date": academic_start, "end_date": academic_end})
+        if not info and not is_current(c, events, groups, academic_start):
+            report["alte_kurse"].append(name)
+            log(f"    (nicht aus diesem Studienjahr – übersprungen)")
+            continue
+
+        # E2 tabs --------------------------------------------------------
+        tabs = cv.get_all(f"courses/{cid}/tabs")
+        tab_ids = {t["id"] for t in tabs} if isinstance(tabs, list) else set()
         ann = cv.get_all(f"courses/{cid}/discussion_topics", {"only_announcements": "true", "start_date": academic_start})
         files = cv.get_all(f"courses/{cid}/files")
         modules = cv.get_all(f"courses/{cid}/modules", {"include[]": ["items"]}) if "modules" in tab_ids or info else []
         pages = cv.get_all(f"courses/{cid}/pages")
         groups_me = []
-        data = {"course": {k: c.get(k) for k in ("id", "name", "course_code", "start_at", "end_at", "time_zone",
+        data = {"course": {k: c.get(k) for k in ("id", "name", "course_code", "start_at", "end_at", "created_at", "time_zone",
                                                  "apply_assignment_group_weights", "teachers", "term")},
                 "tabs": tabs, "assignment_groups": groups, "events": events, "announcements": ann,
                 "files": files, "modules": modules, "pages": pages, "groups": groups_me}
