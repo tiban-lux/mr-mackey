@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mr. Mackey">
+<path class="hemd" fill="#e0262f" d="M60 512C60 436 122 398 196 388L316 388C390 398 452 436 452 512Z"/>
+<path fill="#e4b891" d="M214 340H298V396L256 420L214 396Z"/>
+<path fill="#000000" fill-opacity=".18" d="M196 388L256 420L224 462ZM316 388L256 420L288 462Z"/>
+<path fill="#2b3040" d="M240 416H272L267 444H245Z"/>
+<path fill="#20242f" d="M245 444H267L284 512H228Z"/>
+<circle cx="104" cy="230" r="24" fill="#e4b891"/>
+<circle cx="408" cy="230" r="24" fill="#e4b891"/>
+<path fill="#f3cfab" d="M256 40C358 40 412 118 412 214C412 308 346 374 256 374C166 374 100 308 100 214C100 118 154 40 256 40Z"/>
+<path fill="#4a3526" d="M104 196C98 146 118 100 150 74C136 112 130 152 132 200ZM408 196C414 146 394 100 362 74C376 112 382 152 380 200Z"/>
+<path fill="none" stroke="#4a3526" stroke-width="8" stroke-linecap="round" d="M232 46Q240 22 258 30M256 42Q268 20 286 32"/>
+<path fill="none" stroke="#23232b" stroke-width="10" stroke-linecap="round" d="M152 198L110 188M360 198L402 188M246 204H266"/>
+<circle cx="200" cy="206" r="47" fill="#ffffff" stroke="#23232b" stroke-width="10"/>
+<circle cx="312" cy="206" r="47" fill="#ffffff" stroke="#23232b" stroke-width="10"/>
+<circle cx="207" cy="210" r="10" fill="#23232b"/>
+<circle cx="305" cy="210" r="10" fill="#23232b"/>
+<path fill="none" stroke="#4a3526" stroke-width="9" stroke-linecap="round" d="M168 144Q198 128 228 142M284 142Q314 128 344 144"/>
+<path fill="none" stroke="#d6a47c" stroke-width="8" stroke-linecap="round" d="M256 246Q244 270 262 276"/>
+<path fill="none" stroke="#7a4b3a" stroke-width="9" stroke-linecap="round" d="M220 312Q256 336 292 312"/>
+</svg>

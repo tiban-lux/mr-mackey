@@ -25,6 +25,8 @@ RUN_STATE = {"laeuft": False}
 UI_JOBS: set = set()
 CHECK_JOBS: dict = {}       # task_id -> None (running) | result
 PAGE_SEEN = {"t": 0.0}      # last poll of an open SyllaAI window (pages poll /api/stand every 30 s)
+ICONS = {"/favicon.ico": ("icon.ico", "image/x-icon"), "/icon.png": ("icon.png", "image/png"),
+         "/logo.svg": ("logo.svg", "image/svg+xml")}
 
 
 def make_handler(store: Store):
@@ -70,7 +72,8 @@ def make_handler(store: Store):
                 if self.path.startswith("/api/"):
                     self._json({"fehler": repr(e)[:300]}, 500)
                 else:
-                    msg = ("<!doctype html><meta charset=utf-8><title>Mr. Mackey</title><body style='font-family:system-ui;"
+                    msg = ("<!doctype html><meta charset=utf-8><title>Mr. Mackey</title><link rel=icon href=/favicon.ico>"
+                           "<body style='font-family:system-ui;"
                            "background:#111;color:#eee;padding:40px'><h2>Mr. Mackey: page could not be built</h2>"
                            f"<p>{type(e).__name__}: {str(e)[:300]}</p><p>Details: ~/.syllaai/app_fehler.log · "
                            "Terminal: <code>syllaai status</code></p>")
@@ -99,6 +102,9 @@ def make_handler(store: Store):
         def _get(self, route: str):
             if route in ("/", "/index.html"):
                 self._send(200, dashboard.page(store).encode("utf-8"), "text/html; charset=utf-8")
+            elif route in ICONS:
+                name, ctype = ICONS[route]
+                self._send(200, (dashboard.ASSETS / name).read_bytes(), ctype)
             elif route == "/api/fortschritt":
                 self._json(lernen.progress(store))
             elif route == "/api/abgabe_check":
@@ -425,6 +431,11 @@ def run(store: Store, port: int = PORT, open_browser: bool = True, service: bool
                 f.write(f"[app {time.strftime('%Y-%m-%d %H:%M')}] {msg}\n")
         except OSError:
             pass
+    try:
+        from . import symbole
+        symbole.sync(log=applog)             # after a self-update no installer runs: refresh the app icon here
+    except Exception as e:
+        applog("App-Symbol: " + repr(e)[:200])
     try:
         from . import selbst_update, config as cfgmod
         selbst_update.start(store, cfgmod.load(), RUN_STATE, log=applog)

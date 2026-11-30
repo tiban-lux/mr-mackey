@@ -1,19 +1,21 @@
-"""Mac devices that only open the app (data folder in iCloud – no background jobs possible, Mac test 22.11.):
+"""Background work inside the running app.
 
-1. self-update: a newer package `SyllaAI.zip` replaces the program code. Source: a package in the cloud (next to the
+1. self-update (macOS + Windows): a newer package `SyllaAI.zip` replaces the program code. Source: a package in the cloud (next to the
    data folder, `<data>/../SyllaAI-Paket/`, or config extra "update_zip") – or, if there is none, the latest GitHub
    release (checked every 6 h, SHA-256 verified; config extra "update_quelle": "aus" switches this off).
    The new code is staged and import-checked BEFORE it replaces the running version; a broken package is never
-   installed. Only the code – launchd jobs are NOT touched (re-running install_mac.sh would). The app's watch thread
-   then restarts with the new code.
-2. runs inside the app: while the app process is alive it does the hourly run (7:35–22:35) itself – the app context
+   installed. Only the code – launchd jobs / scheduled tasks are NOT touched (re-running the installer would). The
+   app's watch thread then restarts with the new code. Windows: the scheduled hourly run is a separate process, so
+   nothing is swapped while it is busy (run_in_progress); a folder Windows will not let go is tried again later.
+2. runs inside the app (macOS, data folder in iCloud – no background jobs possible, Mac test 22.11.): while the app process is alive it does the hourly run (7:35–22:35) itself – the app context
    may open iCloud files, launchd jobs may not. The normal rules apply (lock, skip if another device ran < 45 min ago),
    so with a running Windows PC this does nothing.
-Both only on macOS; Windows/local folders use the installer + background jobs.
+The runs inside the app are macOS only; Windows and local folders use the background jobs of the installer.
 """
 from __future__ import annotations
 
 import hashlib
+import os
 import shutil
 import sys
 import threading
@@ -28,7 +30,8 @@ GITHUB_REPO = "tiban-lux/mr-mackey"
 ASSET = "SyllaAI.zip"
 CHECK_HOURS = 6
 _BAD: set[str] = set()                   # digests that failed the health check (not staged again in this process)
-_gh = {"next": 0.0}                      # next GitHub check (time.time())
+_OLD: set[str] = set()                   # digests of packages older than the installed version (logged once)
+_gh = {"next": 0.0}                     # next GitHub check (time.time())
 
 
 def in_cloud(data_dir: str | Path) -> bool:
@@ -159,6 +162,16 @@ def check_and_install(cfg, base: Path = PKG, log=print, force: bool = False, cac
     dig = _digest(new)
     if dig == _digest(_code_files_disk(base)) or dig in _BAD:
         return False
+    import re
+    m = re.search(r'__version__\s*=\s*"([^"]+)"', new.get("__init__.py", b"").decode("utf-8", "replace"))
+    v_new, v_here = version_tuple(m.group(1) if m else ""), version_tuple(installed_version(base))
+    if v_new and v_here and v_new < v_here:
+        # a package that is OLDER than this device (the cloud package was not renewed yet, another device is behind)
+        # must not take the device back – it would also lose features the update itself needs. Same version = install.
+        if dig not in _OLD:
+            _OLD.add(dig)
+            log(f"Update: Paket {zp} ist älter ({m.group(1)}) als die installierte Version ({installed_version(base)}) – nicht installiert.")
+        return False
     stage = base.with_name(base.name + ".neu")
     old = base.with_name(base.name + ".alt")
     shutil.rmtree(stage, ignore_errors=True)
@@ -184,11 +197,31 @@ def check_and_install(cfg, base: Path = PKG, log=print, force: bool = False, cac
         shutil.rmtree(stage, ignore_errors=True)
         return False
     shutil.rmtree(old, ignore_errors=True)
-    base.replace(old)
-    stage.replace(base)
+    try:
+        base.replace(old)
+    except OSError as e:                   # Windows: a file of the old version is still open -> the next check tries again
+        log("Update: Programmordner ist gerade in Benutzung – später noch einmal. " + repr(e)[:160])
+        shutil.rmtree(stage, ignore_errors=True)
+        return False
+    try:
+        stage.replace(base)
+    except OSError as e:                   # never leave the device without a program: put the old version back
+        old.replace(base)
+        log("Update: neue Version konnte nicht eingesetzt werden – alte Version bleibt. " + repr(e)[:160])
+        shutil.rmtree(stage, ignore_errors=True)
+        return False
     shutil.rmtree(old, ignore_errors=True)
     log(f"Update installiert aus {zp} ({datetime.now():%H:%M})")
     return True
+
+
+def run_in_progress(store) -> bool:
+    """Is ANOTHER process on this computer in the middle of a run (Windows: the scheduled hourly run)? Its modules are
+    imported step by step – swapping the code under it would mix two versions."""
+    from .__main__ import is_this_device, pid_alive
+    from .storage import read_json
+    cur = read_json(store.system("lock.json"), None)
+    return bool(cur) and is_this_device(cur) and cur.get("pid") != os.getpid() and pid_alive(cur.get("pid"))
 
 
 RETRY_MIN = 10
@@ -204,14 +237,14 @@ def should_run(now: datetime, done: str | None, retry_at: datetime | None) -> bo
 
 
 def start(store, cfg, run_state: dict, log=print) -> None:
-    """Background threads inside the app (macOS only)."""
-    if sys.platform != "darwin" or not cfg:
+    """Background threads inside the app: self-update on macOS + Windows, hourly runs on a Mac with a cloud folder."""
+    if sys.platform not in ("darwin", "win32") or not cfg:
         return
 
     def updater():
         while True:
             try:
-                if not run_state.get("laeuft"):
+                if not run_state.get("laeuft") and not run_in_progress(store):
                     check_and_install(cfg, log=log)        # app watch thread notices the new code and restarts
             except Exception as e:                        # never take the app down
                 log("Update-Prüfung: " + repr(e)[:200])
@@ -220,7 +253,7 @@ def start(store, cfg, run_state: dict, log=print) -> None:
     threading.Thread(target=updater, daemon=True).start()
 
     rolle = (cfg.extra or {}).get("rolle", "haupt")
-    if rolle == "zweit" or not in_cloud(cfg.data_dir):
+    if sys.platform != "darwin" or rolle == "zweit" or not in_cloud(cfg.data_dir):
         return                             # local folder: launchd does the runs
 
     def runner():

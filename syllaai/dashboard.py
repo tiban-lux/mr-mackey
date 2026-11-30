@@ -18,6 +18,14 @@ from .storage import Store, read_json
 ASSETS = Path(__file__).parent / "assets"
 
 
+def logo() -> str:
+    """The logo drawing (bust, transparent) as inline SVG. The page colours its shirt with the accent colour."""
+    try:
+        return " ".join((ASSETS / "logo.svg").read_text(encoding="utf-8").split())
+    except OSError:
+        return ""
+
+
 def _js(obj) -> str:
     return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
 
@@ -53,7 +61,7 @@ def page(store: Store) -> str:
     from . import inhalt
     lage["inhalt_tr"] = {l: inhalt.load(store, l) for l in sprachen if l != settings.get("language", "en")}
     eigen = read_json(store.system("eigene_dateien.json"), {}) or {}
-    body = body.replace("/*__EIGEN_JSON__*/", _js(eigen))
+    body = body.replace("<!--__LOGO__-->", logo()).replace("/*__EIGEN_JSON__*/", _js(eigen))
     body = (body.replace("/*__LAGE_JSON__*/", _js(lage)).replace("/*__LERN_JSON__*/", _js(lern))
                 .replace("/*__PROJ_JSON__*/", _js(proj)))
     return head + "\n" + body
@@ -68,7 +76,9 @@ def waiting_page(store: Store) -> str:
               if err else "<p>The first run collects Canvas and lets Claude read your courses – this takes 20–60 minutes. "
                           "You can close this window; it also refreshes by itself.</p>")
     return ("<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=30><title>Mr. Mackey</title>"
+            "<link rel=icon href=/favicon.ico>"
             "<body style='font-family:system-ui;background:#111;color:#eee;padding:48px;max-width:640px'>"
+            "<div style='width:72px;height:72px;margin-bottom:18px'>" + logo() + "</div>"
             "<h2>Mr. Mackey is preparing your data …</h2>" + detail +
             "<p style='color:#888;font-size:13px'>Second device? The data comes via your cloud folder – it appears as soon as it has synced.</p>")
 

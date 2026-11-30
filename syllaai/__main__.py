@@ -6,7 +6,7 @@
     python -m syllaai app              # local program: dashboard + learning, saves progress
     python -m syllaai ki [--plan]      # AI pipeline only (--plan: show what would be done)
     python -m syllaai eval             # check the current data against the confirmed test cases
-    python -m syllaai update           # check for a new version now and install it (macOS)
+    python -m syllaai update           # check for a new version now and install it
 
 Several devices can share one cloud data folder: only the device with role "haupt" fetches Canvas and
 runs the AI; a lock file (_system/lock.json) prevents two runs at the same time.
@@ -345,8 +345,8 @@ def main(argv=None) -> int:
         return supervise()
     if a.cmd == "update":
         from . import selbst_update
-        if sys.platform != "darwin":
-            print("Update unter Windows: Installer aus dem neuen Paket erneut ausführen (Einstellungen und Daten bleiben).")
+        if selbst_update.run_in_progress(store):
+            print("Gerade läuft ein Lauf auf diesem Gerät – bitte danach noch einmal: syllaai update")
             return 1
         before = selbst_update.installed_version()
         if selbst_update.check_and_install(cfg, log=print, force=True):
