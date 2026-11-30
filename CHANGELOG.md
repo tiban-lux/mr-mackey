@@ -10,6 +10,9 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
   (macOS), Windows notifications, the "preparing your data" page and the README.
 - **The shirt follows the accent colour**: pick red, blue, green, amber or white in the app and the shirt of the logo in
   the sidebar and in the tab / window icon changes with it. The icon files outside the app keep the default red.
+- **Your own logo, on your device only**: a `logo.svg` or `logo.png` in `~/.syllaai/` replaces the logo in the app and
+  the app icon (built from it, cached, rebuilt when the file changes). It is never synced or packaged. An SVG with
+  script code is ignored; an SVG element `class="hemd"` follows the accent colour like the default shirt.
 - **Self-update on Windows** (#1): Windows now updates like macOS – release check every 6 hours (or the package in
   your cloud folder), SHA-256 verified, test-started, then swapped; `syllaai update` does it right away. Nothing is
   swapped while the scheduled hourly run is busy, and if Windows will not let go of the program folder the old version

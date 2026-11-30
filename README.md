@@ -43,6 +43,11 @@ is never installed. Right now: `syllaai update`. Switch off: `"update_quelle": "
 Windows versions before 0.7.0 cannot update themselves: download the new release once and run the installer again
 (settings and data are kept). **Uninstall:** `syllaai uninstall` (your data folder is kept).
 
+**Your own logo (this device only):** put a `logo.svg` or `logo.png` (square) into `~/.syllaai/` – the app shows it in
+the sidebar and as tab / window icon, and at the next app start it becomes the Desktop / app icon. The file stays on
+your computer. In an SVG, an element with `class="hemd" fill="#rrggbb"` takes the accent colour you pick in the app.
+Remove the file to get the default logo back.
+
 ## Several of your own devices
 Put the data folder in a cloud folder (iCloud Drive / OneDrive) and install on each device. A device that finds an
 existing data folder can **join** (runs too, devices take turns: Windows at :05, Mac at :35, a device skips if another

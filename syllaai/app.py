@@ -103,8 +103,10 @@ def make_handler(store: Store):
             if route in ("/", "/index.html"):
                 self._send(200, dashboard.page(store).encode("utf-8"), "text/html; charset=utf-8")
             elif route in ICONS:
+                from . import symbole
                 name, ctype = ICONS[route]
-                self._send(200, (dashboard.ASSETS / name).read_bytes(), ctype)
+                f = dashboard.ASSETS / name if name == "logo.svg" else symbole.icon_file(name)   # own logo: own icon
+                self._send(200, f.read_bytes(), ctype)
             elif route == "/api/fortschritt":
                 self._json(lernen.progress(store))
             elif route == "/api/abgabe_check":

@@ -19,11 +19,10 @@ ASSETS = Path(__file__).parent / "assets"
 
 
 def logo() -> str:
-    """The logo drawing (bust, transparent) as inline SVG. The page colours its shirt with the accent colour."""
-    try:
-        return " ".join((ASSETS / "logo.svg").read_text(encoding="utf-8").split())
-    except OSError:
-        return ""
+    """The logo for the page (default drawing, or the user's own logo on this device – symbole.py).
+    The page colours the shirt of an SVG with the accent colour."""
+    from . import symbole
+    return symbole.markup()
 
 
 def _js(obj) -> str:

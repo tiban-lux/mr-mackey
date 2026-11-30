@@ -25,7 +25,16 @@ ASSETS = Path(__file__).resolve().parents[1] / "syllaai" / "assets"
 HEMD = 'class="hemd" fill="#e0262f"'
 
 
-class TestLogo(unittest.TestCase):
+class NoOwnLogo(unittest.TestCase):
+    """The developer's own logo in ~/.syllaai must not leak into tests of the default logo."""
+
+    def setUp(self):
+        p = mock.patch.object(symbole, "custom", return_value=None)
+        p.start()
+        self.addCleanup(p.stop)
+
+
+class TestLogo(NoOwnLogo):
     def test_drawing_has_exactly_one_shirt_in_the_default_accent(self):
         svg = (ASSETS / "logo.svg").read_text(encoding="utf-8")
         self.assertEqual(svg.count(HEMD), 1)          # the page's favicon() replaces exactly this colour
@@ -81,7 +90,7 @@ class TestLogo(unittest.TestCase):
                 srv.server_close()
 
 
-class TestInstalledIcon(unittest.TestCase):
+class TestInstalledIcon(NoOwnLogo):
     def test_marker_decides_whether_the_icon_is_installed_again(self):
         with tempfile.TemporaryDirectory() as d:
             src, marker = Path(d) / "icon.png", Path(d) / "symbol.sha256"
@@ -109,6 +118,67 @@ class TestInstalledIcon(unittest.TestCase):
             self.assertFalse(symbole.sync(log=logs.append, cfg_dir=Path(tempfile.gettempdir())))
         if sys.platform in ("win32", "darwin"):
             self.assertIn("nicht aktualisiert", " ".join(logs))
+
+
+SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect class="hemd" fill="#00aa00" width="64" height="64"/></svg>'
+
+
+class TestOwnLogo(unittest.TestCase):
+    """A logo.svg / logo.png in the local config folder replaces logo and app icon on this device only."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.cfg = Path(self._tmp.name)
+
+    def test_default_without_a_file(self):
+        self.assertIsNone(symbole.custom(self.cfg))
+        self.assertIn(HEMD, symbole.markup(self.cfg))
+        self.assertEqual(symbole.icon_file("icon.ico", self.cfg), ASSETS / "icon.ico")
+
+    def test_own_svg_is_shown_and_keeps_the_accent_shirt(self):
+        (self.cfg / "logo.svg").write_text('<?xml version="1.0"?>\n' + SVG, encoding="utf-8")
+        m = symbole.markup(self.cfg)
+        self.assertTrue(m.startswith("<svg"), m[:30])                 # XML header is not page markup
+        self.assertIn('class="hemd" fill="#00aa00"', m)
+
+    def test_own_svg_with_code_is_ignored(self):
+        for bad in ('<svg onload="x()"></svg>', "<svg><script>x()</script></svg>", '<svg><a href="javascript:x()"/></svg>',
+                    "<svg><foreignObject/></svg>", "no drawing"):
+            (self.cfg / "logo.svg").write_text(bad, encoding="utf-8")
+            self.assertIsNone(symbole.custom(self.cfg), bad)
+            self.assertIn(HEMD, symbole.markup(self.cfg))
+
+    def test_own_png_becomes_an_image(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        Image.new("RGBA", (64, 64), (0, 170, 0, 255)).save(self.cfg / "logo.png")
+        self.assertTrue(symbole.markup(self.cfg).startswith('<img alt="" src="data:image/png;base64,'))
+
+    def test_icon_is_built_from_the_own_logo_and_rebuilt_when_it_changes(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        (self.cfg / "logo.svg").write_text(SVG, encoding="utf-8")
+        ico = symbole.icon_file("icon.ico", self.cfg)
+        png = symbole.icon_file("icon.png", self.cfg)
+        self.assertEqual((ico.parent, png.parent), (self.cfg, self.cfg))
+        with Image.open(png) as im:
+            r, g, b, a = im.convert("RGBA").getpixel((512, 900))
+        self.assertTrue(g > 140 and r < 60 and b < 60, (r, g, b, a))
+        first = png.read_bytes()
+        self.assertEqual(symbole.icon_file("icon.png", self.cfg).read_bytes(), first)      # cached
+        (self.cfg / "logo.svg").write_text(SVG.replace("#00aa00", "#0000cc"), encoding="utf-8")
+        self.assertNotEqual(symbole.icon_file("icon.png", self.cfg).read_bytes(), first)
+        (self.cfg / "syllaai.ico").write_bytes(b"alt")                                      # Windows shortcut icon follows
+        self.assertTrue(symbole._windows(self.cfg))
+        self.assertEqual((self.cfg / "syllaai.ico").read_bytes(), (self.cfg / "logo_icon.ico").read_bytes())
+        (self.cfg / "logo.svg").unlink()                                                    # file removed -> default again
+        self.assertTrue(symbole._windows(self.cfg))
+        self.assertEqual((self.cfg / "syllaai.ico").read_bytes(), (ASSETS / "icon.ico").read_bytes())
 
 
 class TestUpdateOnWindows(unittest.TestCase):
