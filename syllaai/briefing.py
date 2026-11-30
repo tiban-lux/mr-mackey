@@ -300,6 +300,24 @@ def _lines(text: str) -> list[str]:
     return [ln.strip() for ln in text.replace("\r\n", "\n").split("\n") if ln.strip()]
 
 
+def _this_os() -> str:
+    import sys
+    return "macOS" if sys.platform == "darwin" else "Windows" if sys.platform.startswith("win") else "Linux"
+
+
+def wa_grund(grund, hinweis) -> str:
+    """Why WhatsApp did not send: 'login' (QR code), 'browser' (no clear Chrome browser) or 'sonst'.
+    The dashboard picks its advice from this – 'scan the QR code' is only right for 'login'."""
+    if grund in ("login", "browser"):
+        return grund
+    h = (hinweis or "").lower()
+    if "browser" in h and any(w in h for w in ("verbunden", "connected", "ausgewählt", "selected")):
+        return "browser"
+    if any(w in h for w in ("qr", "nicht angemeldet", "not logged in", "abgemeldet")):
+        return "login"
+    return "sonst"
+
+
 def deliver_whatsapp(store: Store, text: str) -> dict:
     """Send the briefing to the user's OWN WhatsApp chat ('message yourself') via Claude in Chrome.
     Only the self-chat – never anyone else. The text is PASTED from the clipboard (typing/script insertion
@@ -320,8 +338,12 @@ def deliver_whatsapp(store: Store, text: str) -> dict:
 Die Nachricht liegt schon in der Zwischenablage. Tippe sie NICHT und füge sie NICHT per Skript ein – nur einfügen mit {paste}.
 
 Ablauf, Schritt für Schritt:
+0. Sind mehrere Chrome-Browser verbunden und keiner ist ausgewählt: Der Nutzer hat festgelegt, dass immer der
+   Browser auf DIESEM Computer ({_this_os()}) gilt – nur dort liegt die Zwischenablage. Liste die verbundenen Browser auf
+   und wähle den, der auf diesem Computer läuft (onThisComputer; sonst der einzige mit Betriebssystem {_this_os()}).
+   Kein oder mehr als ein passender Browser? → NICHTS senden, gesendet=false, grund="browser". Nie einen anderen wählen.
 1. Öffne in Chrome einen neuen Tab https://web.whatsapp.com und warte, bis er geladen ist.
-   Nicht angemeldet (QR-Code)? → NICHTS senden, gesendet=false.
+   Nicht angemeldet (QR-Code)? → NICHTS senden, gesendet=false, grund="login".
 2. Öffne den eigenen Chat. Prüfe den Titel oben im Chat: er muss der eigene Chat sein. Nicht eindeutig? → abbrechen.
 3. Steht im Eingabefeld schon Text: Feld anklicken, {sel}, Backspace. Prüfe, dass es leer ist; sonst abbrechen.
 4. Ins Eingabefeld klicken und {paste} drücken.
@@ -335,13 +357,15 @@ Ablauf, Schritt für Schritt:
 8. Stimmt irgendetwas nicht: KEIN Enter. Feld anklicken, {sel}, Backspace, prüfen dass es leer ist,
    gesendet=false und im hinweis genau beschreiben, was nicht stimmte.
 9. Tab schließen.
-Gib zurück: gesendet, hinweis, chat_titel (wie oben angezeigt), feld_leer (true, wenn das Eingabefeld am Ende leer ist)."""
+Gib zurück: gesendet, hinweis, chat_titel (wie oben angezeigt), feld_leer (true, wenn das Eingabefeld am Ende leer ist),
+grund (nur wenn nicht gesendet: "login" = nicht angemeldet, "browser" = kein eindeutiger Browser, sonst "sonst")."""
     schema = {"type": "object", "required": ["gesendet", "hinweis"], "properties": {
-        "gesendet": {"type": "boolean"}, "hinweis": {"type": "string"},
+        "gesendet": {"type": "boolean"}, "hinweis": {"type": "string"}, "grund": {"type": "string"},
         "chat_titel": {"type": "string"}, "feld_leer": {"type": "boolean"}}}
     try:
         out, meta = ki.call_claude(prompt, schema, store.root, tools="", chrome=True, timeout=600)
         return {"ok": bool(out.get("gesendet")), "hinweis": out.get("hinweis"),
+                "grund": None if out.get("gesendet") else wa_grund(out.get("grund"), out.get("hinweis")),
                 "chat_titel": out.get("chat_titel"), "feld_leer": out.get("feld_leer"), **meta}
     except ki.KIError as e:
         return {"ok": False, "hinweis": f"{e.kind}: {e.msg}"}
@@ -487,6 +511,8 @@ def deliver(store: Store, text: str, log=print) -> dict:
         if ch == "whatsapp":
             r = deliver_whatsapp(store, text)
             stat["whatsapp"] = {"ok": r["ok"], "zeit": datetime.now().isoformat(timespec="seconds"), "hinweis": r.get("hinweis")}
+            if not r["ok"]:
+                stat["whatsapp"]["grund"] = r.get("grund") or wa_grund(None, r.get("hinweis"))
             if r["ok"]:
                 res = {"ok": True, "kanal": "whatsapp"}
                 break
