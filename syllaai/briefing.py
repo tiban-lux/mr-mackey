@@ -445,10 +445,13 @@ def notify_local(title: str, text: str) -> bool:
             return True
         if sys.platform.startswith("win"):
             ps = ("Add-Type -AssemblyName System.Windows.Forms; $n = New-Object System.Windows.Forms.NotifyIcon; "
-                  "$n.Icon = [System.Drawing.SystemIcons]::Information; $n.Visible = $true; "
+                  "$n.Icon = [System.Drawing.SystemIcons]::Information; "
+                  "try { if (Test-Path $env:SY_I) { $n.Icon = New-Object System.Drawing.Icon $env:SY_I } } catch { } "
+                  "$n.Visible = $true; "
                   "$n.ShowBalloonTip(10000, $env:SY_T, $env:SY_X, 'Info'); Start-Sleep -Seconds 11; $n.Dispose()")
             import os
-            env = dict(os.environ, SY_T=title, SY_X=t)
+            from . import symbole
+            env = dict(os.environ, SY_T=title, SY_X=t, SY_I=str(symbole.icon_file("icon.ico")))
             subprocess.Popen(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], env=env)
             return True
     except Exception:

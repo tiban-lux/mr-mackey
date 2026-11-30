@@ -78,7 +78,7 @@ def build(target: Path) -> Path:
             if "__pycache__" in rel.parts or p.suffix in (".pyc", ".log", ".tmp") or p.name.startswith("."):
                 continue
             data = p.read_bytes()
-            if p.suffix in (".sh", ".py", ".md", ".txt", ".html", ".json"):
+            if p.suffix in (".sh", ".py", ".md", ".txt", ".html", ".json", ".svg"):
                 data = data.replace(b"\r\n", b"\n")                  # Mac/Linux: LF
             elif p.suffix in CRLF:
                 data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")

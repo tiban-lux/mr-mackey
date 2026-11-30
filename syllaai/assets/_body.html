@@ -171,7 +171,7 @@ nav a b.edge{color:var(--lv-edge);border:1px dashed var(--lv-edge);border-radius
 <body>
 <div class="app">
 <aside>
-  <div class="brand"><i></i>Mr. Mackey</div>
+  <div class="brand"><!--__LOGO__-->Mr. Mackey</div>
   <nav id="nav1"></nav>
   <nav id="nav2"></nav>
   <div class="side-foot" id="sidefoot"></div>
@@ -396,7 +396,18 @@ const kcOf=c=>{if(!c)return '';if(c._kc===undefined){const i=LAGE.courses.indexO
 const kcs=c=>{const k=kcOf(c&&typeof c==='object'?c:LAGE.courses.find(q=>q.id==c));return k?`--kc:${k}`:''};   /* style fragment for a course or its id */
 const kcv=c=>{const k=kcs(c);return k?k.slice(5):''};
 const cdot=c=>`<i class="cdot" style="${kcs(c)}"></i>`;
-function setA(a){A=a;if(a)document.documentElement.dataset.accent=a;else delete document.documentElement.dataset.accent;try{localStorage.setItem('sylla_accent',a)}catch(e){}}
+function setA(a){A=a;if(a)document.documentElement.dataset.accent=a;else delete document.documentElement.dataset.accent;try{localStorage.setItem('sylla_accent',a)}catch(e){}favicon()}
+/* tab / window icon = the logo from the sidebar, its shirt in the chosen accent colour */
+function favicon(){try{const im=document.querySelector('.brand img');if(im){let l=document.querySelector('link[rel="icon"]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}const m=document.querySelector('.brand .pngl i');if(!m){l.href=im.src;return}
+  /* own picture with a shirt: paint the shirt in the accent colour (same as the layer in the sidebar) */
+  if(!im.complete){im.addEventListener('load',favicon,{once:true});return}
+  const c=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#e0262f',mk=new Image();
+  mk.onload=()=>{try{const n=128,cv=document.createElement('canvas'),o=document.createElement('canvas');cv.width=cv.height=o.width=o.height=n;
+   const x=cv.getContext('2d'),y=o.getContext('2d');x.drawImage(im,0,0,n,n);y.fillStyle=c;y.fillRect(0,0,n,n);y.globalCompositeOperation='destination-in';y.drawImage(mk,0,0,n,n);
+   x.globalCompositeOperation='multiply';x.drawImage(o,0,0);l.type='image/png';l.href=cv.toDataURL('image/png')}catch(e){}};mk.src=m.dataset.m;return}
+ const s=document.querySelector('.brand svg');if(!s)return;const c=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#e0262f';
+ const x=s.outerHTML.replace(/(class="hemd" fill=")[^"]*/g,'$1'+c);let l=document.querySelector('link[rel="icon"]');
+ if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(x)}catch(e){}}
 function setL(l){L=l;try{localStorage.setItem('sylla_lang',l)}catch(e){};if(location.search)history.replaceState(null,'',location.pathname+location.hash);render()}
 function bar(label,val,max,mark,isHot,txt){return `<div class="bar"><span class="n">${esc(label)}</span><div class="track">${val!=null?`<div class="fill ${isHot?'hot':''}" style="width:${Math.min(100,val/max*100)}%"></div>`:''}${mark!=null?`<div class="mark" style="left:${mark/max*100}%"></div>`:''}</div><span class="num" style="text-align:right;color:${isHot?'var(--accent)':'var(--muted)'}">${txt}</span></div>`}
 function hdr(title,sub){return `<div class="top"><div><h1>${title}</h1><div class="sub">${sub}</div></div><div class="chips">

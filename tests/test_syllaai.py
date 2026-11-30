@@ -761,8 +761,11 @@ class TestRenameMrMackey(Base):
         desk.mkdir()
         target = self.tmp / "SyllaAI.app"
         target.mkdir()
-        (desk / "Mr. Mackey").symlink_to(target)
-        (desk / "SyllaAI").mkdir()                              # a REAL folder of the user with the old name
+        try:
+            (desk / "Mr. Mackey").symlink_to(target)
+        except OSError:                                         # Windows without developer mode / admin rights
+            self.skipTest("this account may not create symbolic links")
+        (desk / "SyllaAI").mkdir()                             # a REAL folder of the user with the old name
         (desk / "SyllaAI" / "keep.txt").write_text("mine")
         done = deinstall.remove_desktop_links(desk)
         self.assertFalse((desk / "Mr. Mackey").exists() or (desk / "Mr. Mackey").is_symlink())

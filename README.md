@@ -1,3 +1,5 @@
+<img src="syllaai/assets/icon.png" alt="Mr. Mackey logo" width="96" align="right">
+
 # Mr. Mackey
 
 _Personal study assistant on top of Canvas (formerly **SyllaAI**; technical names – package `syllaai`, data folder `SyllaAI`, command `syllaai` – stay for now, see #9)._
@@ -35,10 +37,17 @@ The installer:
 4. schedules the hourly run (7–22 h) and the background service (starts at login), creates the **Mr. Mackey** desktop icon
 5. starts the first run in the background (20–60 min the first time) – the app shows "preparing your data" meanwhile
 
-**Update (macOS):** automatic. The app looks for a new [release](https://github.com/tiban-lux/mr-mackey/releases) every
+**Update (macOS + Windows):** automatic. The app looks for a new [release](https://github.com/tiban-lux/mr-mackey/releases) every
 6 hours, verifies the download (SHA-256), test-starts the new code and only then replaces the old one – a broken update
 is never installed. Right now: `syllaai update`. Switch off: `"update_quelle": "aus"` under `extra` in `~/.syllaai/config.json`.
-**Update (Windows):** download the new release and run the installer again – settings and data are kept. **Uninstall:** `syllaai uninstall` (your data folder is kept).
+Windows versions before 0.7.0 cannot update themselves: download the new release once and run the installer again
+(settings and data are kept). **Uninstall:** `syllaai uninstall` (your data folder is kept).
+
+**Your own logo (this device only):** put a `logo.svg` or `logo.png` (square) into `~/.syllaai/` – the app shows it in
+the sidebar and as tab / window icon, and at the next app start it becomes the Desktop / app icon. The file stays on
+your computer. In an SVG, an element with `class="hemd" fill="#rrggbb"` takes the accent colour you pick in the app.
+In a PNG the shirt is found by its colour (one strong colour at the bottom of the picture): in the app it takes the
+accent colour too, the app icon wears it in red. Remove the file to get the default logo back.
 
 ## Several of your own devices
 Put the data folder in a cloud folder (iCloud Drive / OneDrive) and install on each device. A device that finds an
@@ -57,7 +66,7 @@ The setup asks for the **full path** of the data folder (drag the folder into th
 | `syllaai app` | open the app (dashboard, learning, ✓/✕) |
 | `syllaai run` | full run now: Canvas → files as text → filter → **AI** → calculate → dashboard |
 | `syllaai status` | version, device, role, Claude Code, failed AI steps |
-| `syllaai update` | look for a new version now and install it (macOS) |
+| `syllaai update` | look for a new version now and install it |
 | `syllaai ki --plan` | what the AI would do next (no call) |
 | `syllaai eval` | check what Mr. Mackey shows against your own confirmed test cases: hit rate in % + list of errors (no AI, no Canvas call) |
 | `syllaai setup` | setup again / add a device |
@@ -90,6 +99,8 @@ Mr. Mackey reads syllabi and messages with AI – it can be wrong. The eval tell
 
 ## For developers
 Code: `syllaai/` · tests: `python -m unittest discover -s tests` (fake Claude, no subscription needed).
+Logo: one drawing, `syllaai/assets/logo.svg` (the page colours its shirt with the accent colour); after changing it
+run `python logo_bauen.py` to rebuild `icon.png` / `icon.ico`.
 AI pipeline (`ki.py`): inputs fingerprinted (unchanged = no new call) · JSON schema enforced + checked in Python ·
 invalid answers never overwrite good data · hand-made data is adopted, not overwritten · error kinds: not installed /
 not logged in / limit / overloaded (waits + retries) / too large / invalid · log `_system/ki_log.jsonl`.

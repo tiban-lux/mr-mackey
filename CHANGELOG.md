@@ -2,6 +2,37 @@
 
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+## [0.7.0] – 2026-11-30
+### Added
+- **Logo**: Mr. Mackey now has a face – an own drawing (bust with glasses, shirt and tie) instead of the red "S" tile.
+  One source file (`syllaai/assets/logo.svg`); `logo_bauen.py` builds `icon.png` (1024 px) and `icon.ico` (16–256 px)
+  from it. It is used everywhere: sidebar of the app, tab / window / taskbar icon, Desktop shortcut (Windows), app bundle
+  (macOS), Windows notifications, the "preparing your data" page and the README.
+- **The shirt follows the accent colour**: pick red, blue, green, amber or white in the app and the shirt of the logo in
+  the sidebar and in the tab / window icon changes with it. The icon files outside the app keep the default red.
+- **Your own logo, on your device only**: a `logo.svg` or `logo.png` in `~/.syllaai/` replaces the logo in the app and
+  the app icon (built from it, cached, rebuilt when the file changes). It is never synced or packaged. An SVG with
+  script code is ignored; an SVG element `class="hemd"` follows the accent colour like the default shirt.
+- **The shirt of an own picture changes colour too**: in a `logo.png` the shirt is found by its colour (one strong
+  colour at the bottom of the picture). In the app it takes the accent colour – folds, collar and tie stay – and the
+  app icon and Windows notifications show it in red. A picture without such a shirt stays as it is.
+- **Self-update on Windows** (#1): Windows now updates like macOS – release check every 6 hours (or the package in
+  your cloud folder), SHA-256 verified, test-started, then swapped; `syllaai update` does it right away. Nothing is
+  swapped while the scheduled hourly run is busy, and if Windows will not let go of the program folder the old version
+  stays and the next check tries again. A version before 0.7.0 still needs the installer once.
+- The installed app icon follows updates: at app start the Desktop shortcut icon (Windows) / the app bundle icon
+  (macOS) is replaced when the running version brings a new one – a self-update never runs the installer.
+
+### Changed
+- A package older than the installed version is never installed (the cloud package took a newer PC back).
+
+### Fixed
+- A failed swap during an update puts the old version back instead of leaving the device without a program.
+- Test suite: the Desktop-link test is skipped on a Windows account that may not create symbolic links (it failed there
+  and blocked `paket_bauen.py`).
+
 ## [0.6.0] – 2026-11-29
 ### Added
 - **Grade calculator** ("What do I need in the final to pass / to reach grade X?"): per course from the Canvas weights
