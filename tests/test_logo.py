@@ -52,6 +52,7 @@ class TestLogo(NoOwnLogo):
         self.assertIn(HEMD, brand)
         self.assertIn(".brand .hemd{fill:var(--accent)", html)
         self.assertIn("favicon()", html)
+        self.assertIn('rx="22%" fill="#131317"', html)       # tab icon: light glasses need the dark tile
 
     def test_waiting_page_shows_the_logo(self):
         with tempfile.TemporaryDirectory() as d:
@@ -68,7 +69,7 @@ class TestLogo(NoOwnLogo):
         png = Image.open(ASSETS / "icon.png").convert("RGBA")
         self.assertEqual(png.size, (1024, 1024))
         self.assertEqual(png.getpixel((2, 2))[3], 0)              # rounded tile: the corner is transparent
-        r, g, b, a = png.getpixel((300, 1000))                    # the shirt, default accent (scarlet)
+        r, g, b, a = png.getpixel((512, 716))                     # the tie, default accent (scarlet)
         self.assertTrue(r > 180 and g < 90 and b < 90 and a == 255, (r, g, b, a))
         with Image.open(ASSETS / "icon.ico") as ico:
             sizes = set(ico.info["sizes"])

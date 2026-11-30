@@ -3,6 +3,12 @@
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.7.1] – 2026-11-30
+### Changed
+- **New logo**: glasses and a tie instead of the drawn bust. The tie follows the accent colour you pick in the app;
+  the app icon keeps the default red. An own logo (`logo.svg` / `logo.png`) still replaces it.
+
 ### Fixed
 - **Briefing with two connected Chrome browsers** (e.g. Mac and PC): the WhatsApp step sent nothing because no browser
   was selected. It now takes the browser on this computer – and only that one.
