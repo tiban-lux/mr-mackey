@@ -99,7 +99,7 @@ Mr. Mackey reads syllabi and messages with AI – it can be wrong. The eval tell
 
 ## For developers
 Code: `syllaai/` · tests: `python -m unittest discover -s tests` (fake Claude, no subscription needed).
-Logo: one drawing, `syllaai/assets/logo.svg` (the page colours its shirt with the accent colour); after changing it
+Logo: one drawing, `syllaai/assets/logo.svg` (glasses and a tie; the page colours the tie with the accent colour); after changing it
 run `python logo_bauen.py` to rebuild `icon.png` / `icon.ico`.
 AI pipeline (`ki.py`): inputs fingerprinted (unchanged = no new call) · JSON schema enforced + checked in Python ·
 invalid answers never overwrite good data · hand-made data is adopted, not overwritten · error kinds: not installed /

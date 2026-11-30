@@ -2,8 +2,8 @@
 
     python logo_bauen.py        -> syllaai/assets/icon.png (1024 px) + icon.ico (16-256 px)
 
-The drawing is the bust alone (transparent); the app icon puts it on the dark rounded tile of the dashboard.
-Inside the app the same SVG is used directly and its shirt follows the chosen accent colour (see _body.html).
+The drawing is glasses and a tie (transparent); the app icon puts it on the dark rounded tile of the dashboard.
+Inside the app the same SVG is used directly and its tie follows the chosen accent colour (see _body.html).
 Needs PyMuPDF (already a requirement) and Pillow (comes with python-pptx). The drawing code lives in
 syllaai/symbole.py – the app uses the same code for a user's own logo.
 """
