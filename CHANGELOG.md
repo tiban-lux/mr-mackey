@@ -3,6 +3,11 @@
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Fixed
+- **Briefing with two connected Chrome browsers** (e.g. Mac and PC): the WhatsApp step sent nothing because no browser
+  was selected. It now takes the browser on this computer – and only that one.
+- The notice after a failed WhatsApp briefing names the real reason. "Scan the QR code" is shown only when WhatsApp is
+  really logged out.
 
 ## [0.7.0] – 2026-11-30
 ### Added

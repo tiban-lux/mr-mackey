@@ -723,6 +723,33 @@ class TestWhatsAppDelivery(Base):
         self.assertFalse(r["ok"])
         self.assertTrue(r["feld_leer"])
 
+    def test_two_browsers_prompt_takes_the_one_on_this_computer(self):
+        with self.claude({"gesendet": True, "hinweis": "ok"}):
+            briefing.deliver_whatsapp(self.st, self.TEXT)
+        prompt = self.prompts[0][0]
+        for must in ("mehrere Chrome-Browser", "DIESEM Computer", briefing._this_os(), "Nie einen anderen"):
+            self.assertIn(must, prompt)
+
+    def test_reason_why_not_sent(self):
+        two = "Nichts gesendet. Es sind zwei Chrome-Browser verbunden, es ist keiner ausgewählt."
+        with self.claude({"gesendet": False, "hinweis": two}):
+            self.assertEqual(briefing.deliver_whatsapp(self.st, self.TEXT)["grund"], "browser")
+        with self.claude({"gesendet": False, "hinweis": "QR-Code sichtbar, nicht angemeldet"}):
+            self.assertEqual(briefing.deliver_whatsapp(self.st, self.TEXT)["grund"], "login")
+        with self.claude({"gesendet": False, "hinweis": "Text doppelt – Feld geleert"}):
+            self.assertEqual(briefing.deliver_whatsapp(self.st, self.TEXT)["grund"], "sonst")
+        with self.claude({"gesendet": False, "hinweis": "x", "grund": "login"}):
+            self.assertEqual(briefing.deliver_whatsapp(self.st, self.TEXT)["grund"], "login")
+        with self.claude({"gesendet": True, "hinweis": "ok"}):
+            self.assertIsNone(briefing.deliver_whatsapp(self.st, self.TEXT)["grund"])
+
+    def test_dashboard_advice_follows_the_reason(self):
+        from pathlib import Path
+        body = (Path(briefing.__file__).parent / "assets" / "_body.html").read_text(encoding="utf-8")
+        self.assertIn("wa.grund==='browser'?t().wa_browser", body)
+        self.assertEqual(body.count("wa_browser:'"), 2)                   # de + en
+        self.assertEqual(body.count("wa_other:'"), 2)
+
     def test_late_briefing_is_marked(self):
         tz = timezone(timedelta(hours=1))
         write_json(self.st.system("lage.json"), {"courses": [{"id": 1, "name": "X", "sessions": [
