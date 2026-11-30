@@ -4,6 +4,12 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.7.1] – 2026-11-30
+### Added
+- **Your own logo on all your devices**: a `logo.svg` or `logo.png` in your data folder (your cloud folder) is used
+  by every device that has the folder – no copying per device. A file in `~/.syllaai/` still wins on that device. The
+  shirt follows the accent colour and the app icon wears it in red, as before.
+
 ## [0.7.0] – 2026-11-30
 ### Added
 - **Logo**: Mr. Mackey now has a face – an own drawing (bust with glasses, shirt and tie) instead of the red "S" tile.

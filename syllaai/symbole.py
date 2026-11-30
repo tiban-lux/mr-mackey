@@ -2,9 +2,10 @@
 
 Default: the drawing assets/logo.svg and the icon files built from it (icon.png, icon.ico – see logo_bauen.py).
 
-Own logo (this device only): a file `logo.svg` or `logo.png` in the local config folder (~/.syllaai) replaces the
-logo in the app and the app icon. It never leaves the device – the config folder is not synced and not part of a
-package. In an SVG, the element `class="hemd" fill="#rrggbb"` is recoloured with the accent colour (optional).
+Own logo: a file `logo.svg` or `logo.png` replaces the logo in the app and the app icon. Two places, the first wins:
+1. the local config folder (~/.syllaai) – this device only, not synced;
+2. the user's data folder (their own cloud folder) – every device of this user that has the folder takes it.
+Neither is part of a package or of the repository. In an SVG, the element `class="hemd" fill="#rrggbb"` is recoloured with the accent colour (optional).
 In a PNG the shirt is found by its colour (the one strong colour in the lower part of the picture): the page shows it
 in the accent colour, the app icon in the default red. A picture without such a shirt stays as it is.
 
@@ -50,11 +51,21 @@ def _sha(p: Path) -> str:
 
 # ---------- which logo -----------------------------------------------------------------------------------------
 
+def _data_dir(cfg_dir: Path) -> Path | None:
+    """The user's data folder (cloud) as named in the device config, if it is there."""
+    try:
+        import json
+        d = (json.loads((cfg_dir / "config.json").read_text(encoding="utf-8")) or {}).get("data_dir")
+        return Path(d) if d and Path(d).is_dir() else None
+    except (OSError, ValueError, AttributeError, TypeError):
+        return None
+
+
 def custom(cfg_dir: Path | None = None) -> Path | None:
-    """The user's own logo file on this device, if there is a usable one."""
+    """The user's own logo file, if there is a usable one: on this device first, then in the data folder."""
     d = _cfg_dir(cfg_dir)
-    for name in ("logo.svg", "logo.png"):
-        p = d / name
+    cloud = _data_dir(d)
+    for p in [d / n for n in ("logo.svg", "logo.png")] + ([cloud / n for n in ("logo.svg", "logo.png")] if cloud else []):
         try:
             if not p.is_file() or not 0 < p.stat().st_size <= 2_000_000:
                 continue

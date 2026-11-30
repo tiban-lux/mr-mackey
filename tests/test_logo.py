@@ -136,6 +136,31 @@ class TestOwnLogo(unittest.TestCase):
         self.assertIn(HEMD, symbole.markup(self.cfg))
         self.assertEqual(symbole.icon_file("icon.ico", self.cfg), ASSETS / "icon.ico")
 
+    def test_logo_in_the_data_folder_is_used_and_the_device_file_wins(self):
+        data = self.cfg / "cloud"
+        data.mkdir()
+        write_json(self.cfg / "config.json", {"data_dir": str(data)})
+        self.assertIsNone(symbole.custom(self.cfg))                   # folder without a logo
+        (data / "logo.svg").write_text(SVG.replace("#00aa00", "#0000cc"), encoding="utf-8")
+        self.assertEqual(symbole.custom(self.cfg), data / "logo.svg")
+        self.assertIn('class="hemd" fill="#0000cc"', symbole.markup(self.cfg))
+        self.assertEqual(symbole.icon_file("icon.ico", self.cfg).parent, self.cfg)      # built on the device, not in the cloud
+        self.assertEqual(sorted(p.name for p in data.iterdir()), ["logo.svg"])
+        (data / "logo.svg").write_text("<svg><script>x()</script></svg>", encoding="utf-8")
+        self.assertIsNone(symbole.custom(self.cfg))                   # same safety rule as on the device
+        (data / "logo.svg").write_text(SVG.replace("#00aa00", "#0000cc"), encoding="utf-8")
+        (self.cfg / "logo.svg").write_text(SVG, encoding="utf-8")
+        self.assertEqual(symbole.custom(self.cfg), self.cfg / "logo.svg")
+        self.assertIn('class="hemd" fill="#00aa00"', symbole.markup(self.cfg))
+
+    def test_missing_or_broken_data_folder_means_default_logo(self):
+        for cfg in ({"data_dir": str(self.cfg / "gone")}, {"data_dir": ""}, {}, []):
+            write_json(self.cfg / "config.json", cfg)
+            self.assertIsNone(symbole.custom(self.cfg), cfg)
+        (self.cfg / "config.json").write_text("{broken", encoding="utf-8")
+        self.assertIsNone(symbole.custom(self.cfg))
+        self.assertIn(HEMD, symbole.markup(self.cfg))
+
     def test_own_svg_is_shown_and_keeps_the_accent_shirt(self):
         (self.cfg / "logo.svg").write_text('<?xml version="1.0"?>\n' + SVG, encoding="utf-8")
         m = symbole.markup(self.cfg)

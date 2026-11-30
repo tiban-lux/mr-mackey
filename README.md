@@ -43,9 +43,10 @@ is never installed. Right now: `syllaai update`. Switch off: `"update_quelle": "
 Windows versions before 0.7.0 cannot update themselves: download the new release once and run the installer again
 (settings and data are kept). **Uninstall:** `syllaai uninstall` (your data folder is kept).
 
-**Your own logo (this device only):** put a `logo.svg` or `logo.png` (square) into `~/.syllaai/` – the app shows it in
-the sidebar and as tab / window icon, and at the next app start it becomes the Desktop / app icon. The file stays on
-your computer. In an SVG, an element with `class="hemd" fill="#rrggbb"` takes the accent colour you pick in the app.
+**Your own logo:** put a `logo.svg` or `logo.png` (square) into your Mr. Mackey data folder (the one in your cloud) –
+every device of yours that has the folder shows it in the sidebar and as tab / window icon, and at the next app start
+it becomes the Desktop / app icon. For one device only, put the file into `~/.syllaai/` instead (it wins over the one
+in the data folder). The file stays in your own folders. In an SVG, an element with `class="hemd" fill="#rrggbb"` takes the accent colour you pick in the app.
 In a PNG the shirt is found by its colour (one strong colour at the bottom of the picture): in the app it takes the
 accent colour too, the app icon wears it in red. Remove the file to get the default logo back.
 
