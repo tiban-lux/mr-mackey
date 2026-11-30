@@ -149,13 +149,65 @@ class TestOwnLogo(unittest.TestCase):
             self.assertIsNone(symbole.custom(self.cfg), bad)
             self.assertIn(HEMD, symbole.markup(self.cfg))
 
-    def test_own_png_becomes_an_image(self):
+    def _figure(self, shirt=(60, 170, 40, 255)):
+        """A head (skin colour) on a shirt, transparent around it."""
+        from PIL import Image, ImageDraw
+        im = Image.new("RGBA", (200, 200), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rectangle([60, 150, 140, 199], fill=shirt)
+        d.rectangle([94, 160, 106, 199], fill=(40, 40, 70, 255))          # tie
+        d.ellipse([30, 10, 170, 160], fill=(243, 207, 171, 255))
+        return im
+
+    def test_own_png_without_a_shirt_stays_a_plain_image(self):
         try:
             from PIL import Image
         except ImportError:
             self.skipTest("Pillow not installed")
-        Image.new("RGBA", (64, 64), (0, 170, 0, 255)).save(self.cfg / "logo.png")
-        self.assertTrue(symbole.markup(self.cfg).startswith('<img alt="" src="data:image/png;base64,'))
+        Image.new("RGBA", (64, 64), (120, 120, 120, 255)).save(self.cfg / "logo.png")
+        m = symbole.markup(self.cfg)
+        self.assertTrue(m.startswith('<img alt="" src="data:image/png;base64,'), m[:60])
+        self.assertNotIn("pngl", m)
+
+    def test_own_png_gets_a_shirt_layer_for_the_accent_colour(self):
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        self._figure().save(self.cfg / "logo.png")
+        m = symbole.markup(self.cfg)
+        self.assertTrue(m.startswith('<span class="pngl"><img alt="" src="data:image/png;base64,'), m[:60])
+        self.assertIn('<i data-m="data:image/png;base64,', m)
+        self.assertIn("mask-image:url(data:image/png;base64,", m)
+        head = (ASSETS / "_head.html").read_text(encoding="utf-8")
+        self.assertIn(".brand .pngl i{position:absolute;inset:0;background:var(--accent);mix-blend-mode:multiply", head)
+        self.assertIn(".brand .pngl i", (ASSETS / "_body.html").read_text(encoding="utf-8"))      # tab icon follows too
+
+    def test_shirt_takes_any_colour_and_the_rest_stays(self):
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        im = self._figure()
+        for colour, want in (("#e0262f", (224, 38, 47)), ("#3d6bff", (61, 107, 255)), ("#e8e8ec", (232, 232, 236))):
+            out = symbole.recolour(im, colour)
+            self.assertEqual(out.getpixel((70, 180))[:3], want, colour)                 # shirt
+            self.assertEqual(out.getpixel((100, 80)), (243, 207, 171, 255), colour)     # face
+            self.assertEqual(out.getpixel((100, 185)), (40, 40, 70, 255), colour)       # tie
+            self.assertEqual(out.getpixel((5, 5))[3], 0, colour)                        # still transparent
+        grey = self._figure(shirt=(120, 120, 120, 255))
+        self.assertIsNone(symbole.shirt(grey))
+        self.assertEqual(symbole.recolour(grey).tobytes(), grey.tobytes())
+
+    def test_app_icon_of_an_own_png_wears_the_red_shirt(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        self._figure().save(self.cfg / "logo.png")
+        with Image.open(symbole.icon_file("icon.png", self.cfg)) as im:
+            r, g, b, a = im.convert("RGBA").getpixel((366, 1000 - 60))      # left of the tie
+        self.assertTrue(r > 200 and g < 70 and b < 80 and a == 255, (r, g, b, a))
 
     def test_icon_is_built_from_the_own_logo_and_rebuilt_when_it_changes(self):
         try:

@@ -450,8 +450,8 @@ def notify_local(title: str, text: str) -> bool:
                   "$n.Visible = $true; "
                   "$n.ShowBalloonTip(10000, $env:SY_T, $env:SY_X, 'Info'); Start-Sleep -Seconds 11; $n.Dispose()")
             import os
-            from pathlib import Path
-            env = dict(os.environ, SY_T=title, SY_X=t, SY_I=str(Path(__file__).parent / "assets" / "icon.ico"))
+            from . import symbole
+            env = dict(os.environ, SY_T=title, SY_X=t, SY_I=str(symbole.icon_file("icon.ico")))
             subprocess.Popen(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], env=env)
             return True
     except Exception:

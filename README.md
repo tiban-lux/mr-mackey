@@ -46,7 +46,8 @@ Windows versions before 0.7.0 cannot update themselves: download the new release
 **Your own logo (this device only):** put a `logo.svg` or `logo.png` (square) into `~/.syllaai/` – the app shows it in
 the sidebar and as tab / window icon, and at the next app start it becomes the Desktop / app icon. The file stays on
 your computer. In an SVG, an element with `class="hemd" fill="#rrggbb"` takes the accent colour you pick in the app.
-Remove the file to get the default logo back.
+In a PNG the shirt is found by its colour (one strong colour at the bottom of the picture): in the app it takes the
+accent colour too, the app icon wears it in red. Remove the file to get the default logo back.
 
 ## Several of your own devices
 Put the data folder in a cloud folder (iCloud Drive / OneDrive) and install on each device. A device that finds an

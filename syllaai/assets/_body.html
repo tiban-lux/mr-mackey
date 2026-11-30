@@ -398,7 +398,13 @@ const kcv=c=>{const k=kcs(c);return k?k.slice(5):''};
 const cdot=c=>`<i class="cdot" style="${kcs(c)}"></i>`;
 function setA(a){A=a;if(a)document.documentElement.dataset.accent=a;else delete document.documentElement.dataset.accent;try{localStorage.setItem('sylla_accent',a)}catch(e){}favicon()}
 /* tab / window icon = the logo from the sidebar, its shirt in the chosen accent colour */
-function favicon(){try{const im=document.querySelector('.brand img');if(im){let l=document.querySelector('link[rel="icon"]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=im.src;return}
+function favicon(){try{const im=document.querySelector('.brand img');if(im){let l=document.querySelector('link[rel="icon"]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}const m=document.querySelector('.brand .pngl i');if(!m){l.href=im.src;return}
+  /* own picture with a shirt: paint the shirt in the accent colour (same as the layer in the sidebar) */
+  if(!im.complete){im.addEventListener('load',favicon,{once:true});return}
+  const c=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#e0262f',mk=new Image();
+  mk.onload=()=>{try{const n=128,cv=document.createElement('canvas'),o=document.createElement('canvas');cv.width=cv.height=o.width=o.height=n;
+   const x=cv.getContext('2d'),y=o.getContext('2d');x.drawImage(im,0,0,n,n);y.fillStyle=c;y.fillRect(0,0,n,n);y.globalCompositeOperation='destination-in';y.drawImage(mk,0,0,n,n);
+   x.globalCompositeOperation='multiply';x.drawImage(o,0,0);l.type='image/png';l.href=cv.toDataURL('image/png')}catch(e){}};mk.src=m.dataset.m;return}
  const s=document.querySelector('.brand svg');if(!s)return;const c=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#e0262f';
  const x=s.outerHTML.replace(/(class="hemd" fill=")[^"]*/g,'$1'+c);let l=document.querySelector('link[rel="icon"]');
  if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.type='image/svg+xml';l.href='data:image/svg+xml,'+encodeURIComponent(x)}catch(e){}}
