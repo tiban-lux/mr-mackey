@@ -371,6 +371,7 @@ grund (nur wenn nicht gesendet: "login" = nicht angemeldet, "browser" = kein ein
         "gesendet": {"type": "boolean"}, "hinweis": {"type": "string"}, "grund": {"type": "string"},
         "chat_titel": {"type": "string"}, "feld_leer": {"type": "boolean"}}}
     try:
+        ki.chrome_bereit(read_json(store.system("settings.json"), {}) or {}, log=lambda *a: None)      # closed Chrome = no briefing
         out, meta = ki.call_claude(prompt, schema, store.root, tools="", chrome=True, timeout=600)
         return {"ok": bool(out.get("gesendet")), "hinweis": out.get("hinweis"),
                 "grund": None if out.get("gesendet") else wa_grund(out.get("grund"), out.get("hinweis")),

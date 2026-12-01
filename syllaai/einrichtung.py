@@ -20,7 +20,7 @@ from pathlib import Path
 from .storage import Store, read_json
 
 STOPP = ("nicht_installiert", "nicht_angemeldet")       # the next run cannot do better – the user has to act
-PAUSE = ("limit", "zeit")                                # the next run continues by itself
+PAUSE = ("limit", "zeit", "tagesgrenze")                                # the next run continues by itself
 BAUSTEINE = ("kalender", "kursregeln", "projekte", "lernen", "anwesenheit")
 MIN_TEXT = 600                                           # same limit as ki._t_kapitel: less text = no cards
 
@@ -155,6 +155,10 @@ def stand(store: Store, laeuft: bool | None = None) -> dict:
          "abbruch_zeit": (ks.get("_lauf") or {}).get("zeit")}
     g = "laeuft" if e["laeuft"] else e["grund"]
     e["tun"], e["tun_en"] = TUN.get(g, TUN[None]) if zu else ("", "")
+    if zu and g and g not in TUN:                   # an error we have no sentence for: show it, do not guess
+        msg = next((str((ks.get(k) or {}).get("fehler") or "") for k in sorted(offen) if (ks.get(k) or {}).get("ok") is False), "")[:200]
+        e["tun"] = f"Ein Schritt ist fehlgeschlagen ({g}{': ' + msg if msg else ''}). Der nächste Lauf versucht es erneut. Prüfen: syllaai doctor"
+        e["tun_en"] = f"A step failed ({g}{': ' + msg if msg else ''}). The next run tries again. Check: syllaai doctor"
     return e
 
 
@@ -169,6 +173,8 @@ TUN = {"nicht_installiert": ("Claude Code fehlt auf dem Gerät, das die Läufe m
                  "The usage limit of your Claude plan is reached. Mr. Mackey continues with the next run – nothing to do."),
        "zeit": ("Die Zeit des letzten Laufs hat nicht für alles gereicht. Der nächste Lauf liest weiter – oder jetzt auf „Aktualisieren“ klicken.",
                 "The last run did not have time for everything. The next run continues – or click “Refresh” now."),
+       "tagesgrenze": ("Die Tagesgrenze für die KI ist erreicht (schont dein Claude-Abo). Mr. Mackey liest morgen weiter – du musst nichts tun.",
+                       "The daily ceiling for the AI is reached (it protects your Claude plan). Mr. Mackey continues tomorrow – nothing to do."),
        "chrome": ("Die Anwesenheit braucht Chrome mit der Claude-Erweiterung: Chrome öffnen, Erweiterung anmelden, in Canvas eingeloggt sein.",
                   "Attendance needs Chrome with the Claude extension: open Chrome, sign in to the extension, be logged in to Canvas."),
        "laeuft": ("Claude liest gerade deine Kurse. Das dauert beim ersten Mal 20–60 Minuten; die Seite füllt sich von selbst.",

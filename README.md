@@ -73,6 +73,11 @@ The setup asks for the **full path** of the data folder (drag the folder into th
 | `syllaai setup` | setup again / add a device |
 | `syllaai uninstall` | remove Mr. Mackey from this computer (data kept) |
 
+
+Mr. Mackey uses your own Claude plan. To keep a small plan usable it works at most 90 minutes of AI time per day
+(setting `ki_tagesgrenze_minuten`) and pauses two hours after a usage limit. The first reading of all courses can
+therefore take two days.
+
 ## Something is wrong?
 | Symptom | Fix |
 |---|---|

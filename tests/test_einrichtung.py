@@ -286,5 +286,135 @@ class TestDoctor(Base):
             self.assertIn("check again", s, name)
 
 
+class TestRunGuards(Base):
+    """What protects the user's Claude plan and keeps a run from stopping for the wrong reason."""
+
+    def pipe(self):
+        return ki.Pipeline(self.st, log=lambda *a: None)
+
+    def test_daily_ceiling_stops_before_any_call(self):
+        heute = datetime.now().isoformat(timespec="seconds")
+        with open(self.st.system("ki_log.jsonl"), "w", encoding="utf-8") as f:
+            f.write(json.dumps({"zeit": heute, "aufgabe": "x", "ok": True, "sekunden": ki.TAG_MINUTEN * 60 + 5}) + "\n")
+            f.write(json.dumps({"zeit": "2020-01-01T10:00:00", "aufgabe": "alt", "ok": True, "sekunden": 99999}) + "\n")
+        self.assertEqual(ki.verbrauch_heute(self.st), ki.TAG_MINUTEN * 60 + 5)
+        with mock.patch.object(ki, "find_claude", return_value="/x/claude"), mock.patch.object(ki, "call_claude") as cc:
+            rep = self.pipe().run(workers=1)
+        cc.assert_not_called()
+        self.assertEqual(rep["abgebrochen"], "tagesgrenze")
+        e = einrichtung.stand(self.st, laeuft=False)
+        self.assertEqual((e["grund"], e["bausteine"]["lernen"]["zustand"]), ("tagesgrenze", "wartet"))
+        self.assertIn("morgen", e["tun"])
+
+    def test_after_a_usage_limit_the_next_runs_do_not_even_try(self):
+        self.lauf("limit")
+        ks = read_json(self.st.system("ki_state.json"))
+        ks["_lauf"]["zeit"] = datetime.now().isoformat(timespec="seconds")
+        write_json(self.st.system("ki_state.json"), ks)
+        with mock.patch.object(ki, "find_claude", return_value="/x/claude"), mock.patch.object(ki, "call_claude") as cc:
+            self.assertEqual(self.pipe().run(workers=1)["abgebrochen"], "limit")
+            cc.assert_not_called()
+            ks["_lauf"]["zeit"] = "2026-01-01T10:00:00"                       # long ago: try again
+            write_json(self.st.system("ki_state.json"), ks)
+            cc.side_effect = ki.KIError("limit", "x")
+            self.pipe().run(workers=1)
+            self.assertTrue(cc.called)
+
+    def test_login_word_in_one_step_does_not_stop_the_run(self):
+        calls = []
+
+        def fake(prompt, schema, cwd, *a, **kw):
+            calls.append(prompt[:20])
+            if prompt.startswith("Antworte mit ok"):
+                return {"ok": True}, {}                                          # the double check: Claude IS logged in
+            raise ki.KIError("nicht_angemeldet", "page said: please log in")
+        with mock.patch.object(ki, "find_claude", return_value="/x/claude"), mock.patch.object(ki, "call_claude", fake):
+            rep = self.pipe().run(workers=1)
+        self.assertIsNone(rep["abgebrochen"])
+        self.assertEqual(len([c for c in calls if c.startswith("Antworte mit ok")]), 1)      # asked once per run
+        self.assertGreater(rep["fehler"], 1)                                     # the other steps were still tried
+        e = einrichtung.stand(self.st, laeuft=False)
+        self.assertEqual(e["grund"], "fehler")
+        self.assertIn("please log in", e["tun"])                                 # the original message, not a guess
+        with mock.patch.object(ki, "find_claude", return_value="/x/claude"), \
+                mock.patch.object(ki, "call_claude", side_effect=ki.KIError("nicht_angemeldet", "x")):
+            self.assertEqual(self.pipe().run(workers=1)["abgebrochen"], "nicht_angemeldet")   # really logged out: stop
+
+    def test_chrome_is_started_only_when_closed_and_wanted(self):
+        with mock.patch.object(ki, "chrome_laeuft", return_value=False), mock.patch.object(ki.subprocess, "run") as r, \
+                mock.patch.object(ki.sys, "platform", "darwin"):
+            self.assertTrue(ki.chrome_bereit({"technik": {"chrome": True}}, lambda *a: None, warten=0))
+            self.assertEqual(r.call_args[0][0], ["open", "-g", "-a", "Google Chrome"])       # in the background
+            r.reset_mock()
+            self.assertFalse(ki.chrome_bereit({"technik": {"chrome_selbst_oeffnen": False}}, lambda *a: None, warten=0))
+            self.assertFalse(ki.chrome_bereit({"technik": {"chrome": False}}, lambda *a: None, warten=0))
+            r.assert_not_called()
+        with mock.patch.object(ki, "chrome_laeuft", return_value=True), mock.patch.object(ki.subprocess, "run") as r:
+            self.assertFalse(ki.chrome_bereit({}, lambda *a: None, warten=0))
+            r.assert_not_called()
+
+    def test_attendance_is_tried_at_most_twice_a_day(self):
+        self.alles_gelesen()
+        s = read_json(self.st.system("settings.json"))
+        s["technik"] = {"chrome": True, "canvas_url": "https://x.instructure.com"}
+        write_json(self.st.system("settings.json"), s)
+        write_json(self.st.raw("rollcall_tools.json"), {"100": 5, "200": None})
+        tried = []
+
+        def fake(prompt, schema, cwd, *a, **kw):
+            if kw.get("chrome"):
+                tried.append(1)
+                raise ki.KIError("chrome", "not connected")
+            raise ki.KIError("fehler", "x")
+        with mock.patch.object(ki, "find_claude", return_value="/x/claude"), mock.patch.object(ki, "call_claude", fake), \
+                mock.patch.object(ki, "chrome_bereit") as cb:
+            for _ in range(4):
+                ki.Pipeline(self.st, log=lambda *a: None).run(workers=1, only="anwesenheit")
+        self.assertEqual(len(tried), 2)                                          # not once per hourly run
+        self.assertEqual(cb.call_count, 2)                                       # Chrome is opened for the round, not after
+        self.assertEqual(einrichtung.stand(self.st, laeuft=False)["bausteine"]["anwesenheit"]["grund"], "chrome")
+
+    def test_group_assignment_is_found_by_the_canvas_mark_and_never_twice(self):
+        write_json(self.st.raw("100", "assignment_groups.json"), [{"name": "Work", "assignments": [
+            {"id": 9, "name": "Writers' Room promoting the school", "due_at": "2026-12-14T10:00:00Z", "submission_types": ["online_upload"],
+             "group_category_id": 1783, "description": "x"},
+            {"id": 10, "name": "Essay", "due_at": "2026-12-14T10:00:00Z", "submission_types": ["online_upload"], "description": "x"}]}])
+        write_json(self.st.system("projekte.json"), {"projekte": [
+            {"id": "c100-abc", "course_id": 100, "task_id": None, "titel": "Workshop", "frist": "2026-12-14", "schritte": []}]})
+        with mock.patch.object(ki, "_today", return_value=date(2026, 12, 1)):
+            t = ki.Pipeline(self.st, log=lambda *a: None)._t_projekte()[0]
+            self.assertEqual([a["id"] for a in json.loads(t.fp_parts[0])["aufgaben"]], [9])
+            neu = {"course_id": 100, "task_id": 9, "titel": "Writers' Room", "art": "Gruppe", "frist": "2026-12-14T10:00:00Z", "anteil": "unbekannt",
+                   "thema": None, "team": [], "anforderungen": [], "unbekannt": [], "quelle": "x", "termine": [],
+                   "schritte": [{"text": "a"}, {"text": "b"}]}
+            t.apply({"projekte": [neu, {**neu, "course_id": 200, "task_id": None, "titel": "Other"}]})
+        ps = read_json(self.st.system("projekte.json"))["projekte"]
+        self.assertEqual([(p["course_id"], p["titel"]) for p in ps], [(100, "Workshop"), (200, "Other")])   # same course + day = same project
+
+
+class TestAutoRun(Base):
+    """The open app starts a run itself when nothing else did (Mac with the data in iCloud Drive, laptop was asleep)."""
+
+    def cfg(self, **extra):
+        return cfgmod.DeviceConfig(canvas_url="https://x", token_file="", data_dir=str(self.st.root), language="de", extra={"rolle": "haupt", **extra})
+
+    def test_when_a_run_is_due(self):
+        tag = datetime(2026, 12, 1, 10, 0)
+        self.assertTrue(app.auto_faellig(self.st, self.cfg(), tag))                               # no run yet
+        write_json(self.st.system("letzter_lauf.json"), {"ok": True, "ende": "2026-12-01T09:20:00"})
+        self.assertFalse(app.auto_faellig(self.st, self.cfg(), tag))                              # 40 min: the hourly job works
+        write_json(self.st.system("letzter_lauf.json"), {"ok": True, "ende": "2026-12-01T08:30:00"})
+        self.assertTrue(app.auto_faellig(self.st, self.cfg(), tag))                               # 90 min: nobody ran
+        self.assertFalse(app.auto_faellig(self.st, self.cfg(), tag, letzter_versuch=datetime(2026, 12, 1, 9, 30)))   # own try 30 min ago
+        self.assertFalse(app.auto_faellig(self.st, self.cfg(), datetime(2026, 12, 1, 3, 0)))      # not at night
+        self.assertFalse(app.auto_faellig(self.st, self.cfg(rolle="zweit"), tag))                 # view-only device
+        self.assertFalse(app.auto_faellig(self.st, self.cfg(auto_lauf=False), tag))               # switched off
+        self.assertFalse(app.auto_faellig(self.st, None, tag))
+        from syllaai.__main__ import device_id, device_name
+        write_json(self.st.system("lock.json"), {"geraet": device_name(), "geraet_id": device_id(), "pid": os.getpid(), "was": "run",
+                                                 "seit": datetime.now().isoformat(timespec="seconds")})
+        self.assertFalse(app.auto_faellig(self.st, self.cfg(), tag))                              # a run is working
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -139,6 +139,67 @@ def call_claude(prompt: str, schema: dict, cwd: Path, model: str = DEFAULT_MODEL
     return so, meta
 
 
+# --------------------------------------------------------------------------- Chrome + daily budget
+
+TAG_MINUTEN = 90         # AI working time per day (sum over all steps) – a small plan must not be eaten up by Mr. Mackey.
+                         # Measured on one account with 7 courses: 5–56 min on normal days, about 2 h for the first reading.
+LIMIT_PAUSE_MIN = 120    # after "usage limit reached": do not even try for this long
+CHROME_WARTEN_S = 12     # the Claude extension needs a moment to connect after Chrome starts
+
+
+def chrome_laeuft() -> bool:
+    try:
+        if sys.platform == "darwin":
+            return subprocess.run(["pgrep", "-x", "Google Chrome"], capture_output=True, timeout=10).returncode == 0
+        if os.name == "nt":
+            r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq chrome.exe", "/NH"], capture_output=True, text=True, timeout=15)
+            return "chrome.exe" in (r.stdout or "").lower()
+        return subprocess.run(["pgrep", "-f", "chrome"], capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return True          # cannot tell -> do not start anything
+
+
+def chrome_bereit(settings: dict | None = None, log=print, warten: float | None = None) -> bool:
+    """Steps that read through Claude in Chrome (Roll Call, school mail, WhatsApp briefing) failed whenever Chrome was
+    closed. Start it in the background (once, not in front of the user's work) and give the extension time to connect.
+    Returns True when Chrome was started here. Switch off: settings "technik": {"chrome_selbst_oeffnen": false}."""
+    tech = (settings or {}).get("technik") or {}
+    if tech.get("chrome") is False or tech.get("chrome_selbst_oeffnen") is False or chrome_laeuft():
+        return False
+    try:
+        if sys.platform == "darwin":
+            subprocess.run(["open", "-g", "-a", "Google Chrome"], capture_output=True, timeout=20)
+        elif os.name == "nt":
+            subprocess.run(["cmd", "/c", "start", "", "/min", "chrome"], capture_output=True, timeout=20)
+        else:
+            return False
+    except (OSError, subprocess.SubprocessError) as e:
+        log(f"  Chrome konnte nicht geöffnet werden: {e!r}")
+        return False
+    log("  Chrome geöffnet (für Anwesenheit / Schulmail)")
+    time.sleep(CHROME_WARTEN_S if warten is None else warten)
+    return True
+
+
+def verbrauch_heute(store: Store) -> float:
+    """Seconds the AI worked today (sum over the steps in ki_log.jsonl)."""
+    heute, s = _today().isoformat(), 0.0
+    try:
+        with open(store.system("ki_log.jsonl"), encoding="utf-8") as f:
+            for line in f:
+                if heute not in line[:60]:
+                    continue
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                if str(e.get("zeit", "")).startswith(heute):
+                    s += float(e.get("sekunden") or 0)
+    except OSError:
+        pass
+    return s
+
+
 # --------------------------------------------------------------------------- validation (independent of the CLI)
 
 def validate(v: Any, s: dict, path: str = "$") -> list[str]:
@@ -683,8 +744,11 @@ Jedes Textfeld ist ein Paar [Kurssprache ({course_lang}), Nutzersprache ({self.l
         for cid, c, base in self.courses():
             if c.get("info"):
                 continue
+            # Canvas marks a group assignment itself (group_category_id) – found whatever it is called
+            ag = self.raw(cid, "assignment_groups.json", []) or []
+            grp_ids = {a.get("id") for g in (ag if isinstance(ag, list) else []) for a in g.get("assignments", []) if a.get("group_category_id")}
             for a in self._open_assignments(cid):
-                if re.search(r"group|team|project|projekt|presentation|präsentation", f"{a['name']} {a['gruppe']}", re.I):
+                if a["id"] in grp_ids or re.search(r"group|team|project|projekt|presentation|präsentation", f"{a['name']} {a['gruppe']}", re.I):
                     rows.append({"course_id": cid, "kurs": c["name"], **a})
         regeln = read_json(self.store.system("kursregeln.json"), {}) or {}
         finals = {cid: [p for p in (r.get("pruefungen") or []) if re.search(r"group|gruppe|team|präsent|presentation", json.dumps(p, ensure_ascii=False), re.I)]
@@ -712,10 +776,13 @@ Jedes Textfeld ist ein Paar [Kurssprache ({course_lang}), Nutzersprache ({self.l
                 keep = list(cur.get("projekte", []))
                 have = {(p.get("course_id"), p.get("task_id")) for p in keep}
                 have_ids = {p.get("id") for p in keep}
+                # same course + same deadline day = the same project under another name (e.g. made from the syllabus
+                # first, then found again as a Canvas group assignment) – never a second card
+                have_day = {(p.get("course_id"), str(p.get("frist") or "")[:10]) for p in keep if p.get("frist")}
                 new = []
                 for p in o["projekte"]:
                     pid = f"c{p['course_id']}-{p['task_id'] or _slug(p['titel'])}"
-                    if (p["course_id"], p["task_id"]) in have or pid in have_ids:
+                    if (p["course_id"], p["task_id"]) in have or pid in have_ids or (p["course_id"], str(p.get("frist") or "")[:10]) in have_day:
                         continue
                     p.update({"id": pid, "pipeline": True,
                               "schritte": [{"id": f"s{i + 1}", **s} for i, s in enumerate(p["schritte"])]})
@@ -1031,16 +1098,52 @@ Termine/Tage gesamt, anwesend (present), abwesend (absent), zu spät (late). Sch
             rep["abgebrochen"] = "nicht_installiert"
             self._record_global("nicht_installiert", "Claude Code wurde nicht gefunden.")
             return rep
+        # the plan of the user must survive: pause after "limit reached", and a ceiling for the AI time per day
+        lf = self.kstate.get("_lauf") or {}
+        try:
+            seit = (datetime.now() - datetime.fromisoformat(lf["zeit"])).total_seconds() / 60 if lf.get("abbruch") == "limit" else None
+        except (KeyError, ValueError, TypeError):
+            seit = None
+        if seit is not None and seit < LIMIT_PAUSE_MIN:
+            rep["abgebrochen"] = "limit"            # _lauf stays as it is: the pause ends LIMIT_PAUSE_MIN after the hit
+            return rep
+        try:
+            grenze = float(self.settings.get("ki_tagesgrenze_minuten", TAG_MINUTEN)) * 60
+        except (TypeError, ValueError):
+            grenze = TAG_MINUTEN * 60
+        used = {"s": verbrauch_heute(self.store), "voll": False}
+        if used["s"] >= grenze:
+            rep["abgebrochen"] = "tagesgrenze"
+            self._record_global("tagesgrenze", None)
+            return rep
         deadline = time.time() + max_minutes * 60
         stop = {"kind": None}
         log_path = self.store.system("ki_log.jsonl")
+        probe = {"ok": None}
+
+        def wirklich_abgemeldet() -> bool:
+            """"not logged in" is read from words in the error text – a page that says "login" in a Chrome step looks
+            the same. One tiny call settles it (once per run) before the whole run is stopped."""
+            if probe["ok"] is None:
+                try:
+                    call_claude("Antworte mit ok=true.", {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]},
+                                self.store.root, tools="", timeout=120)
+                    probe["ok"] = True
+                except KIError as e:
+                    probe["ok"] = e.kind not in ("nicht_angemeldet", "nicht_installiert")
+            return not probe["ok"]
 
         def work(item):
             t, reason = item
             if stop["kind"] or time.time() > deadline:
                 return t, None
+            if used["s"] >= grenze:
+                used["voll"] = True
+                return t, None
             self.log(f"  KI: {t.titel} ({reason}) …")
             res = self.run_one(t)
+            if not res["ok"] and res.get("art") == "nicht_angemeldet" and not wirklich_abgemeldet():
+                res["art"] = "fehler"               # Claude is logged in: this step failed for another reason
             if not res["ok"] and res.get("art") in ("nicht_angemeldet", "limit", "nicht_installiert"):
                 stop["kind"] = res["art"]
             return t, res
@@ -1048,6 +1151,17 @@ Termine/Tage gesamt, anwesend (present), abwesend (absent), zu spät (late). Sch
         # tasks with lower prio first; chapters depend on lernquellen -> run in prio waves
         for prio in (0, 1, 2, 3, 4, 5, 6, 7):
             wave = [x for x in todo if x[0].prio == prio]
+            # attendance: one round per day (a second one only if the first failed) – not a new try every hour
+            anw = [x for x in wave if x[0].key.startswith("anwesenheit:")]
+            if anw:
+                a = self.kstate.get("_anwesenheit") or {}
+                heute = _today().isoformat()
+                if a.get("tag") == heute and not (a.get("fehler") and a.get("runden", 0) < 2):
+                    wave = [x for x in wave if x not in anw]
+                    anw = []
+            if any(x[0].chrome for x in wave) and time.time() < deadline and not stop["kind"]:
+                chrome_bereit(self.settings, self.log)
+            anw_fehler = 0
             with ThreadPoolExecutor(max_workers=1 if prio == 6 else max(1, workers)) as ex:   # 6 = Chrome: one browser
                 for t, res in ex.map(work, wave):
                     if res is None:
@@ -1064,11 +1178,22 @@ Termine/Tage gesamt, anwesend (present), abwesend (absent), zu spät (late). Sch
                             self.kstate[t.key] = {"fp": s.get("fp"), "ok": False, "zeit": entry["zeit"], "art": res.get("art"),
                                                   "fehler": res.get("fehler"), "versuche": s.get("versuche", 0) + 1, "titel": t.titel}
                             rep["fehler"] += 1
+                            anw_fehler += t.key.startswith("anwesenheit:")
+                        used["s"] += float(res.get("sekunden") or 0)
                         write_json(self.state_path, self.kstate)
                     rep["aufgaben"].append({"aufgabe": t.titel, "ok": res["ok"], "art": res.get("art")})
                     self.log(f"    {'✓' if res['ok'] else '✗ ' + str(res.get('art'))} {t.titel} ({res.get('sekunden', '–')} s)")
+            if anw:
+                a = self.kstate.get("_anwesenheit") or {}
+                heute = _today().isoformat()
+                self.kstate["_anwesenheit"] = {"tag": heute, "runden": (a.get("runden", 0) if a.get("tag") == heute else 0) + 1,
+                                               "fehler": bool(anw_fehler)}
+                write_json(self.state_path, self.kstate)
             if stop["kind"]:
                 rep["abgebrochen"] = stop["kind"]
+                break
+            if used["voll"]:
+                rep["abgebrochen"] = "tagesgrenze"
                 break
             if prio in (3, 6):  # outputs of this wave create new tasks (sources -> chapters, mail -> hinweise)
                 known = {x.key for x, _ in todo}

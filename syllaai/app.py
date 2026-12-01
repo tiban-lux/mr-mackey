@@ -294,6 +294,55 @@ def make_handler(store: Store):
     return H
 
 
+AUTO_ALT_MIN = 75       # a run is due when the last one is older than this (a working hourly job keeps it below)
+AUTO_PAUSE_S = 600      # look every 10 minutes
+AUTO_VERSUCH_MIN = 60   # after an own try (also a failed one, e.g. offline) wait this long
+
+
+def auto_faellig(store: Store, cfg, now: datetime | None = None, letzter_versuch: datetime | None = None) -> bool:
+    """Should the open app start a run itself? Where the hourly background job works, the last run is never old enough,
+    so this does nothing. Where no job can run (Mac with the data folder in iCloud Drive) or the laptop was asleep, the
+    open app keeps the data fresh. Never on a view-only device, never at night, never while a run is working.
+    Switch off: "auto_lauf": false under "extra" in config.json."""
+    from . import einrichtung
+    now = now or datetime.now()
+    extra = (cfg.extra or {}) if cfg else {}
+    if not cfg or extra.get("rolle", "haupt") == "zweit" or extra.get("auto_lauf") is False:
+        return False
+    if not 7 <= now.hour < 23 or RUN_STATE["laeuft"] or einrichtung.lauf_aktiv(store):
+        return False
+    if letzter_versuch and (now - letzter_versuch).total_seconds() < AUTO_VERSUCH_MIN * 60:
+        return False
+    last = read_json(store.system("letzter_lauf.json"), {}) or {}
+    try:
+        alt = (now - datetime.fromisoformat(last["ende"])).total_seconds() / 60
+    except (KeyError, ValueError, TypeError):
+        return True                                  # no run yet
+    return alt >= AUTO_ALT_MIN
+
+
+def auto_lauf(store: Store, log=lambda m: None, start_nach: float = 120) -> None:
+    import time as _t
+    from . import config as cfgmod
+    versuch = None
+    _t.sleep(start_nach)                             # let the app start (and a first run of the installer take the lock)
+    while True:
+        try:
+            cfg = cfgmod.load()
+            if auto_faellig(store, cfg, letzter_versuch=versuch):
+                versuch = datetime.now()
+                RUN_STATE["laeuft"] = True
+                try:
+                    from .__main__ import full_run
+                    rep = full_run(cfg, store, ki_minutes=25, log=lambda *a: None)
+                    log("Lauf durch die offene App: " + ("ok" if rep.get("ok") else str(rep.get("uebersprungen") or rep.get("fehler"))[:120]))
+                finally:
+                    RUN_STATE["laeuft"] = False
+        except Exception as e:                       # the app must keep running whatever a run does
+            log("Lauf durch die offene App fehlgeschlagen: " + repr(e)[:200])
+        _t.sleep(AUTO_PAUSE_S)
+
+
 def open_window(url: str) -> None:
     """Open SyllaAI as its own app window (no tabs/address bar) via Chrome/Edge app mode; fallback: default browser."""
     import os, shutil, subprocess, sys
@@ -470,6 +519,7 @@ def run(store: Store, port: int = PORT, open_browser: bool = True, service: bool
                 srv.shutdown()                   # serve_forever() returns in the main thread -> decision below
                 return
     threading.Thread(target=watch, daemon=True).start()
+    threading.Thread(target=auto_lauf, args=(store, applog), daemon=True).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

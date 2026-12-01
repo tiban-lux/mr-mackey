@@ -21,7 +21,21 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 - **Own calendar file**: if no school calendar is found, put the file into `2_hochschule/<school>/kalender_eigen/`
   (the folder is created with a note); the next run reads it.
 
+- **The open app keeps the data fresh**: when the last run is older than 75 minutes (no background job possible, e.g.
+  a Mac with the data folder in iCloud Drive, or the laptop was asleep), the app starts a run itself – between 7 and
+  23 h, never on a view-only device. Switch off: `"auto_lauf": false` under `extra` in `~/.syllaai/config.json`.
+- **Chrome is opened by Mr. Mackey** (in the background) when a step needs it and it is closed: attendance (Roll Call),
+  school mail, the WhatsApp briefing. Switch off: `"chrome_selbst_oeffnen": false` under `technik` in the settings.
+- **Protection for the Claude plan**: at most 90 minutes of AI work per day (`ki_tagesgrenze_minuten` in the settings;
+  the rest continues the next day and the page says so), and after "usage limit reached" no new try for two hours.
+
 ### Changed
+- **Attendance is read in one round per day** (a second one only if the first failed) instead of a new try every hour.
+- Group projects are found by Canvas' own mark for group assignments, whatever the assignment is called. The same
+  course with the same deadline day never becomes a second project card.
+- "Not logged in" is double-checked with one tiny call before a whole run is stopped – a web page that says "login"
+  in one step looked the same. An error without a known reason is shown with its original message.
+- CI parses the Windows installer with the PowerShell parser.
 - **Installers check Claude Code for real** (found *and* logged in) and offer to check again instead of printing a
   warning and going on.
 - The school calendar is also found when its file has an unusual name (more names, then by content).
