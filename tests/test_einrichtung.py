@@ -147,7 +147,7 @@ class TestPage(Base):
         self.addCleanup(srv.shutdown)
         base = f"http://127.0.0.1:{srv.server_address[1]}"
         with mock.patch("syllaai.__main__.full_run") as fr:
-            req = urllib.request.Request(base + "/api/aktualisieren", data=b"{}", method="POST",
+            req = urllib.request.Request(base + "/api/aktualisieren", data=b"", method="POST",       # like the page: no body
                                          headers={"X-SyllaAI": "1", "Content-Type": "application/json", "Origin": base})
             with urllib.request.urlopen(req, timeout=5) as r:
                 self.assertEqual(json.loads(r.read()), {"ok": True, "schon": True})
