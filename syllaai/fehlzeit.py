@@ -43,14 +43,55 @@ def stand(absent, total, limit: float = LIMIT, aus: float = AUS, toleranz: float
             "limit": limit, "aus_grenze": aus}
 
 
-def kurs(absent, total, rule: dict | None = None) -> dict | None:
-    """Everything the course page needs: the level now and after one more missed day."""
+DATEI = "fehlzeit.json"    # 4_student/ – the user's own notes on absences; the software never overwrites it
+
+
+def entschuldigte(store) -> dict:
+    """{course id: excused days} from 4_student/fehlzeit.json ({"kurse": {"<id>": {"entschuldigt": 1, "text": "…"}}})."""
+    from .storage import read_json
+    out = {}
+    for cid, v in ((read_json(store.student(DATEI), {}) or {}).get("kurse") or {}).items():
+        try:
+            n = int((v or {}).get("entschuldigt") or 0)
+        except (TypeError, ValueError):
+            n = 0
+        if n > 0:
+            out[str(cid)] = n
+    return out
+
+
+def _mild(raw: dict, ohne: dict) -> dict:
+    """Above the limit only because of excused days: shown as "at the limit", not as a problem (user, 01.12.2026).
+    The percentage stays what Roll Call counts – the rule allows 15 % of excused absence, the professor decides above it."""
+    if raw["stufe"] == "ueber" and ohne["stufe"] != "ueber" and not raw["aus"]:
+        return {**raw, "stufe": "grenze", "knapp": False, "mild": True}
+    return raw
+
+
+def kurs(absent, total, rule: dict | None = None, entschuldigt: int = 0) -> dict | None:
+    """Everything the course page needs: the level now and after one more missed day.
+    entschuldigt = days of `absent` the user has marked as excused (doctor's note …)."""
     limit, aus = schwellen(rule)
     st = stand(absent, total, limit, aus)
     if st is None:
         return None
+    exc = max(0, min(int(entschuldigt or 0), absent))
     w = stand(absent + 1, total, limit, aus) if absent < total else None
+    if exc:
+        ohne = stand(absent - exc, total, limit, aus)
+        st = {**_mild(st, ohne), "entschuldigt": exc, "ohne": ohne["pct"]}
+        if w:
+            w = _mild(w, stand(absent + 1 - exc, total, limit, aus))
     return {**st, "wenn": {k: w[k] for k in ("pct", "stufe", "knapp", "frei", "aus")} if w else None}
+
+
+def anwenden(course: dict, entschuldigt: int) -> dict:
+    """Put the excused days into one course of lage.json (also used when the page is built, so a device with the new
+    version shows them even when an older device wrote lage.json)."""
+    fz = kurs(course.get("absent"), course.get("days_total"), course.get("absence_rule"), entschuldigt)
+    if fz:
+        course.update({"fehlzeit": fz, "excused": fz.get("entschuldigt", 0), "absence_status": fz["stufe"]})
+    return course
 
 
 TEXT = {"ok": ("im grünen Bereich", "in the green"), "grenze": ("an der Grenze", "at the limit"),
@@ -72,4 +113,12 @@ def satz(name: str, f: dict, de: bool = True) -> str:
     w = f.get("wenn")
     more = (f"; noch ein Fehltag → {k(w['pct'])} % ({TEXT[w['stufe']][i]})" if de else
             f"; one more missed day → {k(w['pct'])} % ({TEXT[w['stufe']][i]})") if w else ""
-    return f"{name}: {k(f['pct'])} % – {TEXT[f['stufe']][i]} ({frei}){more}"
+    if f.get("entschuldigt"):
+        e = f["entschuldigt"]
+        exc = (f"; davon {e} Fehltag{'e' if e != 1 else ''} entschuldigt (ohne: {k(f['ohne'])} %) – über 15 % entscheidet der Dozent" if de else
+               f"; {e} missed day{'s' if e != 1 else ''} excused (without: {k(f['ohne'])} %) – above 15 % the professor decides")
+        if f.get("mild"):
+            frei = "nur wegen entschuldigter Fehltage über 15 %" if de else "above 15 % only because of excused days"
+    else:
+        exc = ""
+    return f"{name}: {k(f['pct'])} % – {TEXT[f['stufe']][i]} ({frei}){exc}{more}"

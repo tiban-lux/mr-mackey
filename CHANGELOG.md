@@ -3,6 +3,16 @@
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- **Excused absences**: a missed day with a doctor's note can be recorded in `4_student/fehlzeit.json`
+  (`{"kurse": {"<course id>": {"entschuldigt": 1, "text": "…"}}}`). Roll Call keeps counting the day, so the percentage
+  stays – but a course that is above 15 % only because of excused days is shown as "at the limit" with the note
+  "excused – professor decides" instead of red, in the app, the briefing and the context page. Above 40 % nothing is
+  softened. The page applies the note itself, so it also shows when an older device wrote the data.
+
+### Fixed
+- A run for a given day (`today=`) used the real clock to decide whether an exam is over; tests with a fixed day
+  started to fail once that day had passed.
 
 ## [0.7.1] – 2026-11-30
 ### Changed

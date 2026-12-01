@@ -306,7 +306,7 @@ Object.assign(T.en,{nr:'Grade calculator',nr_sub:'What do I still need? · scale
  g_vorlaeufig:a=>`“${a}”: more grades to come here – provisional.`,g_veraltet:a=>`“${a}”: the grade belongs to an earlier hand-in. Your new one is not marked yet.`,
  g_skala_angenommen:a=>`“${a}”: Canvas gives no maximum – counted as a grade out of 20.`,g_unter_grenze:(a,b,c)=>`“${a}”: ${b} / 20 is below the minimum of ${c} from the syllabus.`,
  g_pruefung_ohne_gewicht:a=>`The exam “${a}” is in the syllabus but has no weight in the grade table – it is not included.`});
-Object.assign(T.de,{fz_ok:'im grünen Bereich',fz_edge:'an der Grenze',fz_near:'knapp drüber – grenzig',fz_near_h:'Knapp über 15 % – laut Syllabus kann schon gelten',fz_over:'über der Grenze',fz_out:'über 40 % – Ausschluss laut Regel',
+Object.assign(T.de,{fz_ok:'im grünen Bereich',fz_edge:'an der Grenze',fz_near:'knapp drüber – grenzig',fz_near_h:'Knapp über 15 % – laut Syllabus kann schon gelten',fz_over:'über der Grenze',fz_out:'über 40 % – Ausschluss laut Regel',fz_mild:'entschuldigt – Dozent entscheidet',fz_exc:(n,p)=>`davon ${n} entschuldigt · ohne: ${p} %`,
  fz_free:n=>n===1?'1 Fehltag frei':`${n} Fehltage frei`,fz_free_h:'Fehltage frei',fz_lv:'Stufe',fz_plus1:'Noch ein Fehltag',
  fz_k_over:n=>`${n} über der Grenze`,fz_k_edge:n=>`${n} an der Grenze`,fz_k_ok:'alles im grünen Bereich',
  fz_lg:['im grünen Bereich','an der Grenze (bis unter 19 %): kein Fehltag mehr frei','ab 19 %: über der Grenze','15 % erlaubt','40 % Ausschluss'],
@@ -315,7 +315,7 @@ Object.assign(T.de,{fz_ok:'im grünen Bereich',fz_edge:'an der Grenze',fz_near:'
  fz_none:'keine Folge',fz_last:'keine Folge – danach ist aber kein Fehltag mehr frei',fz_next:(p,l)=>`Noch ein Fehltag: ${p} % – ${l}`,
  fz_to_out:n=>n===0?'Jeder weitere Fehltag führt über 40 % (Ausschluss laut Regel).':`Bis zur 40-%-Grenze (Ausschluss) sind noch ${n} Fehltage möglich.`,
  w_over:(c,p)=>`${c}: ${p} % Fehlzeit – über der Grenze`});
-Object.assign(T.en,{fz_ok:'in the green',fz_edge:'at the limit',fz_near:'just above – borderline',fz_near_h:'Just above 15 % – the syllabus may already apply',fz_over:'above the limit',fz_out:'above 40 % – removal per the rule',
+Object.assign(T.en,{fz_ok:'in the green',fz_edge:'at the limit',fz_near:'just above – borderline',fz_near_h:'Just above 15 % – the syllabus may already apply',fz_over:'above the limit',fz_out:'above 40 % – removal per the rule',fz_mild:'excused – professor decides',fz_exc:(n,p)=>`${n} of them excused · without: ${p} %`,
  fz_free:n=>n===1?'1 absence left':`${n} absences left`,fz_free_h:'Absences left',fz_lv:'Level',fz_plus1:'One more absence',
  fz_k_over:n=>`${n} above the limit`,fz_k_edge:n=>`${n} at the limit`,fz_k_ok:'all in the green',
  fz_lg:['in the green','at the limit (below 19 %): no absence left','from 19 %: above the limit','15 % allowed','40 % removal'],
@@ -349,11 +349,14 @@ const FZ={stand(absent,total,limit,aus,tol){if(!total||absent==null)return null;
  return{pct:Math.floor(absent/total*1000+.5)/10,stufe:dr?'ueber':frei===0?'grenze':'ok',knapp:absent>erlaubt&&!dr,erlaubt,frei,bis_aus:Math.max(0,maxAus-absent),aus:absent>maxAus,limit,aus_grenze:aus}}};
 /*FZ:END*/
 const LV={ok:'ok',grenze:'edge',ueber:'over'};
-const fzOf=(c,plus)=>{const f=c.fehlzeit||{};return FZ.stand(c.absent==null?null:c.absent+(plus||0),c.days_total,f.limit,f.aus_grenze)};
+/* excused days (4_student/fehlzeit.json): the percentage stays, but "above the limit only because of excused days" is not shown as a problem – same as fehlzeit.py kurs() */
+const fzOf=(c,plus)=>{const f=c.fehlzeit||{},a=c.absent==null?null:c.absent+(plus||0),r=FZ.stand(a,c.days_total,f.limit,f.aus_grenze),e=Math.max(0,Math.min(c.excused||0,c.absent||0));
+ if(!r||!e)return r;const o=FZ.stand(a-e,c.days_total,f.limit,f.aus_grenze);r.exc=e;r.ohne=o.pct;if(r.stufe==='ueber'&&o.stufe!=='ueber'&&!r.aus){r.stufe='grenze';r.knapp=false;r.mild=true}return r};
+const fzExc=c=>{const f=fzOf(c);return f&&f.exc?`<small class="m" style="display:block;font-weight:400">${t().fz_exc(f.exc,num(f.ohne))}</small>`:''};
 const fzNear=c=>{const f=fzOf(c);return !!(f&&f.knapp)};
 const lv=c=>{const f=fzOf(c);return f?LV[f.stufe]:''};
 const isOver=c=>lv(c)==='over';
-const fzTxt=f=>f.aus?t().fz_out:f.stufe==='ok'?t().fz_ok:f.stufe==='grenze'?(f.knapp?t().fz_near:t().fz_edge):t().fz_over;
+const fzTxt=f=>f.aus?t().fz_out:f.mild?t().fz_mild:f.stufe==='ok'?t().fz_ok:f.stufe==='grenze'?(f.knapp?t().fz_near:t().fz_edge):t().fz_over;
 const fzPill=f=>!f?'–':`<span class="pill ${LV[f.stufe]}">${f.stufe==='ok'?t().fz_free(f.frei):fzTxt(f)}</span>`;
 function fzBar(c,plus){const f=fzOf(c);if(!f)return '<div class="fz"></div>';const p=v=>Math.min(100,v/45*100),g=plus?fzOf(c,plus):null;
  return `<div class="fz">${g?`<i class="gh ${LV[g.stufe]}" style="width:${p(g.pct)}%"></i>`:''}<i class="${LV[f.stufe]}" style="width:${p(f.pct)}%"></i><b style="left:${p(f.limit)}%"></b><b class="x" style="left:${p(f.aus_grenze)}%"></b></div>`}
@@ -481,7 +484,7 @@ function deadlines(){const miss=TK().filter(x=>x.missing),open=TK().filter(x=>!x
 function attendance(){const s=[...LAGE.courses].sort((a,b)=>(b.absence_pct||0)-(a.absence_pct||0)),ov=s.filter(c=>isOver(c)&&(c.absence_rule||{}).folge),nr=s.filter(c=>fzNear(c)&&(c.absence_rule||{}).folge);
  return hdr(t().attendance,t().att_s)+fzWhatIf()+`<div class="panel"><div class="ph"><h3>${t().att_h}</h3><span>Roll Call · ${t().foot} ${LAGE.attendance_stand?dm(LAGE.attendance_stand):'–'}</span></div>
  <table><thead><tr><th>${t().th[0]}</th><th>${t().absence}</th><th style="width:26%"></th><th>${t().fz_lv}</th><th>${t().fz_plus1}</th></tr></thead><tbody>
- ${s.map(c=>{const f=fzOf(c),w=f&&c.absent<c.days_total?fzOf(c,1):null;return `<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${cdot(c)}${esc(c.name)}</td><td class="num">${c.absent??'–'} / ${c.days_total} · ${f?num(f.pct)+' %':'–'}</td><td>${fzBar(c)}</td><td>${fzPill(f)}</td><td>${w?`<span class="lvt ${LV[w.stufe]}">→ <span class="num">${num(w.pct)} %</span> · ${fzTxt(w)}</span>`:'–'}</td></tr>`}).join('')}</tbody></table>${fzLegend()}</div>
+ ${s.map(c=>{const f=fzOf(c),w=f&&c.absent<c.days_total?fzOf(c,1):null;return `<tr class="click" onclick="location.hash='course/${c.id}'"><td class="c">${cdot(c)}${esc(c.name)}</td><td class="num">${c.absent??'–'} / ${c.days_total} · ${f?num(f.pct)+' %':'–'}${fzExc(c)}</td><td>${fzBar(c)}</td><td>${fzPill(f)}</td><td>${w?`<span class="lvt ${LV[w.stufe]}">→ <span class="num">${num(w.pct)} %</span> · ${fzTxt(w)}</span>`:'–'}</td></tr>`}).join('')}</tbody></table>${fzLegend()}</div>
  ${ov.length?`<div class="panel"><div class="ph"><h3>${t().fz_cons}</h3><span>${t().fz_over}</span></div>${ov.map(c=>`<div class="quote" style="margin:0 0 10px"><b style="font-weight:500;color:var(--text)">${esc(short(c.name))}</b> · ${esc(c.absence_rule.folge)}</div>`).join('')}</div>`:''}
  ${nr.length?`<div class="panel"><div class="ph"><h3>${t().fz_near_h}</h3><span>${t().fz_edge}</span></div>${nr.map(c=>`<div class="quote" style="margin:0 0 10px;border-color:var(--lv-edge)"><b style="font-weight:500;color:var(--text)">${esc(short(c.name))}</b> · ${esc(c.absence_rule.folge)}</div>`).join('')}</div>`:''}`}
 function grades(){if(!LAGE.courses.some(c=>c.noten))return gradesOld();
@@ -493,7 +496,7 @@ function course(id){const c=LAGE.courses.find(x=>x.id==id);if(!c)return overview
  const wsum=Object.values(c.weights||{}).reduce((a,b)=>a+b,0)||100;
  return `<a class="back" href="#">${t().back}</a>`+hdr(cdot(c)+esc(c.name),`${t().teacher}: ${esc(c.teachers.join(', ')||'–')}`)+tabs(c.id,'over')+`
  <section class="kpis">
-  <div class="panel kpi ${fz&&fz.stufe!=='ok'?LV[fz.stufe]:''}"><div class="l">${t().absence}</div><div class="v num">${fz?num(fz.pct)+' %':'–'}</div><div class="d">${c.absent??'–'} / ${c.days_total} ${t().daysW}${fz?` · <em class="${LV[fz.stufe]}">${fzTxt(fz)}</em>`:''}</div></div>
+  <div class="panel kpi ${fz&&fz.stufe!=='ok'?LV[fz.stufe]:''}"><div class="l">${t().absence}</div><div class="v num">${fz?num(fz.pct)+' %':'–'}</div><div class="d">${c.absent??'–'} / ${c.days_total} ${t().daysW}${fz?` · <em class="${LV[fz.stufe]}">${fzTxt(fz)}</em>`:''}${fzExc(c)}</div></div>
   <div class="panel kpi ${fz&&fz.stufe!=='ok'?LV[fz.stufe]:''}"><div class="l">${t().fz_free_h}</div><div class="v num">${fz?fz.frei:'–'}</div><div class="d">${fzw?t().fz_next(num(fzw.pct),fzTxt(fzw)):t().limit15}</div></div>
   <div class="panel kpi ${c.noten?'click':''}" ${c.noten?`onclick="location.hash='course/${c.id}/noten'"`:''}><div class="l">${t().grade}</div><div class="v num">${c.grade20==null?'–':num(c.grade20)}</div><div class="d">${nrHas(c)?`${t().nr_safe} ${gdn(c.noten.sicher20)} · ${t().nr_max} ${gdn(c.noten.max20)}`:c.grade20==null?t().notyet:'/20'}</div></div>
   <div class="panel kpi"><div class="l">${t().next_class}</div><div class="v num" style="font-size:20px">${c.next_class?wd(c.next_class.start)+' '+dm(c.next_class.start):t().no_more}</div><div class="d">${c.next_class?hm(c.next_class.start)+' · '+esc(c.next_class.room||''):t().per_cal}</div></div>

@@ -161,7 +161,9 @@ def build(store: Store, today: date | None = None, weekly: bool | None = None, s
         L += ["", "📊 *Lage*" if de else "📊 *Status*"]
         lvl = {"grenze": (" – an der Grenze, kein Fehltag mehr frei", " – at the limit, no absence left"),
                "ueber": (" – über der Grenze", " – above the limit")}
-        L += [f"• {short(c['name'])}: {num(c['absence_pct'], de)} % " + ("Fehlzeit" if de else "absence") + lvl[c["absence_status"]][0 if de else 1]
+        mild = (" – nur wegen entschuldigter Fehltage über 15 %, Dozent entscheidet", " – above 15 % only because of excused days, the professor decides")
+        L += [f"• {short(c['name'])}: {num(c['absence_pct'], de)} % " + ("Fehlzeit" if de else "absence")
+              + ((mild if (c.get("fehlzeit") or {}).get("mild") else lvl[c["absence_status"]])[0 if de else 1])
               for c in sorted(hot, key=lambda c: c["absence_status"] != "ueber")] or ["• Fehlzeiten im grünen Bereich" if de else "• absences in the green"]
 
     # Wochenrückblick (Monday): what was done, what was practised, what stayed open ------------------------

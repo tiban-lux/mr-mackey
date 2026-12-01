@@ -37,6 +37,11 @@ def page(store: Store) -> str:
     lage["lauf"] = {k: last.get(k) for k in ("ok", "fehler", "ende", "geraet")}
     tok = ((last.get("schritte") or {}).get("token") or {})
     lage["lauf"]["token_fehler"] = tok.get("fehler")
+    from . import fehlzeit
+    exc = fehlzeit.entschuldigte(store)          # also here: lage.json may come from a device with an older version
+    for c in lage.get("courses") or []:
+        if exc.get(str(c.get("id"))) and not c.get("excused"):
+            fehlzeit.anwenden(c, exc[str(c["id"])])
     lage["kanal"] = read_json(store.system("kanal_status.json"), {}) or {}
     from . import feedback as fb
     lage["feedback"] = {"kommentare": {str(k): v for k, v in fb.collected(store).items()},
