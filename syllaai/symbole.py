@@ -241,11 +241,45 @@ def _windows(cfg_dir: Path) -> bool:
     return True
 
 
+def _mac_plist(bundle: Path) -> bool:
+    """An applet made by osacompile carries Apple's script icon in Assets.car and names it in Info.plist
+    (CFBundleIconName). macOS prefers that entry over applet.icns – Finder, Dock and Spotlight showed the grey script
+    icon whatever we copied into the bundle. Without the entry, applet.icns (CFBundleIconFile) is used.
+    True = the entry was there and is removed."""
+    import plistlib
+    p = bundle / "Contents" / "Info.plist"
+    try:
+        with open(p, "rb") as f:
+            info = plistlib.load(f)
+        if "CFBundleIconName" not in info:
+            return False
+        del info["CFBundleIconName"]
+        with open(p, "wb") as f:
+            plistlib.dump(info, f)
+        return True
+    except (OSError, ValueError, plistlib.InvalidFileException):
+        return False
+
+
+def _mac_refresh(bundle: Path) -> None:
+    """Tell macOS to read the bundle again (icons are cached by LaunchServices)."""
+    bundle.touch()
+    ls = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+    try:
+        if Path(ls).exists():
+            subprocess.run([ls, "-f", str(bundle)], capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def _mac(cfg_dir: Path, apps_dir: Path) -> bool:
     src, marker = icon_file("icon.png", cfg_dir), cfg_dir / "symbol.sha256"
     bundles = [apps_dir / a for a in MAC_APPS if (apps_dir / a / "Contents" / "Resources").is_dir()]
+    fixed = [b for b in bundles if _mac_plist(b)]           # also when the icon file itself is already installed
+    for b in fixed:
+        _mac_refresh(b)
     if not bundles or not due(src, marker):
-        return False
+        return bool(fixed)
     with tempfile.TemporaryDirectory() as tmp:
         iconset = Path(tmp) / "SyllaAI.iconset"
         iconset.mkdir()
@@ -256,7 +290,7 @@ def _mac(cfg_dir: Path, apps_dir: Path) -> bool:
         subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(icns)], capture_output=True, timeout=60, check=True)
         for b in bundles:
             shutil.copyfile(icns, b / "Contents" / "Resources" / "applet.icns")
-            b.touch()                                           # Finder reads the icon again
+            _mac_refresh(b)                                     # Finder reads the icon again
     marker.write_text(_sha(src), encoding="utf-8")
     return True
 

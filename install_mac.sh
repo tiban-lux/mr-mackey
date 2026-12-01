@@ -171,6 +171,10 @@ if [ -f "$SRC/syllaai/assets/icon.png" ]; then
   iconutil -c icns "$ICONSET" -o "$APPDIR/Contents/Resources/applet.icns" >/dev/null 2>&1 || true
   touch "$APPDIR"
 fi
+# osacompile names Apple's own script icon in Info.plist (CFBundleIconName -> Assets.car); macOS prefers it over
+# applet.icns, so the app showed the grey script icon. Without the entry our icon is used.
+plutil -remove CFBundleIconName "$APPDIR/Contents/Info.plist" >/dev/null 2>&1 || true
+touch "$APPDIR"
 ln -sfn "$APPDIR" "$HOME/Desktop/Mr. Mackey"
 # Launcher "Mr. Mackey.app": Spotlight only finds apps by bundle name, and the real bundle must keep its path (see above).
 # It opens the real bundle through LaunchServices, so the privacy permissions stay with SyllaAI.app.
@@ -179,6 +183,7 @@ rm -rf "$LAUNCHER"
 osacompile -o "$LAUNCHER" -e "do shell script \"open '$APPDIR'\"" >/dev/null 2>&1 || true
 if [ -d "$LAUNCHER" ] && [ -f "$APPDIR/Contents/Resources/applet.icns" ]; then
   cp "$APPDIR/Contents/Resources/applet.icns" "$LAUNCHER/Contents/Resources/applet.icns"
+  plutil -remove CFBundleIconName "$LAUNCHER/Contents/Info.plist" >/dev/null 2>&1 || true
   touch "$LAUNCHER"
 fi
 [ -L "$HOME/Desktop/SyllaAI" ] && rm -f "$HOME/Desktop/SyllaAI"     # old link name (only if it is a link)

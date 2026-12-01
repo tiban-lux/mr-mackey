@@ -52,6 +52,8 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 - A Mac and a Windows PC of the same user redid the "recognise study material" step in turns: the file list was
   sorted differently on the two systems. (A Mac-only user gets this step redone once.)
 - Notices in the "Important" box were tiny, grey and cut off after one line.
+- **Mac: the app icon showed Apple's grey script icon** in Finder, Dock and Spotlight. The app bundle named Apple's
+  own icon in its `Info.plist`; the entry is removed by the installer and, for existing installations, at app start.
 
 ## [0.7.2] – 2026-12-01
 ### Added
