@@ -44,6 +44,16 @@ def _norm(s) -> str:
     return " ".join(str(s or "").lower().split())
 
 
+def _gleiche_art(a, b) -> bool:
+    """The same exam although the name differs a little: the rules step names it anew on every read
+    ("Mid-Term" one day, "Mid-Term Assessment" the next). Same words, or the same kind and number."""
+    if _norm(a) == _norm(b):
+        return True
+    from . import pruefung
+    ka, kb = pruefung.kind(str(a or "")), pruefung.kind(str(b or ""))
+    return ka[0] is not None and ka == kb
+
+
 def _texte(case: dict, text: str, was: str) -> list[str]:
     """Shared check for 'must contain / must not contain'."""
     t = _norm(text)
@@ -76,11 +86,14 @@ def _frist(case, lage, done, **_):
 
 
 def _pruefung(case, lage, **_):
-    treffer = [e for e in lage.get("exams", [])
-               if _norm(e.get("course")) == _norm(case["kurs"]) and _norm(e.get("art")) == _norm(case["art"])]
+    kurs = next((c for c in lage.get("courses", []) if _norm(c.get("name")) == _norm(case["kurs"])), {})
+    im_kurs = [e for e in lage.get("exams", []) if _norm(e.get("course")) == _norm(case["kurs"])]
+    # the exact name wins; only when no exam of the course has it, the kind decides (renamed by the rules step)
+    genau = any(_norm(e.get("art")) == _norm(case["art"]) for e in im_kurs + list(kurs.get("exams", [])))
+    passt = (lambda e: _norm(e.get("art")) == _norm(case["art"])) if genau else (lambda e: _gleiche_art(e.get("art"), case["art"]))
+    treffer = [e for e in im_kurs if passt(e)]
     if case.get("status") == "geschrieben":          # must be off the upcoming list and shown as written on the course page
-        kurs = next((c for c in lage.get("courses", []) if _norm(c.get("name")) == _norm(case["kurs"])), {})
-        alt = [e for e in kurs.get("exams", []) if _norm(e.get("art")) == _norm(case["art"]) and e.get("geschrieben")]
+        alt = [e for e in kurs.get("exams", []) if passt(e) and e.get("geschrieben")]
         ist = (", ".join(f"geschrieben am {e.get('datum') or '?'}" + (f", Note {e['note']}" if e.get("note") else "") for e in alt)
                or ("steht als kommende Prüfung drin: " + ", ".join(str(e.get("datum")) for e in treffer) if treffer else "nicht vorhanden"))
         fehler = []

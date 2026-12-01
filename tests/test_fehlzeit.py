@@ -79,6 +79,63 @@ class TestLevels(unittest.TestCase):
         self.assertIn("Ausschluss", fehlzeit.satz("X", fehlzeit.kurs(4, 8)))
 
 
+class TestExcused(unittest.TestCase):
+    """User, 01.12.2026: 2 of 8 days missed (25 %), the first one a doctor's appointment. Roll Call keeps counting both,
+    the rule allows 15 % of excused absence – so the percentage stays, but it is not shown as a problem."""
+
+    def test_percentage_stays_level_is_milder(self):
+        f = fehlzeit.kurs(2, 8, None, 1)
+        self.assertEqual((f["pct"], f["stufe"], f["entschuldigt"], f["ohne"], f.get("mild")), (25.0, "grenze", 1, 12.5, True))
+        self.assertEqual(fehlzeit.kurs(2, 8)["stufe"], "ueber")                    # without the note: as before
+        self.assertNotIn("entschuldigt", fehlzeit.kurs(2, 8))
+
+    def test_unexcused_days_alone_above_the_limit_stay_red(self):
+        f = fehlzeit.kurs(4, 14, None, 1)                                          # 3 unexcused of 14 = 21.4 %
+        self.assertEqual((f["stufe"], f.get("mild")), ("ueber", None))
+
+    def test_removal_line_is_never_softened(self):
+        f = fehlzeit.kurs(4, 8, None, 3)                                           # 50 % – above 40 %, whatever the reason
+        self.assertEqual((f["stufe"], f["aus"]), ("ueber", True))
+
+    def test_more_excused_than_missed_is_capped(self):
+        self.assertEqual(fehlzeit.kurs(1, 14, None, 5)["entschuldigt"], 1)
+        self.assertNotIn("entschuldigt", fehlzeit.kurs(0, 14, None, 2))
+
+    def test_what_if_one_more_day(self):
+        self.assertEqual(fehlzeit.kurs(2, 8, None, 1)["wenn"]["stufe"], "ueber")   # a second unexcused day: 2 of 8 = 25 %
+        self.assertEqual(fehlzeit.kurs(1, 14, None, 1)["wenn"]["stufe"], "grenze") # 2 of 14 = 14.3 % – the count stays
+
+    def test_plain_sentence(self):
+        s = fehlzeit.satz("CT", fehlzeit.kurs(2, 8, None, 1))
+        self.assertIn("CT: 25,0 % – an der Grenze (nur wegen entschuldigter Fehltage über 15 %)", s)
+        self.assertIn("davon 1 Fehltag entschuldigt (ohne: 12,5 %) – über 15 % entscheidet der Dozent", s)
+        self.assertIn("1 missed day excused (without: 12.5 %)", fehlzeit.satz("CT", fehlzeit.kurs(2, 8, None, 1), de=False))
+
+    def test_in_the_run_and_on_the_page(self):
+        from syllaai import dashboard
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: shutil.rmtree(tmp, ignore_errors=True))
+        st = Store(tmp / "SyllaAI")
+        st.init("de")
+        write_json(st.system("settings.json"), {"language": "de"})
+        cdir = st.course_dir("CT")
+        cdir.mkdir(parents=True, exist_ok=True)
+        st.save_state({"courses": {"7": {"name": "CT", "info": False, "dir": st.rel(cdir)}}})
+        write_json(st.raw("7", "events.json"), [{"title": "Class", "start_at": f"2026-10-{d:02d}T09:00:00+02:00", "end_at": None} for d in range(1, 9)])
+        write_json(st.raw("7", "assignment_groups.json"), [])
+        write_json(st.system("anwesenheit.json"), {"stand": "2026-12-01", "kurse": {"7": {"abwesend": 2}}})
+        write_json(st.system("kursregeln.json"), {"7": {"anwesenheit": {"schwellen": "15 % / 40 %", "folge": "Abzug", "wortlaut": "x"}}})
+        lage = analyze.run(st, today=date(2026, 12, 1), log=lambda *a: None)
+        self.assertEqual((lage["courses"][0]["absence_status"], lage["courses"][0]["excused"]), ("ueber", 0))
+        write_json(st.student(fehlzeit.DATEI), {"kurse": {"7": {"entschuldigt": 1, "text": "Arzttermin"}}})
+        # a device with the older version wrote lage.json: the page of this device still shows the excused day
+        seite = dashboard.page(st)
+        self.assertIn('"excused": 1', seite.replace('"excused":1', '"excused": 1'))
+        c = analyze.run(st, today=date(2026, 12, 1), log=lambda *a: None)["courses"][0]
+        self.assertEqual((c["absence_pct"], c["absence_status"], c["excused"], c["absent"]), (25.0, "grenze", 1, 2))
+        self.assertEqual([w for w in analyze.run(st, today=date(2026, 12, 1), log=lambda *a: None)["warnings"] if w["type"] == "absence"], [])
+
+
 class TestInTheRun(unittest.TestCase):
     """Through analyze.run: three courses with 14 class days each – 1, 2 and 3 days missed."""
 

@@ -171,8 +171,10 @@ def erasmus_items(anns: list, today: date) -> list[dict]:
 
 
 def run(store: Store, today: date | None = None, log=print) -> dict:
-    today = today or datetime.now(TZ).date()
     now = datetime.now(TZ)
+    if today:                                        # a given day (tests, a recalculation for a date) also sets the clock –
+        now = now.replace(year=today.year, month=today.month, day=today.day)   # else "is it over?" used the real date
+    today = today or now.date()
     st = store.state()
     rules = read_json(store.system("kursregeln.json"), {}) or {}
     actions = read_json(store.system("handlungen.json"), {}) or {}
@@ -193,6 +195,7 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
     colors = farben.kursfarben([cid for cid, c in (st.get("courses") or {}).items() if not c.get("info")],
                                read_json(store.raw("colors.json"), {}))
     all_days: list[date] = []
+    excused = fehlzeit.entschuldigte(store)          # days the user marked as excused (4_student/fehlzeit.json)
     for cid, c in (st.get("courses") or {}).items():
         if c.get("info"):
             continue
@@ -206,7 +209,7 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
         a = (att.get("kurse") or {}).get(cid, {})
         total = len(days)
         absent = a.get("abwesend")
-        fz = fehlzeit.kurs(absent, total, r.get("anwesenheit"))       # three levels + "what if I miss one more day"
+        fz = fehlzeit.kurs(absent, total, r.get("anwesenheit"), excused.get(str(cid), 0))   # three levels + "what if I miss one more day"
         pct, buffer, status = (fz["pct"], fz["frei"], fz["stufe"]) if fz else (None, None, None)
         nxt = next((s for s in sessions if not s["optional"] and datetime.fromisoformat(s["start"]) > now), None)
         # grade (Ableitung 2)
@@ -274,7 +277,7 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
         courses.append({"id": int(cid), "name": c["name"], "color": colors[str(cid)]["color"], "color_src": colors[str(cid)]["src"],
                         "teachers": [t.get("display_name") for t in course.get("teachers") or []],
                         "days_total": total, "days_past": sum(1 for d in days if d <= today), "sessions": sessions,
-                        "absent": absent, "rollcall_days": a.get("tage"), "absence_pct": pct, "buffer_days": buffer,
+                        "absent": absent, "excused": (fz or {}).get("entschuldigt", 0), "rollcall_days": a.get("tage"), "absence_pct": pct, "buffer_days": buffer,
                         "absence_status": status, "fehlzeit": fz, "absence_rule": r.get("anwesenheit"), "next_class": nxt,
                         "grade20": g["grade20"], "grade_parts": g["parts"], "weights": r.get("gewichte_syllabus"),
                         "noten": noten.rechner(groups, r.get("gewichte_syllabus"), r.get("bestehensgrenzen"), cex),

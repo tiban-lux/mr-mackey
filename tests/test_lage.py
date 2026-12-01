@@ -405,6 +405,15 @@ class TestEval(LageBase):
         self.assertEqual(rep["quote"], 100)
         self.assertIn("Keine Fehler", evalmod.bericht(rep))
 
+    def test_exam_is_found_when_the_rules_step_renames_it(self):
+        """1 Dec 2026: the rules were read again, "Mid-Term" became "Mid-Term Assessment" – the confirmed case failed."""
+        self.assertTrue(evalmod._gleiche_art("Mid-Term Assessment", "Mid-Term"))
+        self.assertTrue(evalmod._gleiche_art("Final Exam", "Final"))
+        self.assertFalse(evalmod._gleiche_art("Exam #1", "Exam #2"))
+        self.assertFalse(evalmod._gleiche_art("Midterm", "Midterm exam – session 2"))
+        self.assertFalse(evalmod._gleiche_art("Mid-Term", "Final"))
+        self.assertFalse(evalmod._gleiche_art("Quiz 1", "Quiz 2"))
+
     def test_missing_case_file_is_a_clear_message(self):
         self.st.system(evalmod.DATEI).unlink()
         with self.assertRaises(FileNotFoundError):
