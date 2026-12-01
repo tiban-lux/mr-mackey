@@ -83,6 +83,22 @@ if (-not (Test-Path "$App\config.json")) { Fail "Setup was not finished - start 
 $conf = Get-Content "$App\config.json" -Raw -Encoding UTF8 | ConvertFrom-Json
 $role = if ($conf.extra -and $conf.extra.rolle) { $conf.extra.rolle } else { "haupt" }
 
+# 4b) Claude Code really there AND logged in? (not on a view-only device) ----------------------------------
+# Before, the installer only warned and went on: the dashboard came up, but nothing was ever understood.
+if ($role -ne "zweit") {
+    while ($true) {
+        & "$App\bin\syllaai.cmd" doctor --claude
+        if ($LASTEXITCODE -eq 0) { break }
+        Write-Host ""
+        Write-Host "   Without Claude Code, Mr. Mackey shows your Canvas data but understands nothing" -ForegroundColor Yellow
+        Write-Host "   (no course rules, no study cards, no group projects)." -ForegroundColor Yellow
+        if ($env:SYLLAAI_NOPAUSE) { Write-Host "   Fix it later and check with: syllaai doctor"; break }
+        Write-Host "   Open a SECOND PowerShell window, do the step above there, then come back to this window."
+        $ans = Read-Host "   Press Enter to check again - or type s and Enter to go on without Claude"
+        if ($ans -eq "s") { break }
+    }
+}
+
 # 5) Hourly run 7:05-22:05 + background service at login (no console windows) ------------------------------
 $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
         -ExecutionTimeLimit (New-TimeSpan -Hours 2) -MultipleInstances IgnoreNew

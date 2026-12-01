@@ -127,7 +127,10 @@ def make_handler(store: Store):
                     PAGE_SEEN["t"] = _t.time()
                 last = read_json(store.system("letzter_lauf.json"), {}) or {}
                 lage_p, done_p = store.system("lage.json"), store.student("erledigt.json")
-                self._json({"ende": last.get("ende"), "laeuft": RUN_STATE["laeuft"], "code": CODE,
+                from . import einrichtung
+                ks_p = store.system("ki_state.json")
+                self._json({"ende": last.get("ende"), "laeuft": RUN_STATE["laeuft"] or einrichtung.lauf_aktiv(store), "code": CODE,
+                            "ki": int(ks_p.stat().st_mtime) if ks_p.exists() else 0,          # the AI finished a step
                             "daten": int(lage_p.stat().st_mtime) if lage_p.exists() else 0,
                             "status": int(done_p.stat().st_mtime) if done_p.exists() else 0,   # ✓/✕ changed elsewhere
                             "fenster_vor": int(_t.time() - PAGE_SEEN["t"]) if PAGE_SEEN["t"] else None})
@@ -238,8 +241,15 @@ def make_handler(store: Store):
 
         def _refresh(self):
             """'↻ Aktualisieren' button: one full run in the background (same as the hourly run)."""
-            if RUN_STATE["laeuft"]:
+            from . import einrichtung
+            if RUN_STATE["laeuft"] or einrichtung.lauf_aktiv(store):
+                # another run (the first run of the installer, the hourly run, the other device) holds the lock: a new
+                # run would be skipped without a word – the button looked dead. Say so instead.
                 return self._json({"ok": True, "schon": True})
+            try:                # while the first reading is not finished, the button gives the AI more time than a refresh
+                minuten = 10 if einrichtung.stand(store, laeuft=False)["fertig"] else 30
+            except Exception:
+                minuten = 10
 
             def job():
                 RUN_STATE["laeuft"] = True
@@ -247,7 +257,7 @@ def make_handler(store: Store):
                     from . import config as cfgmod
                     from .__main__ import full_run
                     cfg = cfgmod.load()
-                    full_run(cfg, store, ki_minutes=10, log=lambda *a: None, force=True)
+                    full_run(cfg, store, ki_minutes=minuten, log=lambda *a: None, force=True)
                 finally:
                     RUN_STATE["laeuft"] = False
             threading.Thread(target=job, daemon=True).start()

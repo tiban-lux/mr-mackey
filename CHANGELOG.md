@@ -3,6 +3,41 @@
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- **Setup is visible**: the overview shows a box "Setup – 2 of 5 areas read" while Claude has not read everything yet
+  (school calendar, course rules, group projects, study material, attendance), with the reason and what to do: Claude
+  Code missing, not logged in, usage limit, run out of time, or simply still reading. The box follows the AI step by
+  step and disappears when everything is read.
+- **"Projects" and "Learn" stay in the menu** while they are not read yet and say so. Before, they were simply missing
+  after the first run and nobody knew why. The Learn page lists per course why there is no material (no files in
+  Canvas, no lecture slides recognised, slides without readable text).
+- **Self-check** after every run: gaps that will not close by themselves are named on the overview, in the context page
+  for Claude and once a week in the briefing – no school calendar, a course without syllabus, a group project that is
+  only in the syllabus, a Canvas grade the grade calculator does not count, AI steps that failed three times. Each
+  one can be ticked off.
+- **`syllaai doctor`**: checks Canvas access, Claude Code (found and logged in), the data folder, the last run and what
+  is not read yet – in plain sentences with what to do. Says so when a Mac with the data folder in iCloud Drive runs
+  nothing by itself.
+- **Own calendar file**: if no school calendar is found, put the file into `2_hochschule/<school>/kalender_eigen/`
+  (the folder is created with a note); the next run reads it.
+
+### Changed
+- **Installers check Claude Code for real** (found *and* logged in) and offer to check again instead of printing a
+  warning and going on.
+- The school calendar is also found when its file has an unusual name (more names, then by content).
+- Group projects that exist only as a graded part in the syllabus (no Canvas assignment) are found – only for courses
+  that have no project yet.
+- The refresh button gives the AI 30 instead of 10 minutes while the first reading is not finished.
+
+### Fixed
+- **Refresh during a running run did nothing and said nothing** (the first run of the installer, the hourly run or the
+  other device held the lock). The button now says that a run is already working, and the page reloads when it is done.
+- **Exam weeks were a fixed text** ("11–22 Jan") for every user; they now come from the user's own school calendar.
+- A subject with "info" in its name ("Information Systems", "Business Informatics") was treated as the school's info
+  course and got no rules, no study material and no projects.
+- A Mac and a Windows PC of the same user redid the "recognise study material" step in turns: the file list was
+  sorted differently on the two systems. (A Mac-only user gets this step redone once.)
+- Notices in the "Important" box were tiny, grey and cut off after one line.
 
 ## [0.7.2] – 2026-12-01
 ### Added

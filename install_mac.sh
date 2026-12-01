@@ -74,6 +74,25 @@ fi
 cfgval() { "$HOME_APP/venv/bin/python" -c "import json,sys;c=json.load(open('$HOME_APP/config.json'));print(c.get('extra',{}).get('rolle','haupt') if sys.argv[1]=='rolle' else c.get(sys.argv[1],''))" "$1"; }
 ROLE="$(cfgval rolle)"
 DATA_DIR="$(cfgval data_dir)"
+
+# 4b) Claude Code really there AND logged in? (not on a view-only device) -------------------------------
+# Before, the installer only warned and went on: the dashboard came up, but nothing was ever understood.
+if [ "$ROLE" != "zweit" ]; then
+  while ! "$HOME_APP/bin/syllaai" doctor --claude; do
+    echo
+    echo "  Without Claude Code, Mr. Mackey shows your Canvas data but understands nothing"
+    echo "  (no course rules, no study cards, no group projects)."
+    if [ -n "${SYLLAAI_NOPAUSE:-}" ] || [ ! -t 0 ]; then
+      echo "  Fix it later and check with: syllaai doctor"
+      break
+    fi
+    echo "  Open a SECOND Terminal window, do the step above there, then come back to this window."
+    printf "  Press Enter to check again - or type s and Enter to go on without Claude: "
+    read -r ANS || ANS="s"
+    if [ "$ANS" = "s" ] || [ "$ANS" = "S" ]; then break; fi
+  done
+fi
+
 mkdir -p "$HOME/Library/LaunchAgents"
 LABEL_D="com.syllaai.dienst"
 uninstall_job() { launchctl bootout "gui/$(id -u)/$1" >/dev/null 2>&1 || true; rm -f "$HOME/Library/LaunchAgents/$1.plist"; }

@@ -360,6 +360,15 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
             "attendance_stand": att.get("stand"), "courses": courses, "tasks": tasks, "exams": exams, "load": load,
             "warnings": warnings, "erasmus": erasmus,
             "submissions": _submission_counts(store, st)}
+    try:                                             # what is not read yet + gaps Mr. Mackey sees by itself
+        from . import einrichtung
+        lage["einrichtung"] = einrichtung.stand(store)
+        lage["selbstcheck"] = einrichtung.selbstcheck(store, lage, lage["einrichtung"], today)
+        ud = next(iter(sorted((store.root / "2_hochschule").glob("*"))), None)
+        if lage["einrichtung"]["bausteine"]["kalender"]["zustand"] == "leer" and ud and ud.is_dir():
+            einrichtung.kalender_ordner(ud, lang)    # the place for the user's own calendar file, with a short note
+    except Exception as e:                           # a status display must never stop the run
+        log(f"  Einrichtung/Selbst-Check übersprungen: {e!r}")
     write_json(store.system("lage.json"), lage)
     _write_markdown(store, lage, st)
     log(f"  Lage: {len(courses)} Kurse · {len(tasks)} Aufgaben · {len(exams)} Prüfungen · {len(warnings)} Warnungen")

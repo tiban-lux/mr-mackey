@@ -225,6 +225,12 @@ def build(store: Store, today: date | None = None, weekly: bool | None = None, s
             ask.append(f"KI: {f['titel']} – {f.get('art')}")
     except Exception:
         pass
+    e = lage.get("einrichtung") or {}
+    if e and not e.get("fertig") and e.get("grund") in ("nicht_installiert", "nicht_angemeldet"):
+        from . import einrichtung              # nothing gets read until the user acts – say it every day
+        ask.insert(0, einrichtung.satz(e, de))
+    if weekly:                                 # gaps that stay: once a week is enough, and never one the user ticked off
+        ask += [(c["text"] if de else c["text_en"]) for c in (lage.get("selbstcheck") or []) if not done.get(c["key"])][:3]
     if neu or ask:
         counts = [n for n in neu if n[:1].isdigit()]
         texts = [n for n in neu if not n[:1].isdigit()]
