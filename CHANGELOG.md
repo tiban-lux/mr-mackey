@@ -21,11 +21,9 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 - **Own calendar file**: if no school calendar is found, put the file into `2_hochschule/<school>/kalender_eigen/`
   (the folder is created with a note); the next run reads it.
 
-- **The open app keeps the data fresh**: when the last run is older than 75 minutes (no background job possible, e.g.
-  a Mac with the data folder in iCloud Drive, or the laptop was asleep), the app starts a run itself – between 7 and
-  23 h, never on a view-only device. Switch off: `"auto_lauf": false` under `extra` in `~/.syllaai/config.json`.
 - **Chrome is opened by Mr. Mackey** (in the background) when a step needs it and it is closed: attendance (Roll Call),
-  school mail, the WhatsApp briefing. Switch off: `"chrome_selbst_oeffnen": false` under `technik` in the settings.
+  school mail, the WhatsApp briefing. The overview says so on that day.
+  Switch off: `"chrome_selbst_oeffnen": false` under `technik` in the settings.
 - **Protection for the Claude plan**: at most 90 minutes of AI work per day (`ki_tagesgrenze_minuten` in the settings;
   the rest continues the next day and the page says so), and after "usage limit reached" no new try for two hours.
 

@@ -79,10 +79,10 @@ def pruefen(cfg, store: Store | None, call: bool = True, canvas: bool = True) ->
                               "„syllaai setup“ ausführen und ein neues Token eintragen." if de else "Run “syllaai setup” and enter a new token."))
         out += claude(de, call)
         if sys.platform == "darwin" and "Mobile Documents" in str(root):
-            out.append(_p(None, "Der Datenordner liegt in iCloud Drive: Auf diesem Mac läuft nichts von selbst im Hintergrund." if de else
-                          "The data folder is in iCloud Drive: on this Mac nothing runs by itself in the background.",
-                          "Mr. Mackey aktualisiert nur, wenn du in der App auf „Aktualisieren“ klickst (oder „syllaai run“), oder wenn ein anderes Gerät die Läufe macht." if de else
-                          "Mr. Mackey only updates when you click “Refresh” in the app (or “syllaai run”), or when another device does the runs."))
+            out.append(_p(None, "Der Datenordner liegt in iCloud Drive: Auf diesem Mac läuft Mr. Mackey nur, solange die App offen ist (dann jede Stunde)." if de else
+                          "The data folder is in iCloud Drive: on this Mac Mr. Mackey only runs while the app is open (then every hour).",
+                          "App offen lassen – oder ein anderes Gerät macht die Läufe." if de else
+                          "Keep the app open – or another device does the runs."))
     if store is None:
         return out
     # last run

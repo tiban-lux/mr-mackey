@@ -170,7 +170,14 @@ def chrome_bereit(settings: dict | None = None, log=print, warten: float | None 
         if sys.platform == "darwin":
             subprocess.run(["open", "-g", "-a", "Google Chrome"], capture_output=True, timeout=20)
         elif os.name == "nt":
-            subprocess.run(["cmd", "/c", "start", "", "/min", "chrome"], capture_output=True, timeout=20)
+            exe = next((p for p in (Path(os.environ.get(v, "")) / "Google" / "Chrome" / "Application" / "chrome.exe"
+                                    for v in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData") if os.environ.get(v)) if p.is_file()), None)
+            if not exe:
+                return False
+            si = subprocess.STARTUPINFO()
+            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            si.wShowWindow = 7                               # SW_SHOWMINNOACTIVE: minimised, the user's window keeps the focus
+            subprocess.Popen([str(exe)], startupinfo=si, close_fds=True)
         else:
             return False
     except (OSError, subprocess.SubprocessError) as e:
@@ -1160,7 +1167,10 @@ Termine/Tage gesamt, anwesend (present), abwesend (absent), zu spät (late). Sch
                     wave = [x for x in wave if x not in anw]
                     anw = []
             if any(x[0].chrome for x in wave) and time.time() < deadline and not stop["kind"]:
-                chrome_bereit(self.settings, self.log)
+                if chrome_bereit(self.settings, self.log):      # shown on the overview that day: Chrome did not open by magic
+                    self.kstate["_chrome"] = {"zeit": datetime.now().isoformat(timespec="minutes"),
+                                              "wofuer": "anwesenheit" if anw else "schulmail"}
+                    write_json(self.state_path, self.kstate)
             anw_fehler = 0
             with ThreadPoolExecutor(max_workers=1 if prio == 6 else max(1, workers)) as ex:   # 6 = Chrome: one browser
                 for t, res in ex.map(work, wave):
@@ -1218,4 +1228,4 @@ def status(store: Store) -> dict:
     ks = read_json(store.system("ki_state.json"), {}) or {}
     failed = [{"titel": v.get("titel", k), "art": v.get("art"), "fehler": v.get("fehler"), "versuche": v.get("versuche")}
               for k, v in ks.items() if not k.startswith("_") and isinstance(v, dict) and not v.get("ok")]
-    return {"fehlgeschlagen": failed, "lauf": ks.get("_lauf"), "claude": bool(find_claude())}
+    return {"fehlgeschlagen": failed, "lauf": ks.get("_lauf"), "claude": bool(find_claude()), "chrome": ks.get("_chrome")}

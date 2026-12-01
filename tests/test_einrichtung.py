@@ -372,6 +372,8 @@ class TestRunGuards(Base):
                 ki.Pipeline(self.st, log=lambda *a: None).run(workers=1, only="anwesenheit")
         self.assertEqual(len(tried), 2)                                          # not once per hourly run
         self.assertEqual(cb.call_count, 2)                                       # Chrome is opened for the round, not after
+        self.assertEqual(ki.status(self.st)["chrome"]["wofuer"], "anwesenheit")  # the overview says so that day
+        self.assertIn("chrome_open", dashboard.page(self.st) if analyze.run(self.st, today=TODAY, log=lambda *a: None) else "")
         self.assertEqual(einrichtung.stand(self.st, laeuft=False)["bausteine"]["anwesenheit"]["grund"], "chrome")
 
     def test_group_assignment_is_found_by_the_canvas_mark_and_never_twice(self):
@@ -390,30 +392,6 @@ class TestRunGuards(Base):
             t.apply({"projekte": [neu, {**neu, "course_id": 200, "task_id": None, "titel": "Other"}]})
         ps = read_json(self.st.system("projekte.json"))["projekte"]
         self.assertEqual([(p["course_id"], p["titel"]) for p in ps], [(100, "Workshop"), (200, "Other")])   # same course + day = same project
-
-
-class TestAutoRun(Base):
-    """The open app starts a run itself when nothing else did (Mac with the data in iCloud Drive, laptop was asleep)."""
-
-    def cfg(self, **extra):
-        return cfgmod.DeviceConfig(canvas_url="https://x", token_file="", data_dir=str(self.st.root), language="de", extra={"rolle": "haupt", **extra})
-
-    def test_when_a_run_is_due(self):
-        tag = datetime(2026, 12, 1, 10, 0)
-        self.assertTrue(app.auto_faellig(self.st, self.cfg(), tag))                               # no run yet
-        write_json(self.st.system("letzter_lauf.json"), {"ok": True, "ende": "2026-12-01T09:20:00"})
-        self.assertFalse(app.auto_faellig(self.st, self.cfg(), tag))                              # 40 min: the hourly job works
-        write_json(self.st.system("letzter_lauf.json"), {"ok": True, "ende": "2026-12-01T08:30:00"})
-        self.assertTrue(app.auto_faellig(self.st, self.cfg(), tag))                               # 90 min: nobody ran
-        self.assertFalse(app.auto_faellig(self.st, self.cfg(), tag, letzter_versuch=datetime(2026, 12, 1, 9, 30)))   # own try 30 min ago
-        self.assertFalse(app.auto_faellig(self.st, self.cfg(), datetime(2026, 12, 1, 3, 0)))      # not at night
-        self.assertFalse(app.auto_faellig(self.st, self.cfg(rolle="zweit"), tag))                 # view-only device
-        self.assertFalse(app.auto_faellig(self.st, self.cfg(auto_lauf=False), tag))               # switched off
-        self.assertFalse(app.auto_faellig(self.st, None, tag))
-        from syllaai.__main__ import device_id, device_name
-        write_json(self.st.system("lock.json"), {"geraet": device_name(), "geraet_id": device_id(), "pid": os.getpid(), "was": "run",
-                                                 "seit": datetime.now().isoformat(timespec="seconds")})
-        self.assertFalse(app.auto_faellig(self.st, self.cfg(), tag))                              # a run is working
 
 
 if __name__ == "__main__":
