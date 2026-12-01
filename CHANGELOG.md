@@ -3,6 +3,8 @@
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.8.0] – not released yet (runs on the author's own devices first)
 ### Added
 - **Setup is visible**: the overview shows a box "Setup – 2 of 5 areas read" while Claude has not read everything yet
   (school calendar, course rules, group projects, study material, attendance), with the reason and what to do: Claude
