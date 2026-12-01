@@ -3,6 +3,8 @@
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.7.2] – 2026-12-01
 ### Added
 - **Excused absences**: a missed day with a doctor's note can be recorded in `4_student/fehlzeit.json`
   (`{"kurse": {"<course id>": {"entschuldigt": 1, "text": "…"}}}`). Roll Call keeps counting the day, so the percentage
