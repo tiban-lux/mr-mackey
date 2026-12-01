@@ -4,6 +4,14 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.8.1] – 2026-12-01
+### Fixed
+- **Mac: 0.8.0 could lock the app out of its own data.** To show the app icon, 0.8.0 removed an entry from the app's
+  `Info.plist`. That file is part of the app's signature; about an hour later macOS refused the app its files in
+  iCloud Drive, Documents or Desktop ("Operation not permitted", the page could not be built, runs failed).
+  0.8.1 puts the original file back at app start and never edits it again. The icon is now set as a Finder icon next
+  to the signed files.
+
 ## [0.8.0] – 2026-12-01
 ### Added
 - **Setup is visible**: the overview shows a box "Setup – 2 of 5 areas read" while Claude has not read everything yet
@@ -52,8 +60,8 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 - A Mac and a Windows PC of the same user redid the "recognise study material" step in turns: the file list was
   sorted differently on the two systems. (A Mac-only user gets this step redone once.)
 - Notices in the "Important" box were tiny, grey and cut off after one line.
-- **Mac: the app icon showed Apple's grey script icon** in Finder, Dock and Spotlight. The app bundle named Apple's
-  own icon in its `Info.plist`; the entry is removed by the installer and, for existing installations, at app start.
+- **Mac: the app icon showed Apple's grey script icon** in Finder, on the Desktop and in Spotlight (the way it was
+  done in 0.8.0 was wrong – see 0.8.1).
 
 ## [0.7.2] – 2026-12-01
 ### Added

@@ -241,58 +241,65 @@ def _windows(cfg_dir: Path) -> bool:
     return True
 
 
-def _mac_plist(bundle: Path) -> bool:
-    """An applet made by osacompile carries Apple's script icon in Assets.car and names it in Info.plist
-    (CFBundleIconName). macOS prefers that entry over applet.icns – Finder, Dock and Spotlight showed the grey script
-    icon whatever we copied into the bundle. Without the entry, applet.icns (CFBundleIconFile) is used.
-    True = the entry was there and is removed."""
+def _mac_plist_heilen(bundle: Path) -> bool:
+    """Repair for 0.8.0: that version removed CFBundleIconName from the applet's Info.plist to show our icon. The file is
+    part of the app's signature – macOS (privacy protection, TCC) then refused the app its files in iCloud Drive,
+    Documents and Desktop about an hour later ("Operation not permitted"). An applet compiled again under the same
+    name has byte for byte the original Info.plist (and the same signature hash): put that file back.
+    True = the file was repaired."""
     import plistlib
     p = bundle / "Contents" / "Info.plist"
     try:
         with open(p, "rb") as f:
             info = plistlib.load(f)
-        if "CFBundleIconName" not in info:
-            return False
-        del info["CFBundleIconName"]
-        with open(p, "wb") as f:
-            plistlib.dump(info, f)
-        return True
     except (OSError, ValueError, plistlib.InvalidFileException):
         return False
+    if "CFBundleIconName" in info or info.get("CFBundleIconFile") != "applet":
+        return False                                    # untouched, or not an osacompile applet
+    with tempfile.TemporaryDirectory() as tmp:
+        fresh = Path(tmp) / bundle.name
+        try:
+            subprocess.run(["osacompile", "-o", str(fresh), "-e", "return"], capture_output=True, timeout=60, check=True)
+            with open(fresh / "Contents" / "Info.plist", "rb") as f:
+                if "CFBundleIconName" not in plistlib.load(f):
+                    return False
+            shutil.copyfile(fresh / "Contents" / "Info.plist", p)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            return False
+    return True
 
 
-def _mac_refresh(bundle: Path) -> None:
-    """Tell macOS to read the bundle again (icons are cached by LaunchServices)."""
-    bundle.touch()
-    ls = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
+MAC_ICON_JS = ("ObjC.import('AppKit');function run(a){var i=$.NSImage.alloc.initWithContentsOfFile(a[0]);"
+               "return i.isNil()?'kein Bild':String($.NSWorkspace.sharedWorkspace.setIconForFileOptions(i,a[1],0))}")
+MAC_ICON_V = "icon2"       # marker suffix: how the icon is installed (2 = Finder icon of the bundle, signature untouched)
+
+
+def _mac_icon(bundle: Path, png: Path) -> bool:
+    """Give the bundle our icon the way Finder's "Get Info → paste" does (a custom icon next to the app, not inside its
+    signed files). It wins over the script icon Apple puts into every applet – in Finder, on the Desktop, in Spotlight."""
     try:
-        if Path(ls).exists():
-            subprocess.run([ls, "-f", str(bundle)], capture_output=True, timeout=30)
+        r = subprocess.run(["osascript", "-l", "JavaScript", "-e", MAC_ICON_JS, str(png), str(bundle)],
+                           capture_output=True, text=True, timeout=60)
+        return r.returncode == 0 and "true" in (r.stdout or "")
     except (OSError, subprocess.SubprocessError):
-        pass
+        return False
 
 
 def _mac(cfg_dir: Path, apps_dir: Path) -> bool:
     src, marker = icon_file("icon.png", cfg_dir), cfg_dir / "symbol.sha256"
     bundles = [apps_dir / a for a in MAC_APPS if (apps_dir / a / "Contents" / "Resources").is_dir()]
-    fixed = [b for b in bundles if _mac_plist(b)]           # also when the icon file itself is already installed
-    for b in fixed:
-        _mac_refresh(b)
-    if not bundles or not due(src, marker):
-        return bool(fixed)
-    with tempfile.TemporaryDirectory() as tmp:
-        iconset = Path(tmp) / "SyllaAI.iconset"
-        iconset.mkdir()
-        for s in (16, 32, 64, 128, 256, 512):
-            subprocess.run(["sips", "-z", str(s), str(s), str(src), "--out", str(iconset / f"icon_{s}x{s}.png")],
-                           capture_output=True, timeout=60, check=True)
-        icns = Path(tmp) / "applet.icns"
-        subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(icns)], capture_output=True, timeout=60, check=True)
-        for b in bundles:
-            shutil.copyfile(icns, b / "Contents" / "Resources" / "applet.icns")
-            _mac_refresh(b)                                     # Finder reads the icon again
-    marker.write_text(_sha(src), encoding="utf-8")
-    return True
+    healed = [b for b in bundles if _mac_plist_heilen(b)]
+    want = _sha(src) + ":" + MAC_ICON_V if src.is_file() else ""
+    try:
+        have = marker.read_text(encoding="utf-8").strip()
+    except OSError:
+        have = ""
+    if not bundles or not want or have == want:
+        return bool(healed)
+    ok = [_mac_icon(b, src) for b in bundles]
+    if all(ok):
+        marker.write_text(want, encoding="utf-8")
+    return any(ok) or bool(healed)
 
 
 def sync(log=print, cfg_dir: Path | None = None) -> bool:
