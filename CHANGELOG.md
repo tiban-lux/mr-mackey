@@ -15,6 +15,8 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 ### Fixed
 - A run for a given day (`today=`) used the real clock to decide whether an exam is over; tests with a fixed day
   started to fail once that day had passed.
+- `syllaai eval`: a confirmed exam case is still found when the rules step names the exam a little differently
+  ("Mid-Term" → "Mid-Term Assessment"); the kind and number of the exam decide.
 
 ## [0.7.1] – 2026-11-30
 ### Changed
