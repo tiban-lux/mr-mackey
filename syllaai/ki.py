@@ -139,6 +139,74 @@ def call_claude(prompt: str, schema: dict, cwd: Path, model: str = DEFAULT_MODEL
     return so, meta
 
 
+# --------------------------------------------------------------------------- Chrome + daily budget
+
+TAG_MINUTEN = 90         # AI working time per day (sum over all steps) – a small plan must not be eaten up by Mr. Mackey.
+                         # Measured on one account with 7 courses: 5–56 min on normal days, about 2 h for the first reading.
+LIMIT_PAUSE_MIN = 120    # after "usage limit reached": do not even try for this long
+CHROME_WARTEN_S = 12     # the Claude extension needs a moment to connect after Chrome starts
+
+
+def chrome_laeuft() -> bool:
+    try:
+        if sys.platform == "darwin":
+            return subprocess.run(["pgrep", "-x", "Google Chrome"], capture_output=True, timeout=10).returncode == 0
+        if os.name == "nt":
+            r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq chrome.exe", "/NH"], capture_output=True, text=True, timeout=15)
+            return "chrome.exe" in (r.stdout or "").lower()
+        return subprocess.run(["pgrep", "-f", "chrome"], capture_output=True, timeout=10).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return True          # cannot tell -> do not start anything
+
+
+def chrome_bereit(settings: dict | None = None, log=print, warten: float | None = None) -> bool:
+    """Steps that read through Claude in Chrome (Roll Call, school mail, WhatsApp briefing) failed whenever Chrome was
+    closed. Start it in the background (once, not in front of the user's work) and give the extension time to connect.
+    Returns True when Chrome was started here. Switch off: settings "technik": {"chrome_selbst_oeffnen": false}."""
+    tech = (settings or {}).get("technik") or {}
+    if tech.get("chrome") is False or tech.get("chrome_selbst_oeffnen") is False or chrome_laeuft():
+        return False
+    try:
+        if sys.platform == "darwin":
+            subprocess.run(["open", "-g", "-a", "Google Chrome"], capture_output=True, timeout=20)
+        elif os.name == "nt":
+            exe = next((p for p in (Path(os.environ.get(v, "")) / "Google" / "Chrome" / "Application" / "chrome.exe"
+                                    for v in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData") if os.environ.get(v)) if p.is_file()), None)
+            if not exe:
+                return False
+            si = subprocess.STARTUPINFO()
+            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            si.wShowWindow = 7                               # SW_SHOWMINNOACTIVE: minimised, the user's window keeps the focus
+            subprocess.Popen([str(exe)], startupinfo=si, close_fds=True)
+        else:
+            return False
+    except (OSError, subprocess.SubprocessError) as e:
+        log(f"  Chrome konnte nicht geöffnet werden: {e!r}")
+        return False
+    log("  Chrome geöffnet (für Anwesenheit / Schulmail)")
+    time.sleep(CHROME_WARTEN_S if warten is None else warten)
+    return True
+
+
+def verbrauch_heute(store: Store) -> float:
+    """Seconds the AI worked today (sum over the steps in ki_log.jsonl)."""
+    heute, s = _today().isoformat(), 0.0
+    try:
+        with open(store.system("ki_log.jsonl"), encoding="utf-8") as f:
+            for line in f:
+                if heute not in line[:60]:
+                    continue
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                if str(e.get("zeit", "")).startswith(heute):
+                    s += float(e.get("sekunden") or 0)
+    except OSError:
+        pass
+    return s
+
+
 # --------------------------------------------------------------------------- validation (independent of the CLI)
 
 def validate(v: Any, s: dict, path: str = "$") -> list[str]:
@@ -354,6 +422,46 @@ def _today() -> date:
     return date.today()
 
 
+KAL_NAME = re.compile(r"calend|academic|planning|year", re.I)
+KAL_NAME2 = re.compile(r"kalender|calendrier|semester|holiday|vacances|ferien|term dates|key dates", re.I)
+KAL_WORT = re.compile(r"holidays?|vacation|\bbreak\b|exam(ination)? (week|period|session)|resit|retake|semester|"
+                      r"ferien|prüfungswoche|pruefungswoche|vorlesungsfrei|vacances|examens|congé|rentrée|rattrapage", re.I)
+KAL_EIGEN = "kalender_eigen"        # folder inside 2_hochschule/<Uni>/: the user's own calendar file (any format)
+
+
+def kalender_kandidaten(ud: Path) -> tuple[list[Path], list[Path]]:
+    """Files that may hold the academic calendar: (extracted Canvas files, the user's own files).
+    1. by file name (as before); 2. if no name fits: more names (other languages); 3. still nothing: by content
+    (at least three different calendar words in the text) – a school may call the file anything.
+    The user's own files (folder kalender_eigen) always count."""
+    eigene = sorted(f for f in (ud / KAL_EIGEN).glob("*") if f.is_file() and not f.name.startswith((".", "LIESMICH", "README")))
+    alle = [f for f in ud.rglob("dateien/*.md")]
+    cand = [f for f in alle if KAL_NAME.search(f.name)] or [f for f in alle if KAL_NAME2.search(f.name)]
+    if not cand:
+        for f in alle:
+            hits = {m.group(0).lower() for m in KAL_WORT.finditer(_txt(f, 8000))}
+            if len(hits) >= 3:
+                cand.append(f)
+    return cand, eigene
+
+
+GRUPPE = re.compile(r"group|gruppe|team|project|projekt|presentation|präsentation", re.I)
+
+
+def syllabus_gruppenteile(regeln: dict, schon: set) -> dict:
+    """{course_id: {graded part: percent}} – parts of the syllabus weights that are named like group or project work,
+    for courses that are not in 'schon' (they already have a project or a candidate)."""
+    out = {}
+    for cid, r in (regeln or {}).items():
+        if not isinstance(r, dict) or not str(cid).isdigit() or int(cid) in schon:
+            continue
+        w = r.get("gewichte_syllabus")
+        hit = {k: v for k, v in w.items() if GRUPPE.search(str(k))} if isinstance(w, dict) else {}
+        if hit:
+            out[int(cid)] = hit
+    return out
+
+
 class Pipeline:
     def __init__(self, store: Store, settings: dict | None = None, log=print, canvas=None, erneut: str | None = None,
                  eigene_root: Path | None = None):
@@ -434,8 +542,8 @@ class Pipeline:
         ud = self.uni_dir()
         if not ud:
             return []
-        cand = [f for f in ud.rglob("dateien/*.md") if re.search(r"calend|academic|planning|year", f.name, re.I)]
-        if not cand:
+        cand, eigene = kalender_kandidaten(ud)
+        if not cand and not eigene:
             return []
         # newest first (file names start with the upload date) – old years are noise and cost context
         files = sorted(cand, key=lambda f: f.name, reverse=True)[:3]
@@ -450,23 +558,26 @@ class Pipeline:
                     pdfs.append(p)
         listing = "\n".join(sorted(self.store.rel(f) for f in files))
         orig = "\n".join(self.store.rel(p) for p in pdfs)
+        own = "\n".join(self.store.rel(f) for f in eigene)
+        own_fp = [f"{f.name}:{f.stat().st_size}:{int(f.stat().st_mtime)}" for f in eigene]
 
         def apply(o):
             o.update({"schicht": 2, "hochschule": ud.name, "erstellt_von": f"Claude Code (KI-Pipeline {PROMPT_VERSION})",
                       "art": "abgeleitet", "erstellt": _today().isoformat()})
             write_json(out_path, o)
-        return [Task("kalender", "Hochschulkalender (Ferien, Prüfungswochen)", 0, [listing] + [_txt(f) for f in files],
+        return [Task("kalender", "Hochschulkalender (Ferien, Prüfungswochen)", 0, [listing] + [_txt(f) for f in files] + own_fp,
                      f"""Aufgabe: Finde den aktuell gültigen akademischen Kalender und gib Ferien, Prüfungswochen, Nachprüfungen,
 letzten Unterrichtstag und Semesterstart zurück. Heute ist {_today().isoformat()}.
 Kandidaten als Text: {listing}
 Originale als PDF (BEVORZUGT lesen – Kalender sind Tabellen, im Text sind Spalten/Monate oft vermischt):
 {orig or '(keine)'}
+{('Vom Nutzer selbst hingelegt (GILT VOR ALLEM ANDEREN – das ist sein Kalender):' + chr(10) + own) if own else ''}
 Prüfe jede Angabe gegen die Wochentage (z. B. 1-Jan = Friday passt zu 2027).
 Wähle die Datei des Jahrgangs des Nutzers: Kohorten-Code „{self._cohort()}“ (aus den Kursnamen, z. B. „BIB3_…“) – das ist
 der Name des Jahrgangs, NICHT das Studienjahr. Enthält ein Dateiname diesen Code, nimm diese Datei; sonst die neueste für das
 akademische Jahr {self._academic_year()}.
 Nur Zeiträume, die du sicher aus der Datei ablesen kannst. 'quelle' = Dateiname. 'gilt_fuer' = Jahrgang/Jahr laut Datei.""",
-                     SCHEMA_KALENDER, apply, adopt=lambda: out_path.exists(), extra_check=_check_dates)]
+                     SCHEMA_KALENDER, apply, adopt=lambda: out_path.exists() and not eigene, extra_check=_check_dates)]
 
     def _t_kursregeln(self, cid, c, base) -> list[Task]:
         syl = base / "syllabus.md"
@@ -554,7 +665,9 @@ Aufgaben (JSON):
                      extra_check=lambda o: [f"ID {i} fehlt" for i in {a["id"] for a in items} - {h["id"] for h in o["handlungen"]}])]
 
     def _t_lernquellen(self, cid, c, base) -> list[Task]:
-        files = sorted((base / "dateien").glob("*.md"))
+        # order by lower-case name: Windows sorts paths without case, macOS with – the same folder gave two different
+        # fingerprints, and a Mac and a PC of the same user redid this task in turns
+        files = sorted((base / "dateien").glob("*.md"), key=lambda f: f.name.lower())
         if not files:
             return []
         out = base / "lernen" / "quellen.json"
@@ -638,18 +751,29 @@ Jedes Textfeld ist ein Paar [Kurssprache ({course_lang}), Nutzersprache ({self.l
         for cid, c, base in self.courses():
             if c.get("info"):
                 continue
+            # Canvas marks a group assignment itself (group_category_id) – found whatever it is called
+            ag = self.raw(cid, "assignment_groups.json", []) or []
+            grp_ids = {a.get("id") for g in (ag if isinstance(ag, list) else []) for a in g.get("assignments", []) if a.get("group_category_id")}
             for a in self._open_assignments(cid):
-                if re.search(r"group|team|project|projekt|presentation|präsentation", f"{a['name']} {a['gruppe']}", re.I):
+                if a["id"] in grp_ids or re.search(r"group|team|project|projekt|presentation|präsentation", f"{a['name']} {a['gruppe']}", re.I):
                     rows.append({"course_id": cid, "kurs": c["name"], **a})
         regeln = read_json(self.store.system("kursregeln.json"), {}) or {}
         finals = {cid: [p for p in (r.get("pruefungen") or []) if re.search(r"group|gruppe|team|präsent|presentation", json.dumps(p, ensure_ascii=False), re.I)]
                   for cid, r in regeln.items() if isinstance(r, dict)}
         finals = {k: v for k, v in finals.items() if v}
-        if not rows and not finals:
-            return []
         path = self.store.system("projekte.json")
         existing = read_json(path, {}) or {}
-        payload = json.dumps({"aufgaben": rows, "pruefungen_als_gruppenarbeit": finals}, ensure_ascii=False, indent=0)
+        # A group project that exists only as a graded part in the syllabus ("Team Project 30 %") and has no Canvas
+        # assignment was never found. Only for courses without any project and without a candidate above – the
+        # payload (and with it the fingerprint) stays the same for everybody else.
+        teile = syllabus_gruppenteile(regeln, {r["course_id"] for r in rows} | {int(k) for k in finals if str(k).isdigit()}
+                                      | {p.get("course_id") for p in existing.get("projekte", [])})
+        names = {cid: c["name"] for cid, c, _ in self.courses()}
+        teile = {str(cid): {"kurs": names[cid], "notenteile": v} for cid, v in teile.items() if cid in names}
+        if not rows and not finals and not teile:
+            return []
+        payload = json.dumps({"aufgaben": rows, "pruefungen_als_gruppenarbeit": finals,
+                              **({"notenteile_laut_syllabus": teile} if teile else {})}, ensure_ascii=False, indent=0)
 
         def apply(o):
             with self._lock:
@@ -659,10 +783,13 @@ Jedes Textfeld ist ein Paar [Kurssprache ({course_lang}), Nutzersprache ({self.l
                 keep = list(cur.get("projekte", []))
                 have = {(p.get("course_id"), p.get("task_id")) for p in keep}
                 have_ids = {p.get("id") for p in keep}
+                # same course + same deadline day = the same project under another name (e.g. made from the syllabus
+                # first, then found again as a Canvas group assignment) – never a second card
+                have_day = {(p.get("course_id"), str(p.get("frist") or "")[:10]) for p in keep if p.get("frist")}
                 new = []
                 for p in o["projekte"]:
                     pid = f"c{p['course_id']}-{p['task_id'] or _slug(p['titel'])}"
-                    if (p["course_id"], p["task_id"]) in have or pid in have_ids:
+                    if (p["course_id"], p["task_id"]) in have or pid in have_ids or (p["course_id"], str(p.get("frist") or "")[:10]) in have_day:
                         continue
                     p.update({"id": pid, "pipeline": True,
                               "schritte": [{"id": f"s{i + 1}", **s} for i, s in enumerate(p["schritte"])]})
@@ -675,6 +802,8 @@ Jedes Textfeld ist ein Paar [Kurssprache ({course_lang}), Nutzersprache ({self.l
                      f"""Aufgabe: Erkenne die Gruppenprojekte (Team-/Gruppenarbeiten, Gruppenpräsentationen) und zerlege jedes in konkrete,
 abhakbare Teilschritte in der Reihenfolge der Arbeit (aus den Anforderungen abgeleitet, Fristen als JJJJ-MM-TT oder ISO-Zeit).
 Lies bei Bedarf die Syllabus-Dateien (3_kurse/<Kurs>/syllabus.md) und in der Beschreibung genannte Dateien in 3_kurse/<Kurs>/dateien/.
+„notenteile_laut_syllabus“ = Notenteile, die der Syllabus als Gruppen-/Projektarbeit nennt, zu denen es aber keine Canvas-Aufgabe
+gibt: lies den Syllabus des Kurses und lege das Projekt an (task_id = null), wenn es wirklich eine Gruppen-/Projektarbeit ist.
 Team = nur wenn eine Quelle die Mitglieder nennt (sonst leere Liste + in 'unbekannt'). Thema nur wenn genannt.
 'anteil' = Anteil an der Kursnote laut Quelle, sonst „unbekannt“. 'frist' = Abgabe/Präsentation (ISO). Texte auf {LANG_NAME.get(self.lang, self.lang)}.
 Schritt-Texte zeitlos formulieren: keine Momentaufnahmen wie „(Stand: 21)“ oder „bisher 3 von 5“ – der Fortschritt wird separat erfasst.
@@ -928,6 +1057,19 @@ Termine/Tage gesamt, anwesend (present), abwesend (absent), zu spät (late). Sch
         write_json(self.state_path, self.kstate)
         return todo
 
+    def offen(self, tasks: list | None = None) -> list[tuple[Task, str]]:
+        """Like plan(), but changes nothing (no adoption written, no call): what a run would still have to do.
+        For the status display – safe while a run is working."""
+        todo = []
+        for t in (self.tasks() if tasks is None else tasks):
+            s = self.kstate.get(t.key) or {}
+            if s.get("fp") == t.fp and s.get("ok"):
+                continue
+            if not s and t.adopt():
+                continue
+            todo.append((t, "neu" if not s else "geändert" if s.get("fp") != t.fp else "wiederholen"))
+        return todo
+
     def run_one(self, t: Task) -> dict:
         prompt, err_note, busy = t.prompt, "", 0
         attempt = 0
@@ -963,16 +1105,52 @@ Termine/Tage gesamt, anwesend (present), abwesend (absent), zu spät (late). Sch
             rep["abgebrochen"] = "nicht_installiert"
             self._record_global("nicht_installiert", "Claude Code wurde nicht gefunden.")
             return rep
+        # the plan of the user must survive: pause after "limit reached", and a ceiling for the AI time per day
+        lf = self.kstate.get("_lauf") or {}
+        try:
+            seit = (datetime.now() - datetime.fromisoformat(lf["zeit"])).total_seconds() / 60 if lf.get("abbruch") == "limit" else None
+        except (KeyError, ValueError, TypeError):
+            seit = None
+        if seit is not None and seit < LIMIT_PAUSE_MIN:
+            rep["abgebrochen"] = "limit"            # _lauf stays as it is: the pause ends LIMIT_PAUSE_MIN after the hit
+            return rep
+        try:
+            grenze = float(self.settings.get("ki_tagesgrenze_minuten", TAG_MINUTEN)) * 60
+        except (TypeError, ValueError):
+            grenze = TAG_MINUTEN * 60
+        used = {"s": verbrauch_heute(self.store), "voll": False}
+        if used["s"] >= grenze:
+            rep["abgebrochen"] = "tagesgrenze"
+            self._record_global("tagesgrenze", None)
+            return rep
         deadline = time.time() + max_minutes * 60
         stop = {"kind": None}
         log_path = self.store.system("ki_log.jsonl")
+        probe = {"ok": None}
+
+        def wirklich_abgemeldet() -> bool:
+            """"not logged in" is read from words in the error text – a page that says "login" in a Chrome step looks
+            the same. One tiny call settles it (once per run) before the whole run is stopped."""
+            if probe["ok"] is None:
+                try:
+                    call_claude("Antworte mit ok=true.", {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]},
+                                self.store.root, tools="", timeout=120)
+                    probe["ok"] = True
+                except KIError as e:
+                    probe["ok"] = e.kind not in ("nicht_angemeldet", "nicht_installiert")
+            return not probe["ok"]
 
         def work(item):
             t, reason = item
             if stop["kind"] or time.time() > deadline:
                 return t, None
+            if used["s"] >= grenze:
+                used["voll"] = True
+                return t, None
             self.log(f"  KI: {t.titel} ({reason}) …")
             res = self.run_one(t)
+            if not res["ok"] and res.get("art") == "nicht_angemeldet" and not wirklich_abgemeldet():
+                res["art"] = "fehler"               # Claude is logged in: this step failed for another reason
             if not res["ok"] and res.get("art") in ("nicht_angemeldet", "limit", "nicht_installiert"):
                 stop["kind"] = res["art"]
             return t, res
@@ -980,6 +1158,20 @@ Termine/Tage gesamt, anwesend (present), abwesend (absent), zu spät (late). Sch
         # tasks with lower prio first; chapters depend on lernquellen -> run in prio waves
         for prio in (0, 1, 2, 3, 4, 5, 6, 7):
             wave = [x for x in todo if x[0].prio == prio]
+            # attendance: one round per day (a second one only if the first failed) – not a new try every hour
+            anw = [x for x in wave if x[0].key.startswith("anwesenheit:")]
+            if anw:
+                a = self.kstate.get("_anwesenheit") or {}
+                heute = _today().isoformat()
+                if a.get("tag") == heute and not (a.get("fehler") and a.get("runden", 0) < 2):
+                    wave = [x for x in wave if x not in anw]
+                    anw = []
+            if any(x[0].chrome for x in wave) and time.time() < deadline and not stop["kind"]:
+                if chrome_bereit(self.settings, self.log):      # shown on the overview that day: Chrome did not open by magic
+                    self.kstate["_chrome"] = {"zeit": datetime.now().isoformat(timespec="minutes"),
+                                              "wofuer": "anwesenheit" if anw else "schulmail"}
+                    write_json(self.state_path, self.kstate)
+            anw_fehler = 0
             with ThreadPoolExecutor(max_workers=1 if prio == 6 else max(1, workers)) as ex:   # 6 = Chrome: one browser
                 for t, res in ex.map(work, wave):
                     if res is None:
@@ -996,11 +1188,22 @@ Termine/Tage gesamt, anwesend (present), abwesend (absent), zu spät (late). Sch
                             self.kstate[t.key] = {"fp": s.get("fp"), "ok": False, "zeit": entry["zeit"], "art": res.get("art"),
                                                   "fehler": res.get("fehler"), "versuche": s.get("versuche", 0) + 1, "titel": t.titel}
                             rep["fehler"] += 1
+                            anw_fehler += t.key.startswith("anwesenheit:")
+                        used["s"] += float(res.get("sekunden") or 0)
                         write_json(self.state_path, self.kstate)
                     rep["aufgaben"].append({"aufgabe": t.titel, "ok": res["ok"], "art": res.get("art")})
                     self.log(f"    {'✓' if res['ok'] else '✗ ' + str(res.get('art'))} {t.titel} ({res.get('sekunden', '–')} s)")
+            if anw:
+                a = self.kstate.get("_anwesenheit") or {}
+                heute = _today().isoformat()
+                self.kstate["_anwesenheit"] = {"tag": heute, "runden": (a.get("runden", 0) if a.get("tag") == heute else 0) + 1,
+                                               "fehler": bool(anw_fehler)}
+                write_json(self.state_path, self.kstate)
             if stop["kind"]:
                 rep["abgebrochen"] = stop["kind"]
+                break
+            if used["voll"]:
+                rep["abgebrochen"] = "tagesgrenze"
                 break
             if prio in (3, 6):  # outputs of this wave create new tasks (sources -> chapters, mail -> hinweise)
                 known = {x.key for x, _ in todo}
@@ -1025,4 +1228,4 @@ def status(store: Store) -> dict:
     ks = read_json(store.system("ki_state.json"), {}) or {}
     failed = [{"titel": v.get("titel", k), "art": v.get("art"), "fehler": v.get("fehler"), "versuche": v.get("versuche")}
               for k, v in ks.items() if not k.startswith("_") and isinstance(v, dict) and not v.get("ok")]
-    return {"fehlgeschlagen": failed, "lauf": ks.get("_lauf"), "claude": bool(find_claude())}
+    return {"fehlgeschlagen": failed, "lauf": ks.get("_lauf"), "claude": bool(find_claude()), "chrome": ks.get("_chrome")}

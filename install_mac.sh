@@ -74,6 +74,25 @@ fi
 cfgval() { "$HOME_APP/venv/bin/python" -c "import json,sys;c=json.load(open('$HOME_APP/config.json'));print(c.get('extra',{}).get('rolle','haupt') if sys.argv[1]=='rolle' else c.get(sys.argv[1],''))" "$1"; }
 ROLE="$(cfgval rolle)"
 DATA_DIR="$(cfgval data_dir)"
+
+# 4b) Claude Code really there AND logged in? (not on a view-only device) -------------------------------
+# Before, the installer only warned and went on: the dashboard came up, but nothing was ever understood.
+if [ "$ROLE" != "zweit" ]; then
+  while ! "$HOME_APP/bin/syllaai" doctor --claude; do
+    echo
+    echo "  Without Claude Code, Mr. Mackey shows your Canvas data but understands nothing"
+    echo "  (no course rules, no study cards, no group projects)."
+    if [ -n "${SYLLAAI_NOPAUSE:-}" ] || [ ! -t 0 ]; then
+      echo "  Fix it later and check with: syllaai doctor"
+      break
+    fi
+    echo "  Open a SECOND Terminal window, do the step above there, then come back to this window."
+    printf "  Press Enter to check again - or type s and Enter to go on without Claude: "
+    read -r ANS || ANS="s"
+    if [ "$ANS" = "s" ] || [ "$ANS" = "S" ]; then break; fi
+  done
+fi
+
 mkdir -p "$HOME/Library/LaunchAgents"
 LABEL_D="com.syllaai.dienst"
 uninstall_job() { launchctl bootout "gui/$(id -u)/$1" >/dev/null 2>&1 || true; rm -f "$HOME/Library/LaunchAgents/$1.plist"; }
@@ -152,6 +171,10 @@ if [ -f "$SRC/syllaai/assets/icon.png" ]; then
   iconutil -c icns "$ICONSET" -o "$APPDIR/Contents/Resources/applet.icns" >/dev/null 2>&1 || true
   touch "$APPDIR"
 fi
+# osacompile names Apple's own script icon in Info.plist (CFBundleIconName -> Assets.car); macOS prefers it over
+# applet.icns, so the app showed the grey script icon. Without the entry our icon is used.
+plutil -remove CFBundleIconName "$APPDIR/Contents/Info.plist" >/dev/null 2>&1 || true
+touch "$APPDIR"
 ln -sfn "$APPDIR" "$HOME/Desktop/Mr. Mackey"
 # Launcher "Mr. Mackey.app": Spotlight only finds apps by bundle name, and the real bundle must keep its path (see above).
 # It opens the real bundle through LaunchServices, so the privacy permissions stay with SyllaAI.app.
@@ -160,6 +183,7 @@ rm -rf "$LAUNCHER"
 osacompile -o "$LAUNCHER" -e "do shell script \"open '$APPDIR'\"" >/dev/null 2>&1 || true
 if [ -d "$LAUNCHER" ] && [ -f "$APPDIR/Contents/Resources/applet.icns" ]; then
   cp "$APPDIR/Contents/Resources/applet.icns" "$LAUNCHER/Contents/Resources/applet.icns"
+  plutil -remove CFBundleIconName "$LAUNCHER/Contents/Info.plist" >/dev/null 2>&1 || true
   touch "$LAUNCHER"
 fi
 [ -L "$HOME/Desktop/SyllaAI" ] && rm -f "$HOME/Desktop/SyllaAI"     # old link name (only if it is a link)

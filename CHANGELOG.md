@@ -4,6 +4,57 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.8.0] – 2026-12-01
+### Added
+- **Setup is visible**: the overview shows a box "Setup – 2 of 5 areas read" while Claude has not read everything yet
+  (school calendar, course rules, group projects, study material, attendance), with the reason and what to do: Claude
+  Code missing, not logged in, usage limit, run out of time, or simply still reading. The box follows the AI step by
+  step and disappears when everything is read.
+- **"Projects" and "Learn" stay in the menu** while they are not read yet and say so. Before, they were simply missing
+  after the first run and nobody knew why. The Learn page lists per course why there is no material (no files in
+  Canvas, no lecture slides recognised, slides without readable text).
+- **Self-check** after every run: gaps that will not close by themselves are named on the overview, in the context page
+  for Claude and once a week in the briefing – no school calendar, a course without syllabus, a group project that is
+  only in the syllabus, a Canvas grade the grade calculator does not count, AI steps that failed three times. Each
+  one can be ticked off.
+- **`syllaai doctor`**: checks Canvas access, Claude Code (found and logged in), the data folder, the last run and what
+  is not read yet – in plain sentences with what to do. Says so when a Mac with the data folder in iCloud Drive runs
+  nothing by itself.
+- **Own calendar file**: if no school calendar is found, put the file into `2_hochschule/<school>/kalender_eigen/`
+  (the folder is created with a note); the next run reads it.
+
+- **Chrome is opened by Mr. Mackey** (in the background) when a step needs it and it is closed: attendance (Roll Call),
+  school mail, the WhatsApp briefing. The overview says so on that day.
+  Switch off: `"chrome_selbst_oeffnen": false` under `technik` in the settings.
+- **Protection for the Claude plan**: at most 90 minutes of AI work per day (`ki_tagesgrenze_minuten` in the settings;
+  the rest continues the next day and the page says so), and after "usage limit reached" no new try for two hours.
+
+### Changed
+- **Attendance is read in one round per day** (a second one only if the first failed) instead of a new try every hour.
+- Group projects are found by Canvas' own mark for group assignments, whatever the assignment is called. The same
+  course with the same deadline day never becomes a second project card.
+- "Not logged in" is double-checked with one tiny call before a whole run is stopped – a web page that says "login"
+  in one step looked the same. An error without a known reason is shown with its original message.
+- CI parses the Windows installer with the PowerShell parser.
+- **Installers check Claude Code for real** (found *and* logged in) and offer to check again instead of printing a
+  warning and going on.
+- The school calendar is also found when its file has an unusual name (more names, then by content).
+- Group projects that exist only as a graded part in the syllabus (no Canvas assignment) are found – only for courses
+  that have no project yet.
+- The refresh button gives the AI 30 instead of 10 minutes while the first reading is not finished.
+
+### Fixed
+- **Refresh during a running run did nothing and said nothing** (the first run of the installer, the hourly run or the
+  other device held the lock). The button now says that a run is already working, and the page reloads when it is done.
+- **Exam weeks were a fixed text** ("11–22 Jan") for every user; they now come from the user's own school calendar.
+- A subject with "info" in its name ("Information Systems", "Business Informatics") was treated as the school's info
+  course and got no rules, no study material and no projects.
+- A Mac and a Windows PC of the same user redid the "recognise study material" step in turns: the file list was
+  sorted differently on the two systems. (A Mac-only user gets this step redone once.)
+- Notices in the "Important" box were tiny, grey and cut off after one line.
+- **Mac: the app icon showed Apple's grey script icon** in Finder, Dock and Spotlight. The app bundle named Apple's
+  own icon in its `Info.plist`; the entry is removed by the installer and, for existing installations, at app start.
+
 ## [0.7.2] – 2026-12-01
 ### Added
 - **Excused absences**: a missed day with a doctor's note can be recorded in `4_student/fehlzeit.json`

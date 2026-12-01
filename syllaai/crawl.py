@@ -32,8 +32,15 @@ def short_course_name(full: str) -> str:
     return full.strip()
 
 
+# a subject with "info" in its name is a teaching course, not the school's info course: as an info course it got no
+# rules, no study material and no projects
+INFO_FACH = re.compile(r"(?i)informati(k|cs|que)|information (systems?|technolog|management|security|science|literacy)|"
+                       r"infograph|infrastructur")
+
+
 def is_info_course(c: dict) -> bool:
-    return bool(re.search(r"(?i)student guide|info|orientation", c.get("name", "")))
+    name = c.get("name", "")
+    return bool(re.search(r"(?i)student guide|info|orientation", name)) and not INFO_FACH.search(name)
 
 
 def fingerprint(text: str) -> str:

@@ -338,5 +338,37 @@ class TestUpdateOnWindows(unittest.TestCase):
         self.assertEqual(started, [])
 
 
+class TestMacBundleIcon(unittest.TestCase):
+    """macOS showed the grey script icon for the app: osacompile names Apple's icon in Info.plist."""
+
+    def test_entry_that_hides_our_icon_is_removed_once(self):
+        import plistlib
+        from syllaai import symbole
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg = Path(d) / "Applications", Path(d) / "cfg"
+            cfg.mkdir()
+            for name in symbole.MAC_APPS:
+                (apps / name / "Contents" / "Resources").mkdir(parents=True)
+                with open(apps / name / "Contents" / "Info.plist", "wb") as f:
+                    plistlib.dump({"CFBundleIconFile": "applet", "CFBundleIconName": "applet", "CFBundleName": "x"}, f)
+            marker = cfg / "symbol.sha256"
+            marker.write_text(symbole._sha(symbole.icon_file("icon.png", cfg)), encoding="utf-8")     # icon file is up to date
+            with mock.patch.object(symbole, "_mac_refresh") as fresh:
+                self.assertTrue(symbole._mac(cfg, apps))                 # … but the entry was still there
+                self.assertEqual(fresh.call_count, 2)
+                for name in symbole.MAC_APPS:
+                    with open(apps / name / "Contents" / "Info.plist", "rb") as f:
+                        info = plistlib.load(f)
+                    self.assertNotIn("CFBundleIconName", info)
+                    self.assertEqual(info["CFBundleIconFile"], "applet")
+                fresh.reset_mock()
+                self.assertFalse(symbole._mac(cfg, apps))                # nothing left to do
+                fresh.assert_not_called()
+
+    def test_installer_removes_the_entry(self):
+        s = (Path(__file__).resolve().parents[1] / "install_mac.sh").read_text(encoding="utf-8")
+        self.assertEqual(s.count("plutil -remove CFBundleIconName"), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

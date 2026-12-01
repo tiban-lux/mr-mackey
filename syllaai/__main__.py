@@ -323,6 +323,9 @@ def main(argv=None) -> int:
     u = sub.add_parser("uninstall", help="remove Mr. Mackey from this computer (data folder is kept)")
     u.add_argument("--yes", action="store_true")
     sub.add_parser("dienst", help="Hintergrund-Dienst: hält das Dashboard am Laufen, startet nach Updates/Abstürzen neu")
+    s = sub.add_parser("doctor", help="check that everything Mr. Mackey needs is there – with what to do for each point")
+    s.add_argument("--claude", action="store_true", help="only: Claude Code found and logged in (used by the installer)")
+    s.add_argument("--schnell", action="store_true", help="without the small test call to Claude and without asking Canvas")
     s = sub.add_parser("ki")
     s.add_argument("--plan", action="store_true", help="nur anzeigen, was zu tun wäre")
     s.add_argument("--nur", help="nur Aufgaben, deren Schlüssel so beginnt (z. B. kursregeln)")
@@ -338,9 +341,19 @@ def main(argv=None) -> int:
         setup_wizard.run(answers, interactive=answers is None)
         return 0
 
+    if a.cmd == "doctor" and a.claude:                  # also before the setup: needs no settings
+        from . import doctor
+        c0 = cfgmod.load()
+        de = bool(c0 and c0.language == "de")
+        return doctor.drucken(doctor.claude(de, call=not a.schnell), de)
+
     cfg = _cfg()
     store = _store(cfg)
 
+    if a.cmd == "doctor":
+        from . import doctor
+        de = cfg.language == "de"
+        return doctor.drucken(doctor.pruefen(cfg, store, call=not a.schnell, canvas=not a.schnell), de)
     if a.cmd == "dienst":
         return supervise()
     if a.cmd == "update":

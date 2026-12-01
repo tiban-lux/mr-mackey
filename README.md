@@ -66,11 +66,17 @@ The setup asks for the **full path** of the data folder (drag the folder into th
 | `syllaai app` | open the app (dashboard, learning, ✓/✕) |
 | `syllaai run` | full run now: Canvas → files as text → filter → **AI** → calculate → dashboard |
 | `syllaai status` | version, device, role, Claude Code, failed AI steps |
+| `syllaai doctor` | checks Canvas access, Claude Code (found + logged in), the data folder, the last run and what is not read yet – with what to do for each point |
 | `syllaai update` | look for a new version now and install it |
 | `syllaai ki --plan` | what the AI would do next (no call) |
 | `syllaai eval` | check what Mr. Mackey shows against your own confirmed test cases: hit rate in % + list of errors (no AI, no Canvas call) |
 | `syllaai setup` | setup again / add a device |
 | `syllaai uninstall` | remove Mr. Mackey from this computer (data kept) |
+
+
+Mr. Mackey uses your own Claude plan. To keep a small plan usable it works at most 90 minutes of AI time per day
+(setting `ki_tagesgrenze_minuten`) and pauses two hours after a usage limit. The first reading of all courses can
+therefore take two days.
 
 ## Something is wrong?
 | Symptom | Fix |

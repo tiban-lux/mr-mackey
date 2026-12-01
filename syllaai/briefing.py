@@ -225,6 +225,12 @@ def build(store: Store, today: date | None = None, weekly: bool | None = None, s
             ask.append(f"KI: {f['titel']} – {f.get('art')}")
     except Exception:
         pass
+    e = lage.get("einrichtung") or {}
+    if e and not e.get("fertig") and e.get("grund") in ("nicht_installiert", "nicht_angemeldet"):
+        from . import einrichtung              # nothing gets read until the user acts – say it every day
+        ask.insert(0, einrichtung.satz(e, de))
+    if weekly:                                 # gaps that stay: once a week is enough, and never one the user ticked off
+        ask += [(c["text"] if de else c["text_en"]) for c in (lage.get("selbstcheck") or []) if not done.get(c["key"])][:3]
     if neu or ask:
         counts = [n for n in neu if n[:1].isdigit()]
         texts = [n for n in neu if not n[:1].isdigit()]
@@ -365,6 +371,7 @@ grund (nur wenn nicht gesendet: "login" = nicht angemeldet, "browser" = kein ein
         "gesendet": {"type": "boolean"}, "hinweis": {"type": "string"}, "grund": {"type": "string"},
         "chat_titel": {"type": "string"}, "feld_leer": {"type": "boolean"}}}
     try:
+        ki.chrome_bereit(read_json(store.system("settings.json"), {}) or {}, log=lambda *a: None)      # closed Chrome = no briefing
         out, meta = ki.call_claude(prompt, schema, store.root, tools="", chrome=True, timeout=600)
         return {"ok": bool(out.get("gesendet")), "hinweis": out.get("hinweis"),
                 "grund": None if out.get("gesendet") else wa_grund(out.get("grund"), out.get("hinweis")),

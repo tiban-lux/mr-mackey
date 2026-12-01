@@ -129,6 +129,11 @@ def _auto(store: Store) -> str:
         qs += [f"KI-Schritt fehlgeschlagen: {f['titel']} ({f.get('art')}: {str(f.get('fehler'))[:120]})" for f in ks.get("fehlgeschlagen", [])]
     except Exception:
         pass
+    e = lage.get("einrichtung") or {}
+    if e and not e.get("fertig"):
+        from . import einrichtung
+        qs.insert(0, "Einrichtung nicht fertig: " + einrichtung.satz(e, True))
+    qs += ["Selbst-Check: " + c["text"] for c in lage.get("selbstcheck") or [] if not done.get(c["key"])]
     if qs:
         L += ["", "## Offene Fragen / Lücken"] + [f"- {q}" for q in qs[:15]]
     L += ["", END]

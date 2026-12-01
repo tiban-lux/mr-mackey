@@ -51,6 +51,12 @@ def page(store: Store) -> str:
         lage["ki"] = ki.status(store)
     except Exception as e:            # status display must never break the page
         lage["ki"] = {"claude": True, "fehlgeschlagen": [{"titel": "Status", "fehler": str(e)}]}
+    try:                              # live: right while a run is still reading (lage.json is only written before/after)
+        from . import einrichtung
+        lage["einrichtung"], lage["selbstcheck"] = einrichtung.fuer_seite(store, lage)
+    except Exception:                 # status display must never break the page
+        lage.setdefault("einrichtung", None)
+        lage.setdefault("selbstcheck", [])
     kurse = lernen.load_all(store)   # no time plan (learning is not tied to dates; readiness in % instead)
     lern = {"muttersprache": lage.get("language", "en"), "kurse": {str(k): v for k, v in kurse.items()}}
     head = (ASSETS / "_head.html").read_text(encoding="utf-8")
