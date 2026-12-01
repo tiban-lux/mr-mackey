@@ -339,35 +339,61 @@ class TestUpdateOnWindows(unittest.TestCase):
 
 
 class TestMacBundleIcon(unittest.TestCase):
-    """macOS showed the grey script icon for the app: osacompile names Apple's icon in Info.plist."""
+    """0.8.0 edited the applet's Info.plist to show the icon – macOS then refused the app its files in iCloud Drive
+    (the file belongs to the signature). The icon is set next to the signed files, and a changed Info.plist is put back."""
 
-    def test_entry_that_hides_our_icon_is_removed_once(self):
+    def bundles(self, d, **info):
         import plistlib
-        from syllaai import symbole
-        with tempfile.TemporaryDirectory() as d:
-            apps, cfg = Path(d) / "Applications", Path(d) / "cfg"
-            cfg.mkdir()
-            for name in symbole.MAC_APPS:
-                (apps / name / "Contents" / "Resources").mkdir(parents=True)
-                with open(apps / name / "Contents" / "Info.plist", "wb") as f:
-                    plistlib.dump({"CFBundleIconFile": "applet", "CFBundleIconName": "applet", "CFBundleName": "x"}, f)
-            marker = cfg / "symbol.sha256"
-            marker.write_text(symbole._sha(symbole.icon_file("icon.png", cfg)), encoding="utf-8")     # icon file is up to date
-            with mock.patch.object(symbole, "_mac_refresh") as fresh:
-                self.assertTrue(symbole._mac(cfg, apps))                 # … but the entry was still there
-                self.assertEqual(fresh.call_count, 2)
-                for name in symbole.MAC_APPS:
-                    with open(apps / name / "Contents" / "Info.plist", "rb") as f:
-                        info = plistlib.load(f)
-                    self.assertNotIn("CFBundleIconName", info)
-                    self.assertEqual(info["CFBundleIconFile"], "applet")
-                fresh.reset_mock()
-                self.assertFalse(symbole._mac(cfg, apps))                # nothing left to do
-                fresh.assert_not_called()
+        apps, cfg = Path(d) / "Applications", Path(d) / "cfg"
+        cfg.mkdir()
+        for name in symbole.MAC_APPS:
+            (apps / name / "Contents" / "Resources").mkdir(parents=True)
+            with open(apps / name / "Contents" / "Info.plist", "wb") as f:
+                plistlib.dump({"CFBundleIconFile": "applet", "CFBundleName": "x", **info}, f)
+        return apps, cfg
 
-    def test_installer_removes_the_entry(self):
+    def test_icon_is_set_without_touching_the_signed_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg = self.bundles(d, CFBundleIconName="applet")
+            before = {n: (apps / n / "Contents" / "Info.plist").read_bytes() for n in symbole.MAC_APPS}
+            with mock.patch.object(symbole, "_mac_icon", return_value=True) as icon, mock.patch.object(symbole.subprocess, "run") as run:
+                self.assertTrue(symbole._mac(cfg, apps))
+                self.assertEqual(icon.call_count, 2)
+                run.assert_not_called()                                   # nothing compiled, nothing copied into the bundle
+                self.assertFalse(symbole._mac(cfg, apps))                 # done once
+                self.assertEqual(icon.call_count, 2)
+            for n in symbole.MAC_APPS:
+                self.assertEqual((apps / n / "Contents" / "Info.plist").read_bytes(), before[n])
+                self.assertFalse((apps / n / "Contents" / "Resources" / "applet.icns").exists())
+
+    def test_failed_icon_is_tried_again_next_start(self):
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg = self.bundles(d, CFBundleIconName="applet")
+            with mock.patch.object(symbole, "_mac_icon", return_value=False) as icon:
+                self.assertFalse(symbole._mac(cfg, apps))
+                self.assertFalse(symbole._mac(cfg, apps))
+                self.assertEqual(icon.call_count, 4)
+
+    def test_info_plist_changed_by_0_8_0_is_put_back(self):
+        import plistlib
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg = self.bundles(d)                                   # the entry is missing: 0.8.0 was here
+            original = plistlib.dumps({"CFBundleIconFile": "applet", "CFBundleIconName": "applet", "CFBundleName": "orig"})
+
+            def osacompile(cmd, **kw):
+                out = Path(cmd[cmd.index("-o") + 1])
+                (out / "Contents").mkdir(parents=True)
+                (out / "Contents" / "Info.plist").write_bytes(original)
+                return mock.Mock(returncode=0)
+            with mock.patch.object(symbole.subprocess, "run", side_effect=osacompile), mock.patch.object(symbole, "_mac_icon", return_value=True):
+                self.assertTrue(symbole._mac(cfg, apps))
+            for n in symbole.MAC_APPS:
+                self.assertEqual((apps / n / "Contents" / "Info.plist").read_bytes(), original)
+
+    def test_installer_never_edits_info_plist(self):
         s = (Path(__file__).resolve().parents[1] / "install_mac.sh").read_text(encoding="utf-8")
-        self.assertEqual(s.count("plutil -remove CFBundleIconName"), 2)
+        self.assertNotIn("plutil -remove", s)
+        self.assertNotIn("PlistBuddy", s)
 
 
 if __name__ == "__main__":
