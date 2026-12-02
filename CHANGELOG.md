@@ -4,6 +4,13 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.8.2] – 2026-12-02
+### Fixed
+- **Mac: the Desktop link kept the icon of an older version.** The app itself was current, the link on the Desktop
+  still showed the 0.7.0 drawing. After the icon is set, the app now makes its Desktop link again, so Finder reads
+  the picture anew. Only the link "Mr. Mackey" that points at the app is touched.
+- An icon that could not be set is written to the log instead of failing silently.
+
 ## [0.8.1] – 2026-12-01
 ### Fixed
 - **Mac: 0.8.0 could lock the app out of its own data.** To show the app icon, 0.8.0 removed an entry from the app's
