@@ -374,6 +374,49 @@ class TestMacBundleIcon(unittest.TestCase):
                 self.assertFalse(symbole._mac(cfg, apps))
                 self.assertEqual(icon.call_count, 4)
 
+    def test_desktop_link_is_made_again_with_the_new_icon(self):
+        # Finder remembers the picture of a link: users on the newest version still saw the 0.7.0 icon on the Desktop
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg = self.bundles(d, CFBundleIconName="applet")
+            desk = Path(d) / "Desktop"
+            desk.mkdir()
+            ours, foreign, plain = desk / "Mr. Mackey", desk / "Other", desk / "notes.txt"
+            os.symlink(apps / "SyllaAI.app", ours)
+            os.symlink(Path(d) / "cfg", foreign)
+            plain.write_text("x", encoding="utf-8")
+            with mock.patch.object(symbole, "_mac_icon", return_value=True), \
+                    mock.patch.object(symbole.os, "symlink", wraps=os.symlink) as made:
+                self.assertTrue(symbole._mac(cfg, apps, desk))
+                made.assert_called_once_with(str(apps / "SyllaAI.app"), ours)      # only our link, made again
+                self.assertFalse(symbole._mac(cfg, apps, desk))                    # done once
+                made.assert_called_once()
+            self.assertTrue(ours.is_symlink())
+            self.assertEqual(Path(os.readlink(ours)), apps / "SyllaAI.app")
+            self.assertEqual(Path(os.readlink(foreign)), Path(d) / "cfg")
+            self.assertEqual(plain.read_text(encoding="utf-8"), "x")
+
+    def test_desktop_link_stays_when_the_icon_could_not_be_set(self):
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg = self.bundles(d, CFBundleIconName="applet")
+            desk = Path(d) / "Desktop"
+            desk.mkdir()
+            os.symlink(apps / "SyllaAI.app", desk / "Mr. Mackey")
+            logs = []
+            with mock.patch.object(symbole, "_mac_icon", return_value=False), mock.patch.object(symbole, "_mac_links") as links:
+                self.assertFalse(symbole._mac(cfg, apps, desk, logs.append))
+                links.assert_not_called()
+            self.assertEqual(len(logs), 1)
+            self.assertIn("SyllaAI.app", logs[0])
+
+    def test_a_file_named_like_the_link_is_never_removed(self):
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg = self.bundles(d, CFBundleIconName="applet")
+            desk = Path(d) / "Desktop"
+            desk.mkdir()
+            (desk / "Mr. Mackey").write_text("my own file", encoding="utf-8")
+            self.assertEqual(symbole._mac_links(desk, [apps / n for n in symbole.MAC_APPS]), 0)
+            self.assertEqual((desk / "Mr. Mackey").read_text(encoding="utf-8"), "my own file")
+
     def test_info_plist_changed_by_0_8_0_is_put_back(self):
         import plistlib
         with tempfile.TemporaryDirectory() as d:

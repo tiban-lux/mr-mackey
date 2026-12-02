@@ -18,6 +18,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import io
+import os
 import re
 import shutil
 import subprocess
@@ -271,7 +272,9 @@ def _mac_plist_heilen(bundle: Path) -> bool:
 
 MAC_ICON_JS = ("ObjC.import('AppKit');function run(a){var i=$.NSImage.alloc.initWithContentsOfFile(a[0]);"
                "return i.isNil()?'kein Bild':String($.NSWorkspace.sharedWorkspace.setIconForFileOptions(i,a[1],0))}")
-MAC_ICON_V = "icon2"       # marker suffix: how the icon is installed (2 = Finder icon of the bundle, signature untouched)
+MAC_ICON_V = "icon3"       # marker suffix: how the icon is installed (2 = Finder icon of the bundle, signature untouched;
+                           # 3 = the Desktop link is made again, so Finder drops the picture it remembered for it)
+MAC_LINKS = ("Mr. Mackey",)     # Desktop links the installer makes (install_mac.sh)
 
 
 def _mac_icon(bundle: Path, png: Path) -> bool:
@@ -285,7 +288,28 @@ def _mac_icon(bundle: Path, png: Path) -> bool:
         return False
 
 
-def _mac(cfg_dir: Path, apps_dir: Path) -> bool:
+def _mac_links(desktop: Path, bundles: list) -> int:
+    """Make our Desktop link again. Finder remembers the picture of a link and does not look again when the icon of
+    the app behind it changes – users kept seeing the icon of an older version on the Desktop while the app itself
+    was current. A new link is a new file for Finder. Only a link that points at one of our bundles is touched."""
+    n = 0
+    for name in MAC_LINKS:
+        link = desktop / name
+        try:
+            if not link.is_symlink():
+                continue
+            target = os.readlink(link)
+            if Path(target) not in bundles:
+                continue
+            link.unlink()
+            os.symlink(target, link)
+            n += 1
+        except OSError:                   # no access to the Desktop folder (privacy protection) -> the link stays as it is
+            continue
+    return n
+
+
+def _mac(cfg_dir: Path, apps_dir: Path, desktop: Path | None = None, log=None) -> bool:
     src, marker = icon_file("icon.png", cfg_dir), cfg_dir / "symbol.sha256"
     bundles = [apps_dir / a for a in MAC_APPS if (apps_dir / a / "Contents" / "Resources").is_dir()]
     healed = [b for b in bundles if _mac_plist_heilen(b)]
@@ -298,7 +322,11 @@ def _mac(cfg_dir: Path, apps_dir: Path) -> bool:
         return bool(healed)
     ok = [_mac_icon(b, src) for b in bundles]
     if all(ok):
+        if desktop is not None:
+            _mac_links(desktop, bundles)
         marker.write_text(want, encoding="utf-8")
+    elif log:                             # tried again at the next start; the line says why the old icon is still there
+        log("App-Symbol: konnte nicht gesetzt werden für " + ", ".join(b.name for b, o in zip(bundles, ok) if not o))
     return any(ok) or bool(healed)
 
 
@@ -309,7 +337,7 @@ def sync(log=print, cfg_dir: Path | None = None) -> bool:
         if sys.platform == "win32":
             done = _windows(cfg_dir)
         elif sys.platform == "darwin":
-            done = _mac(cfg_dir, Path.home() / "Applications")
+            done = _mac(cfg_dir, Path.home() / "Applications", Path.home() / "Desktop", log)
         else:
             return False
     except Exception as e:
