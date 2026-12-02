@@ -374,6 +374,7 @@ class TestMacBundleIcon(unittest.TestCase):
                 self.assertFalse(symbole._mac(cfg, apps))
                 self.assertEqual(icon.call_count, 4)
 
+    @unittest.skipIf(sys.platform == "win32", "Mac feature; Windows reads links back in another spelling")
     def test_desktop_link_is_made_again_with_the_new_icon(self):
         # Finder remembers the picture of a link: users on the newest version still saw the 0.7.0 icon on the Desktop
         with tempfile.TemporaryDirectory() as d:
@@ -395,6 +396,7 @@ class TestMacBundleIcon(unittest.TestCase):
             self.assertEqual(Path(os.readlink(foreign)), Path(d) / "cfg")
             self.assertEqual(plain.read_text(encoding="utf-8"), "x")
 
+    @unittest.skipIf(sys.platform == "win32", "Mac feature; Windows reads links back in another spelling")
     def test_desktop_link_stays_when_the_icon_could_not_be_set(self):
         with tempfile.TemporaryDirectory() as d:
             apps, cfg = self.bundles(d, CFBundleIconName="applet")
