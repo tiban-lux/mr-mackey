@@ -4,12 +4,19 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 
 ## [Unreleased]
 
-## [0.8.2] – 2026-12-02
+## [0.8.2] – 2026-12-04
 ### Fixed
 - **Mac: the Desktop link kept the icon of an older version.** The app itself was current, the link on the Desktop
   still showed the 0.7.0 drawing. After the icon is set, the app now makes its Desktop link again, so Finder reads
   the picture anew. Only the link "Mr. Mackey" that points at the app is touched.
 - An icon that could not be set is written to the log instead of failing silently.
+- **Setup: the folder question no longer points Mac users at iCloud.** It said "folder in iCloud or OneDrive", although
+  on a Mac the suggested local folder is the right one (background runs cannot open files in iCloud Drive). It now
+  says "Enter = suggested folder".
+- **Setup: the notification question only offers what works.** It listed mail, teams and calendar, which were saved
+  and then ignored. Now: `whatsapp` (needs Claude in Chrome) and `device` / `geraet` (notice on this computer).
+  Old answers such as `phone` or `handy` are understood, unknown ones are named and skipped. Without Claude in
+  Chrome the suggestion is the notice on this computer instead of WhatsApp, which could never arrive.
 
 ## [0.8.1] – 2026-12-01
 ### Fixed
