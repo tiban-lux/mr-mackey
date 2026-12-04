@@ -110,6 +110,19 @@ class TestSetupInput(unittest.TestCase):
         self.assertEqual(parse_languages(""), ["en"])
         self.assertEqual(parse_languages("deutsch!"), ["en"])
 
+    def test_channels_only_what_can_be_delivered(self):
+        import io, contextlib
+        from syllaai import setup_wizard as sw
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(sw.parse_channels("WhatsApp, mail, phone, teams"), ["whatsapp", "geraet"])
+            self.assertIn("mail, teams", out.getvalue())
+            self.assertEqual(sw.parse_channels("handy", True), ["geraet"])
+            self.assertEqual(sw.parse_channels("kalender", True), ["geraet"])     # nothing usable → this computer
+            self.assertEqual(sw.parse_channels(""), ["geraet"])
+        for lang in ("de", "en"):
+            self.assertNotIn("iCloud", sw.T[lang]["data_dir"])
+            self.assertNotIn("teams", sw.T[lang]["channels"])
+
     def test_data_dir_must_be_full_path(self):
         from syllaai import setup_wizard as sw
         with self.assertRaises(ValueError):

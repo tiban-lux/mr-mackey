@@ -23,7 +23,7 @@ T = {
         "token_how": "Canvas → Konto → Einstellungen → 'Neues Access-Token'. Token einfügen ODER Pfad zu einer Token-Datei",
         "token_ok": "Canvas verbunden als",
         "token_bad": "Token funktioniert nicht",
-        "data_dir": "Wo soll Mr. Mackey deine Daten ablegen? (Ordner in iCloud oder OneDrive)",
+        "data_dir": "Wo soll Mr. Mackey deine Daten ablegen? (Enter = vorgeschlagener Ordner)",
         "office": "Office lokal gefunden",
         "office_no": "Office lokal nicht gefunden → Browser",
         "chrome": "Claude in Chrome installiert und bei Canvas + Microsoft angemeldet?",
@@ -31,7 +31,7 @@ T = {
         "rel_head": "Freigaben – empfohlen: alles lesen, eigener Bereich ohne Rückfrage, Nachrichten an andere nur nach Bestätigung.",
         "rel_all": "Empfehlung übernehmen?",
         "rel_q": "Freigabe",
-        "channels": "Wo sollen Meldungen ankommen? (Reihenfolge = Priorität, Komma) – whatsapp, mail, handy, teams, kalender",
+        "channels": "Wo sollen Meldungen ankommen? (Reihenfolge = Priorität, Komma) – whatsapp (braucht Claude in Chrome), geraet (Hinweis auf diesem Computer)",
         "brief_morning": "Morgen-Briefing: 1 Std. vor der ersten Veranstaltung, an freien Tagen um (Uhrzeit)",
         "brief_evening": "Abend-Check (nur wenn morgen etwas ansteht) um",
         "brief_week": "Wochen-Briefing am Montagmorgen?",
@@ -52,7 +52,7 @@ T = {
         "token_how": "Canvas → Account → Settings → 'New access token'. Paste the token OR a path to a token file",
         "token_ok": "Canvas connected as",
         "token_bad": "Token does not work",
-        "data_dir": "Where should Mr. Mackey keep your data? (folder in iCloud or OneDrive)",
+        "data_dir": "Where should Mr. Mackey keep your data? (Enter = suggested folder)",
         "office": "Local Office found",
         "office_no": "Local Office not found → browser",
         "chrome": "Claude in Chrome installed and signed in to Canvas + Microsoft?",
@@ -60,7 +60,7 @@ T = {
         "rel_head": "Permissions – recommended: read everything, own area without asking, messages to others only after confirmation.",
         "rel_all": "Accept the recommendation?",
         "rel_q": "Permission",
-        "channels": "Where should notifications arrive? (order = priority, comma) – whatsapp, mail, phone, teams, calendar",
+        "channels": "Where should notifications arrive? (order = priority, comma) – whatsapp (needs Claude in Chrome), device (notice on this computer)",
         "brief_morning": "Morning briefing: 1 h before the first class, on free days at (time)",
         "brief_evening": "Evening check (only if something is due tomorrow) at",
         "brief_week": "Weekly briefing on Monday morning?",
@@ -229,6 +229,30 @@ def check_claude(lang: str) -> bool:
         return False
 
 
+CHANNEL_ALIAS = {"whatsapp": "whatsapp", "wa": "whatsapp",
+                 "geraet": "geraet", "gerät": "geraet", "device": "geraet", "handy": "geraet", "phone": "geraet",
+                 "computer": "geraet", "mac": "geraet", "pc": "geraet"}
+
+
+def parse_channels(raw: str, de: bool = False) -> list[str]:
+    """'WhatsApp, phone' → ['whatsapp', 'geraet']. Only channels the briefing can really deliver are kept; until 0.8.1
+    the question offered mail, teams and calendar, which were stored and then silently ignored. Nothing usable →
+    notice on this computer."""
+    out, unknown = [], []
+    for c in re.split(r"[\s,;/]+", (raw or "").strip().lower()):
+        if not c:
+            continue
+        k = CHANNEL_ALIAS.get(c)
+        if k is None:
+            unknown.append(c)
+        elif k not in out:
+            out.append(k)
+    if unknown:
+        print("! " + ((", ".join(unknown) + ": gibt es noch nicht – übersprungen.") if de else
+                      (", ".join(unknown) + ": not available yet – skipped.")))
+    return out or ["geraet"]
+
+
 def parse_languages(raw: str) -> list[str]:
     """'en, de' / 'de de' / 'DE' → ['en', 'de'] / ['de'] / ['de']. First = main language. Mac test 22.11.:
     'en, de' was stored as ONE language code → the app tried to translate the interface into 'en, de'."""
@@ -360,7 +384,8 @@ def run(answers: dict | None = None, interactive: bool = True) -> dict:
     # 3 Grundeinstellungen ----------------------------------------------
     ctx = detect_context(cv, canvas_url)
     print(f"✓ {t['detected']}: {ctx['university']} · {ctx['programme'] or '?'}{ctx['year'] or ''} · {ctx['active_courses']} Kurse/courses")
-    channels = [c.strip() for c in A.ask("channels", "channels", "whatsapp,mail").split(",") if c.strip()]
+    # WhatsApp goes through Claude in Chrome: without it the default is the notice on this computer
+    channels = parse_channels(A.ask("channels", "channels", "whatsapp" if chrome else ("geraet" if de else "device")), de)
     morning = A.ask("morning_free_day", "brief_morning", "09:00")
     evening = A.ask("evening_check", "brief_evening", "20:00")
     weekly = A.yes("weekly_monday", "brief_week", True)
