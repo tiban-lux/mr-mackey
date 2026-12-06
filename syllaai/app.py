@@ -365,6 +365,7 @@ def raise_window(port: int) -> bool:
                     '  repeat with w in windows',
                     '   repeat with t in tabs of w',
                     f'    if URL of t starts with "http://127.0.0.1:{port}" then',
+                    '     set minimized of w to false',      # window in the Dock: "activate" alone leaves it there
                     '     set index of w to 1',
                     '     activate',
                     '     return "ok"',
