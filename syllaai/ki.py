@@ -388,6 +388,11 @@ def _txt(p: Path, limit: int = 0) -> str:
     return t[:limit] if limit else t
 
 
+def _ohne_stand(text: str) -> str:
+    """A stored file without the line that only says when it was last written."""
+    return re.sub(r"(?m)^stand: .*\n", "", text, count=1)
+
+
 def _strip_html(s: str | None) -> str:
     s = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", s or "", flags=re.S | re.I)
     s = re.sub(r"<br\s*/?>|</p>|</li>|</h\d>", "\n", s, flags=re.I)
@@ -587,10 +592,15 @@ Nur Zeiträume, die du sicher aus der Datei ablesen kannst. 'quelle' = Dateiname
         path = self.store.system("kursregeln.json")
         files = "\n".join(self.store.rel(f) for f in ([syl] if syl.exists() else []) + extra)
         ev = self.raw(cid, "events.json", []) or []
-        sessions = [f"{(e.get('start_at') or '')[:16]}  {e.get('title', '')}" + (" (freiwillig)" if re.search(r"\bTA\b|optional", e.get("title", ""), re.I) else "")
-                    for e in sorted(ev if isinstance(ev, list) else [], key=lambda e: e.get("start_at") or "")]
+        # local time: Canvas stores UTC ("13:30Z" is 14:30 in Luxembourg) – given raw, every exam time from the calendar
+        # came out one hour early (two in summer)
+        from .crawl import local
+        sessions = [f"{local(e['start_at']).strftime('%Y-%m-%d %H:%M')}  {e.get('title', '')}" + (" (freiwillig)" if re.search(r"\bTA\b|optional", e.get("title", ""), re.I) else "")
+                    for e in sorted((x for x in (ev if isinstance(ev, list) else []) if x.get("start_at")), key=lambda e: e["start_at"])]
         sess_txt = "\n".join(f"{i + 1:>2}. {s}" for i, s in enumerate(sessions)) or "(keine)"
-        return [Task(f"kursregeln:{cid}", f"Kursregeln {c['name']}", 1, ["v2", files, sess_txt, _txt(syl)] + [_txt(f) for f in extra],
+        # the fingerprint leaves out the line "stand: <today>" of syllabus.md: with it every course was read again by the
+        # AI once a day although nothing had changed (and each reading named exams a little differently)
+        return [Task(f"kursregeln:{cid}", f"Kursregeln {c['name']}", 1, ["v3", files, sess_txt, _ohne_stand(_txt(syl))] + [_txt(f) for f in extra],
                      f"""Aufgabe: Lies die Kursregeln des Kurses „{c['name']}“ (Canvas-ID {cid}) aus diesen Dateien:
 {files}
 Gesucht:
@@ -603,7 +613,7 @@ Gesucht:
   Nennt der Syllabus nur eine Sitzungsnummer („Session 13“), ordne sie über die Kalendertermine unten zu (n-te Pflichtsitzung,
   freiwillige nicht mitzählen) und nur, wenn das eindeutig ist; dann in 'format' den Zusatz „(Datum aus Sitzung N abgeleitet)“. Liegt ein Datum in einem früheren Studienjahr (Syllabus vom Vorjahr), Datum = null.
   Akademisches Jahr: {self._academic_year()}.
-Kalendertermine des Kurses (Canvas, chronologisch):
+Kalendertermine des Kurses (Canvas, chronologisch, Ortszeit):
 {sess_txt}
 - peer_review: Anteil/Regel, sonst null
 - sonstiges: höchstens 8 wirklich praxisrelevante Regeln (Lektüre-Pflicht, Abgabe-Regeln, Kontaktweg …), kurz, auf {LANG_NAME.get(self.lang, self.lang)}

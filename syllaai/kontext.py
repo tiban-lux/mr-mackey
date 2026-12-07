@@ -39,7 +39,7 @@ def _auto(store: Store) -> str:
          "## Wo liegt was",
          "| Ort | Inhalt |", "|---|---|",
          "| `3_kurse/<Kurs>/` | syllabus.md, aufgaben.md, kursprofil.md, `dateien/` (alle Folien als Volltext), `ankuendigungen/`, `lernen/` (Kurzfassungen, Karten) |",
-         "| `2_hochschule/<Uni>/` | Student Guide, `kalender.json` (Ferien, Prüfungswochen) |",
+         "| `2_hochschule/<Uni>/` | Student Guide, `kalender.json` (Ferien, Prüfungswochen), `pruefungsplan.json` (amtlicher Prüfungsplan der Schule, falls vorhanden – gilt vor Canvas-Kalender und Syllabus) |",
          "| `4_student/` | profil.md, `erledigt.json` (✓/✕ des Nutzers), `lernfortschritt.json`, lernprofil.md |",
          "| `_system/` | lage.json (alles berechnet), kursregeln.json, handlungen.json, projekte.json, anwesenheit.json, ki_state.json, ki_log.jsonl |",
          "| `briefings/` | ein Briefing pro Tag |", "",
@@ -70,7 +70,17 @@ def _auto(store: Store) -> str:
         L += ["- Laut Canvas fehlend:"] + [f"  - {t['course']}: {t['action']}" for t in miss]
     ex = [e for e in lage.get("exams", []) if e.get("datum") and date.fromisoformat(e["datum"]) >= today]
     if ex:
-        L += ["- Prüfungen:"] + [f"  - {e['datum']}{' (ca.)' if e.get('ungefaehr') else ''} · {e['course']}: {e['art']} – {e.get('format') or ''}" for e in ex]
+        L += ["- Prüfungen:"] + [f"  - {e['datum']}{' (ca.)' if e.get('ungefaehr') else ''}{' ' + e['zeit'] if e.get('zeit') and (e.get('quelle') or e.get('zeit_quelle')) else ''}"
+                                 f"{' (' + e['quelle_text'] + ')' if e.get('quelle_text') else ''} · {e['course']}: {e['art']} – {e.get('format') or ''}" for e in ex]
+    tm = [x for x in lage.get("termine") or [] if x.get("datum") and date.fromisoformat(x["datum"]) >= today]
+    if tm:
+        L += ["- Weitere Termine der Prüfungszeit (keine Prüfung zum Lernen):"] + [
+            f"  - {x['datum']}{' ' + x['zeit'] if x.get('zeit') else ''} · {x['course']}: {x['text']} "
+            f"({'laut Prüfungsplan' if x.get('quelle') == 'pruefungsplan' else 'laut Canvas-Kalender'})" for x in tm]
+    pp = lage.get("pruefungsplan") or {}
+    if pp.get("quellen"):
+        L.append(f"- Amtlicher Prüfungsplan: `{pp['quellen'][0]}` (Stand {pp.get('stand')}, Jahrgang {pp.get('jahrgang') or 'ohne Abschnitte'}) – "
+                 "gilt vor Canvas-Kalender und Syllabus; Abweichungen stehen unter „Offene Fragen“.")
     wrote = [(c["name"], e) for c in lage.get("courses", []) for e in c.get("exams", []) if e.get("geschrieben")]
     if wrote:
         L += ["- Schon geschrieben (laut Canvas):"] + [
