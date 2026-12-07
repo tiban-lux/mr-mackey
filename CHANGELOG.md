@@ -3,6 +3,8 @@
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.9.0] – 2026-12-07
 ### Added
 - **The school's exam schedule is its own source.** A schedule among the files of the info course ("… Exam and Final
   Assessments Schedule") is now read by the program itself, without AI: date, time, course and kind of every line, in
