@@ -102,7 +102,7 @@ def run(yes: bool = False) -> int:
                 pl.unlink()
                 done.append(f"launchd: {label} removed")
         done += remove_desktop_links(Path.home() / "Desktop")
-        for p in (Path.home() / "Applications" / "SyllaAI.app",):
+        for p in (Path.home() / "Applications" / "Mr. Mackey.app", Path.home() / "Applications" / "SyllaAI.app"):
             if p.is_symlink() or p.is_file():
                 p.unlink()
                 done.append(f"{p} removed")

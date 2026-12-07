@@ -27,7 +27,11 @@ import tempfile
 from pathlib import Path
 
 ASSETS = Path(__file__).parent / "assets"
-MAC_APPS = ("SyllaAI.app", "Mr. Mackey.app")      # real bundle + Spotlight launcher (see install_mac.sh)
+MAC_APP = "Mr. Mackey.app"       # the app (install_mac.sh)
+MAC_APP_ALT = "SyllaAI.app"      # its name up to 0.8.2; "Mr. Mackey.app" was then only a launcher that opened it
+MAC_APPS = (MAC_APP, MAC_APP_ALT)
+MAC_START = "SYLLAAI_START"      # set by the app "Mr. Mackey.app" for the program it starts (value: MAC_START_WERT)
+MAC_START_WERT = "mackey"
 TILE = "#131317"          # --panel-2 of the dashboard
 EDGE = "#26262d"          # --line-2
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
@@ -309,6 +313,82 @@ def _mac_links(desktop: Path, bundles: list) -> int:
     return n
 
 
+def mac_applet_script(cfg_dir: Path) -> str:
+    """The one line the app "Mr. Mackey.app" runs (the same text as in install_mac.sh)."""
+    return f"do shell script \"{MAC_START}={MAC_START_WERT} '{cfg_dir}/bin/syllaai' app > /dev/null 2>&1 &\""
+
+
+def _mac_script_hat(bundle: Path, text: str) -> bool:
+    """True = the applet's compiled script contains this text (it is stored there as UTF-16)."""
+    try:
+        b = (bundle / "Contents" / "Resources" / "Scripts" / "main.scpt").read_bytes()
+    except OSError:
+        return False
+    return any(text.encode(enc) in b for enc in ("utf-16-be", "utf-16-le", "utf-8"))
+
+
+def _mac_umzug(cfg_dir: Path, apps_dir: Path, desktop: Path | None = None, alt_frei: bool = False, log=None) -> bool:
+    """One app instead of two. Up to 0.8.2 the app was "SyllaAI.app" and "Mr. Mackey.app" only opened it: two names in
+    Spotlight, and the one users look for was the slow detour. Now "Mr. Mackey.app" starts the program itself.
+
+    Two steps, because macOS (privacy protection) ties the access to iCloud Drive / Documents to the app a program
+    was started from:
+    1. Build the new "Mr. Mackey.app" in place of the launcher and point the Desktop link at it.
+    2. Remove "SyllaAI.app" – only when this program was NOT started from it (alt_frei). A running program whose app
+       has vanished from the disk could lose its files the way 0.8.0 did.
+    No file inside an existing app is edited. True = something changed."""
+    neu, alt = apps_dir / MAC_APP, apps_dir / MAC_APP_ALT
+    if not (alt / "Contents" / "MacOS" / "applet").is_file() or not (cfg_dir / "bin" / "syllaai").is_file():
+        return False                                        # no old app (fresh install, or done), or not our install
+    if "'" in str(cfg_dir) or '"' in str(cfg_dir) or "\\" in str(cfg_dir):
+        return False                                        # such a path cannot be written into the script safely
+    changed = False
+    if not _mac_script_hat(neu, MAC_START):
+        if neu.exists() and not _mac_script_hat(neu, MAC_APP_ALT):
+            return False                                    # something else with this name: not ours, never replaced
+        tmpdir = apps_dir / ".mr-mackey-neu"                # same disk: the finished app is moved in one step
+        tmp = tmpdir / MAC_APP                              # built under its final name: osacompile writes the
+        shutil.rmtree(tmpdir, ignore_errors=True)           # file name into the app's name and signature
+        try:
+            tmpdir.mkdir(parents=True)
+            subprocess.run(["osacompile", "-o", str(tmp), "-e", mac_applet_script(cfg_dir)],
+                           capture_output=True, timeout=60, check=True)
+            if not _mac_script_hat(tmp, MAC_START):
+                raise OSError("script not in the new app")
+            shutil.rmtree(neu, ignore_errors=True)
+            os.rename(tmp, neu)
+            shutil.rmtree(tmpdir, ignore_errors=True)
+        except (OSError, subprocess.SubprocessError) as e:
+            shutil.rmtree(tmpdir, ignore_errors=True)
+            if log:
+                log("App: Mr. Mackey.app konnte nicht gebaut werden: " + repr(e)[:160])
+            return False
+        try:
+            (cfg_dir / "symbol.sha256").unlink()            # the new app has no icon yet
+        except OSError:
+            pass
+        changed = True
+        if log:
+            log("App: Mr. Mackey.app startet das Programm jetzt selbst")
+    if desktop is not None:
+        for name in MAC_LINKS:
+            link = desktop / name
+            try:
+                if link.is_symlink() and Path(os.readlink(link)) == alt:
+                    link.unlink()
+                    os.symlink(str(neu), link)
+                    changed = True
+            except OSError:                                 # no access to the Desktop folder: the link stays
+                pass
+    if alt_frei and _mac_script_hat(neu, MAC_START):
+        shutil.rmtree(alt, ignore_errors=True)
+        if not alt.exists():
+            changed = True
+            if log:
+                log("App: altes SyllaAI.app entfernt")
+    return changed
+
+
 def _mac(cfg_dir: Path, apps_dir: Path, desktop: Path | None = None, log=None) -> bool:
     src, marker = icon_file("icon.png", cfg_dir), cfg_dir / "symbol.sha256"
     bundles = [apps_dir / a for a in MAC_APPS if (apps_dir / a / "Contents" / "Resources").is_dir()]
@@ -330,14 +410,19 @@ def _mac(cfg_dir: Path, apps_dir: Path, desktop: Path | None = None, log=None) -
     return any(ok) or bool(healed)
 
 
-def sync(log=print, cfg_dir: Path | None = None) -> bool:
-    """True = the installed icon was replaced."""
+def sync(log=print, cfg_dir: Path | None = None, service: bool = False) -> bool:
+    """True = the installed icon was replaced. service = started by the background service, not from an app."""
     cfg_dir = _cfg_dir(cfg_dir)
     try:
         if sys.platform == "win32":
             done = _windows(cfg_dir)
         elif sys.platform == "darwin":
-            done = _mac(cfg_dir, Path.home() / "Applications", Path.home() / "Desktop", log)
+            apps, desk = Path.home() / "Applications", Path.home() / "Desktop"
+            try:
+                _mac_umzug(cfg_dir, apps, desk, service or os.environ.get(MAC_START) == MAC_START_WERT, log)
+            except Exception as e:
+                log("App-Umzug: " + repr(e)[:200])
+            done = _mac(cfg_dir, apps, desk, log)
         else:
             return False
     except Exception as e:

@@ -6,6 +6,7 @@ colour; icon.png / icon.ico are built from it by logo_bauen.py.
 from __future__ import annotations
 
 import os
+import shutil
 import sys
 import tempfile
 import threading
@@ -434,6 +435,89 @@ class TestMacBundleIcon(unittest.TestCase):
                 self.assertTrue(symbole._mac(cfg, apps))
             for n in symbole.MAC_APPS:
                 self.assertEqual((apps / n / "Contents" / "Info.plist").read_bytes(), original)
+
+    # ---- one app instead of two (up to 0.8.2: SyllaAI.app + launcher "Mr. Mackey.app") ----
+
+    def old_install(self, d, launcher=True):
+        apps, cfg, desk = Path(d) / "Applications", Path(d) / "cfg", Path(d) / "Desktop"
+        (cfg / "bin").mkdir(parents=True)
+        (cfg / "bin" / "syllaai").write_text("#!/bin/bash\n", encoding="utf-8")
+        desk.mkdir()
+        self.applet(apps / "SyllaAI.app", "do shell script \"'x/bin/syllaai' app\"")
+        if launcher:
+            self.applet(apps / "Mr. Mackey.app", "do shell script \"open '" + str(apps / "SyllaAI.app") + "'\"")
+        return apps, cfg, desk
+
+    @staticmethod
+    def applet(bundle, script):
+        (bundle / "Contents" / "MacOS").mkdir(parents=True)
+        (bundle / "Contents" / "MacOS" / "applet").write_bytes(b"x")
+        (bundle / "Contents" / "Resources" / "Scripts").mkdir(parents=True)
+        (bundle / "Contents" / "Resources" / "Scripts" / "main.scpt").write_bytes(b"FasdUAS" + script.encode("utf-16-be"))
+
+    def osacompile(self):
+        def run(cmd, **kw):
+            out = Path(cmd[cmd.index("-o") + 1])
+            self.assertEqual(out.name, "Mr. Mackey.app")     # osacompile names the app after the file it writes
+            self.applet(out, cmd[cmd.index("-e") + 1])
+            return mock.Mock(returncode=0)
+        return mock.patch.object(symbole.subprocess, "run", side_effect=run)
+
+    @unittest.skipIf(sys.platform == "win32", "Mac feature")
+    def test_launcher_becomes_the_app_and_the_old_app_stays_while_it_may_be_in_use(self):
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg, desk = self.old_install(d)
+            os.symlink(apps / "SyllaAI.app", desk / "Mr. Mackey")
+            (cfg / "symbol.sha256").write_text("old", encoding="utf-8")
+            with self.osacompile() as run:
+                self.assertTrue(symbole._mac_umzug(cfg, apps, desk, alt_frei=False))
+                self.assertTrue(symbole._mac_script_hat(apps / "Mr. Mackey.app", str(cfg) + "/bin/syllaai' app"))
+                self.assertTrue(symbole._mac_script_hat(apps / "Mr. Mackey.app", "SYLLAAI_START=mackey "))
+                self.assertEqual(Path(os.readlink(desk / "Mr. Mackey")), apps / "Mr. Mackey.app")
+                self.assertTrue((apps / "SyllaAI.app").is_dir())              # this program may run from it
+                self.assertFalse((cfg / "symbol.sha256").exists())            # icon is set again
+                self.assertFalse(symbole._mac_umzug(cfg, apps, desk, alt_frei=False))     # nothing left to do
+                self.assertEqual(run.call_count, 1)
+                self.assertTrue(symbole._mac_umzug(cfg, apps, desk, alt_frei=True))       # started from the new app
+                self.assertFalse((apps / "SyllaAI.app").exists())
+                self.assertFalse(symbole._mac_umzug(cfg, apps, desk, alt_frei=True))
+                self.assertEqual(run.call_count, 1)
+            self.assertEqual([p.name for p in apps.iterdir()], ["Mr. Mackey.app"])
+
+    def test_old_app_is_kept_when_the_new_one_cannot_be_built(self):
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg, desk = self.old_install(d)
+            logs = []
+            with mock.patch.object(symbole.subprocess, "run", side_effect=OSError("no osacompile")):
+                self.assertFalse(symbole._mac_umzug(cfg, apps, desk, alt_frei=True, log=logs.append))
+            self.assertTrue((apps / "SyllaAI.app").is_dir())
+            self.assertTrue(symbole._mac_script_hat(apps / "Mr. Mackey.app", "SyllaAI.app"))      # launcher untouched
+            self.assertEqual(len(logs), 1)
+
+    def test_a_foreign_app_with_our_name_is_never_replaced(self):
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg, desk = self.old_install(d, launcher=False)
+            (apps / "Mr. Mackey.app" / "Contents").mkdir(parents=True)
+            (apps / "Mr. Mackey.app" / "Contents" / "mine.txt").write_text("x", encoding="utf-8")
+            with self.osacompile() as run:
+                self.assertFalse(symbole._mac_umzug(cfg, apps, desk, alt_frei=True))
+                run.assert_not_called()
+            self.assertTrue((apps / "Mr. Mackey.app" / "Contents" / "mine.txt").is_file())
+            self.assertTrue((apps / "SyllaAI.app").is_dir())
+
+    def test_fresh_install_has_nothing_to_move(self):
+        with tempfile.TemporaryDirectory() as d:
+            apps, cfg, desk = self.old_install(d)
+            shutil.rmtree(apps / "SyllaAI.app")
+            with self.osacompile() as run:
+                self.assertFalse(symbole._mac_umzug(cfg, apps, desk, alt_frei=True))
+                run.assert_not_called()
+
+    def test_installer_and_app_build_the_same_app(self):
+        s = (Path(__file__).resolve().parents[1] / "install_mac.sh").read_text(encoding="utf-8")
+        line = symbole.mac_applet_script(Path("$HOME_APP")).replace('"', '\\"')
+        self.assertIn('osacompile -o "$APPDIR" -e "' + line + '"', s)
+        self.assertNotIn("applet.icns", s)                    # nothing is written into the app after it is built
 
     def test_installer_never_edits_info_plist(self):
         s = (Path(__file__).resolve().parents[1] / "install_mac.sh").read_text(encoding="utf-8")

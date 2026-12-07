@@ -446,7 +446,7 @@ def run(store: Store, port: int = PORT, open_browser: bool = True, service: bool
             pass
     try:
         from . import symbole
-        symbole.sync(log=applog)             # after a self-update no installer runs: refresh the app icon here
+        symbole.sync(log=applog, service=service)   # after a self-update no installer runs: refresh the app icon here
     except Exception as e:
         applog("App-Symbol: " + repr(e)[:200])
     try:
