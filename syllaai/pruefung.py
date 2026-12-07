@@ -116,6 +116,15 @@ def status(done: dict, k: str) -> str | None:
         st = (done.get(cand) or {}).get("status") if isinstance(done.get(cand), dict) else None
         if st:
             return st
+    # the rules step names an exam anew on every read ("Exam #2" one day, "Exam 2" the next): a mark made under the
+    # other spelling still counts when kind and number are the same (marks that carry a date are for one of two twins)
+    part = k.split(":")
+    want = kind(part[2]) if len(part) >= 3 else (None, None)
+    if want[0] and len(part) == 3:
+        for dk, v in done.items():
+            dp = str(dk).split(":")
+            if len(dp) == 3 and dp[0] == "exam" and dp[1] == part[1] and kind(dp[2]) == want and isinstance(v, dict) and v.get("status"):
+                return v["status"]
     return None
 
 

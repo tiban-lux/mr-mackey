@@ -11,7 +11,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
-from . import farben, fehlzeit, noten, pruefung
+from . import farben, fehlzeit, noten, pruefung, pruefungsplan
 from .crawl import local
 from .storage import Store, read_json, write_json, write_md
 
@@ -191,7 +191,19 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
     pw = [z for z in kal.get("zeitraeume", []) if z["art"] == "pruefungen" and date.fromisoformat(z["bis"]) >= today]
     exam_weeks = [pw[0]["von"], pw[-1]["bis"]] if pw else None
 
-    courses, tasks, exams, warnings = [], [], [], []
+    # the school's exam schedule (a file of the info course) – ranked above the Canvas calendar and the syllabus
+    plan, plan_by = None, defaultdict(list)
+    try:
+        plan = pruefungsplan.lesen(store, settings, today)
+        pruefungsplan.schreiben(store, plan)
+        for p_ in (plan or {}).get("eintraege", []):
+            if p_.get("course_id"):
+                plan_by[int(p_["course_id"])].append(p_)
+    except Exception as e:                           # an odd file must never stop the run
+        log(f"  Prüfungsplan übersprungen: {e!r}")
+    de = lang == "de"
+
+    courses, tasks, exams, warnings, termine, plan_notes = [], [], [], [], [], []
     colors = farben.kursfarben([cid for cid, c in (st.get("courses") or {}).items() if not c.get("info")],
                                read_json(store.raw("colors.json"), {}))
     all_days: list[date] = []
@@ -203,15 +215,53 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
         course = raw("course") or {}
         events, groups = raw("events"), raw("assignment_groups")
         days, sessions = course_days(events)
+        # exams, final presentations and hand-in dates the school put into the course calendar are not class days
+        kalt = pruefungsplan.kalender_termine(events)
+        ptage = pruefungsplan.pruefungstage(days, kalt, plan_by[int(cid)], kal.get("zeitraeume"))
+        if ptage:
+            days = [d for d in days if d not in ptage]
+            for s_ in sessions:
+                if datetime.fromisoformat(s_["start"]).date() in ptage:
+                    s_["pruefung"] = True
         all_days += days
         r = rules.get(cid, {})
+        # exams first (the tasks below need the hand-in dates of the exam schedule)
+        cex = r.get("pruefungen", [])
+        for ex in cex:
+            if cancelled(ex):
+                ex["entfaellt"] = True               # shown as a note on the course page, never as an exam
+                continue
+            ev = pruefung.written(ex, pruefung.candidates(ex, groups), now)
+            if ev:                                   # Canvas shows it is over (graded / hand-in date passed)
+                ex.update({"geschrieben": True, "canvas": ev["quelle"]})
+                if ev["note"]:
+                    ex["note"] = ev["note"]
+                if not ex.get("datum") and ev["datum"]:
+                    ex["datum"] = ev["datum"]
+        plan_due = {}
+        try:
+            ab = pruefungsplan.abgleich(cex, plan_by[int(cid)], kalt, today, c["name"])
+            for x in ab["abgaben"]:
+                hit = pruefungsplan.aufgabe_zu(x, groups, c["name"])
+                if hit:
+                    plan_due[hit["id"]] = x
+                else:
+                    ab["termine"].append(x)
+            termine += [{"course_id": int(cid), "course": c["name"], **x} for x in ab["termine"]]
+            plan_notes += [(c["name"], *h) for h in ab["hinweise"]]
+            for ex in cex:
+                h = pruefungsplan.zeit_aus_kalender(ex, sessions, today, c["name"])
+                if h:
+                    plan_notes.append((c["name"], *h))
+        except Exception as e:
+            log(f"  Prüfungsplan-Abgleich {c['name']} übersprungen: {e!r}")
         # attendance (Ableitung 1)
         a = (att.get("kurse") or {}).get(cid, {})
         total = len(days)
         absent = a.get("abwesend")
         fz = fehlzeit.kurs(absent, total, r.get("anwesenheit"), excused.get(str(cid), 0))   # three levels + "what if I miss one more day"
         pct, buffer, status = (fz["pct"], fz["frei"], fz["stufe"]) if fz else (None, None, None)
-        nxt = next((s for s in sessions if not s["optional"] and datetime.fromisoformat(s["start"]) > now), None)
+        nxt = next((s for s in sessions if not s["optional"] and not s.get("pruefung") and datetime.fromisoformat(s["start"]) > now), None)
         # grade (Ableitung 2)
         g = grade_per_course(groups)
         # tasks (Ableitung 3) – only where something is to do; concrete action
@@ -224,6 +274,16 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
                     continue
                 if "not_graded" in types:
                     continue
+                pd = plan_due.get(asg["id"])
+                if pd:                               # the exam schedule names the hand-in date of this assignment
+                    pdue = datetime.fromisoformat(f"{pd['datum']}T{(pd.get('zeit') or '23:59')[:5]}:00").replace(tzinfo=TZ)
+                    if due and (due.date() != pdue.date() or (pd.get("zeit") and due.strftime("%H:%M") != pd["zeit"][:5])):
+                        plan_notes.append((c["name"],
+                                           f"{c['name']} – „{asg['name']}“: laut Prüfungsplan Abgabe am {pdue:%d.%m. %H:%M}, laut Canvas-Aufgabe am "
+                                           f"{due:%d.%m. %H:%M} – gezeigt wird der Prüfungsplan, bitte klären.",
+                                           f"{c['name']} – “{asg['name']}”: due {pdue:%d %b %H:%M} according to the exam schedule, {due:%d %b %H:%M} "
+                                           f"according to the Canvas assignment – the schedule is shown, please check.", pd["datum"]))
+                    due = pdue
                 open_ = sub.get("workflow_state") == "unsubmitted" and due and due > now
                 missing = bool(sub.get("missing"))
                 # a real hand-in that counts for the grade but has no date in Canvas (seen: a 20 % self-reflection)
@@ -238,19 +298,8 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
                 tasks.append({"course_id": int(cid), "course": c["name"], "id": asg["id"], "title": asg["name"],
                               "action": act, "action_en": (actions.get(str(asg["id"])) or {}).get("en") or act, "due": due.isoformat() if due else None, "missing": missing,
                               "weight_group": grp["name"], "group_weight": grp.get("group_weight") or 0,
-                              "link": asg.get("html_url"), **({"undated": True} if undated else {})})
-        cex = r.get("pruefungen", [])
-        for ex in cex:
-            if cancelled(ex):
-                ex["entfaellt"] = True               # shown as a note on the course page, never as an exam
-                continue
-            ev = pruefung.written(ex, pruefung.candidates(ex, groups), now)
-            if ev:                                   # Canvas shows it is over (graded / hand-in date passed)
-                ex.update({"geschrieben": True, "canvas": ev["quelle"]})
-                if ev["note"]:
-                    ex["note"] = ev["note"]
-                if not ex.get("datum") and ev["datum"]:
-                    ex["datum"] = ev["datum"]
+                              "link": asg.get("html_url"), **({"undated": True} if undated else {}),
+                              **({"due_quelle": "pruefungsplan"} if pd else {})})
         own = []
         for ex in cex:
             if ex.get("entfaellt"):
@@ -260,6 +309,17 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
             if mark:
                 ex["status"] = mark                  # ✓/✕ by the user: off every list, the chart and the briefing
             if mark or ex.get("geschrieben"):
+                continue
+            if ex.get("nicht_im_plan"):
+                # the syllabus has this exam, the schedule lists the course with something else: never shown as a sure
+                # exam, never with a guessed date – a question the user answers with ✓/✕
+                steht = "; ".join(f"{date.fromisoformat(p_['datum']):%d.%m.} {p_['text']}" for p_ in plan_by[int(cid)]
+                                  if p_["art"] != "kein_termin" and p_["datum"] >= today.isoformat())
+                plan_notes.append((c["name"],
+                                   f"{c['name']} – {ex.get('art')}: steht im Syllabus, laut Prüfungsplan aber nicht vorgesehen "
+                                   f"(dort steht für den Kurs: {steht}) – bitte bestätigen.",
+                                   f"{c['name']} – {ex.get('art')}: in the syllabus, but not in the exam schedule "
+                                   f"(the schedule lists for this course: {steht}) – please confirm.", None))
                 continue
             if ex.get("datum") and date.fromisoformat(ex["datum"]) >= today:
                 own.append({"course_id": int(cid), "course": c["name"], **ex})
@@ -318,6 +378,16 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
         if h["art"] != "pruefungsformat" and (upcoming or (recent and (not d or date.fromisoformat(d) >= today))):
             active_notes.append({"type": "hinweis", "art": h["art"], "course": cname.get(h.get("course_id"), ""),
                                  "title": h["text"], "title_en": h.get("text_en"), "datum": d, "quelle": h.get("quelle")})
+    for txt in (plan or {}).get("offen", []):        # entries of the schedule that fit no course: asked, never guessed
+        plan_notes.append(("", txt, txt, None))
+    for course_, t_de, t_en, d_ in plan_notes:       # two sources disagree: the higher one is shown, the difference named
+        active_notes.append({"type": "hinweis", "art": "widerspruch", "course": course_, "datum": d_,
+                             "title": t_de, "title_en": t_en, "quelle": "pruefungsplan"})
+    for e in exams:
+        q = {"pruefungsplan": ("laut Prüfungsplan", "exam schedule"), "canvas_kalender": ("laut Canvas-Kalender", "Canvas calendar")}.get(e.get("quelle"))
+        if q:
+            e["quelle_text"] = q[0 if de else 1]
+    termine.sort(key=lambda x: (x["datum"], x.get("zeit") or ""))
     projekte = (read_json(store.system("projekte.json"), {}) or {}).get("projekte", [])
     try:
         active_notes += class_date_notes(courses, tasks, exams, projekte, today)
@@ -357,7 +427,8 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
             "semester": {"start": sem_start.isoformat(), "end": sem_end.isoformat(),
                          "week": (today - sem_start).days // 7 + 1, "weeks": (sem_end - sem_start).days // 7 + 1},
             "kalender": kal.get("zeitraeume", []), "kalender_quelle": kal.get("quelle"),
-            "attendance_stand": att.get("stand"), "courses": courses, "tasks": tasks, "exams": exams, "load": load,
+            "attendance_stand": att.get("stand"), "courses": courses, "tasks": tasks, "exams": exams, "termine": termine,
+            "pruefungsplan": ({k: plan.get(k) for k in ("jahrgang", "quellen", "stand", "offen")} if plan else None), "load": load,
             "warnings": warnings, "erasmus": erasmus,
             "submissions": _submission_counts(store, st)}
     try:                                             # what is not read yet + gaps Mr. Mackey sees by itself

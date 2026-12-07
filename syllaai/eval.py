@@ -8,11 +8,14 @@ So it is free, takes a second and gives the same result every time.
 
 Case types (field "typ"):
   frist         task_id, datum (YYYY-MM-DD), zeit (HH:MM, optional), status ("offen" | "fehlt" | "nicht_offen")
-  pruefung      kurs, art, status ("offen" default | "geschrieben"), datum (YYYY-MM-DD or null = no date known yet),
+  pruefung      kurs, art, status ("offen" default | "geschrieben" | "nicht_vorgesehen" = the exam schedule does not
+                list it: must not be shown as an upcoming exam), datum (YYYY-MM-DD or null = no date known yet),
                 zeit (optional, text must contain it), note (optional, for "geschrieben": text must contain it)
   ankuendigung  id, wichtig (true/false), pflicht (optional true/false)
   hinweis       quelle (part of the source file name), enthaelt [..], enthaelt_nicht [..], hoechstens (optional int)
   warnung       art (e.g. "widerspruch"), kurs, enthaelt [..]      (a warning the overview must show)
+  termin        kurs, datum, zeit (optional), enthaelt [..]   (a date of the exam period that is not an exam, e.g. a
+                final team presentation from the exam schedule)
   note          kurs, note (number 0–20 the course grade must show; null = no grade yet)
   aufgabentext  task_id, enthaelt [..], enthaelt_nicht [..]   (the action text Mr. Mackey shows for a task)
   notenrechner  kurs + any of: sicher, max (0–20), bestehen ("offen" | "sicher" | "unmoeglich" | "fertig"),
@@ -106,6 +109,11 @@ def _pruefung(case, lage, **_):
         elif case.get("note") and not any(_norm(str(case["note"]).replace(",", ".")) in _norm(e.get("note")) for e in alt):
             fehler.append(f"Note {alt[0].get('note') or '–'} statt {case['note']}")
         return fehler, ist
+    if case.get("status") == "nicht_vorgesehen":
+        if treffer:
+            return ["wird als kommende Prüfung gezeigt, ist laut Prüfungsplan aber nicht vorgesehen"], \
+                ", ".join(("ca. " if e.get("ungefaehr") else "") + str(e.get("datum")) for e in treffer)
+        return [], "nicht als Prüfung gezeigt"
     if not treffer:
         return ["Prüfung wird gar nicht angezeigt"], "nicht vorhanden"
     fest = [e for e in treffer if not e.get("ungefaehr")]
@@ -167,6 +175,20 @@ def _warnung(case, lage, done, **_):
         return ["keine solche Warnung in der Übersicht"], "keine Warnung"
     text = " | ".join(str(w.get("title") or "") for w in treffer)
     return _texte(case, text, "Warnung"), text
+
+
+def _termin(case, lage, **_):
+    im_kurs = [x for x in lage.get("termine") or [] if _norm(x.get("course")) == _norm(case["kurs"])]
+    if not im_kurs:
+        return ["kein Termin für diesen Kurs"], "kein Termin"
+    ist = " | ".join(f"{x.get('datum')} {x.get('zeit') or ''} {x.get('text') or ''}".strip() for x in im_kurs)
+    treffer = [x for x in im_kurs if x.get("datum") == case.get("datum")]
+    if not treffer:
+        return [f"kein Termin am {case.get('datum')}"], ist
+    fehler = []
+    if case.get("zeit") and not any(_norm(case["zeit"]) in _norm(x.get("zeit")) for x in treffer):
+        fehler.append(f"Uhrzeit {treffer[0].get('zeit') or '–'} statt {case['zeit']}")
+    return fehler + _texte(case, " | ".join(str(x.get("text") or "") for x in treffer), "Termin"), ist
 
 
 def _note(case, lage, **_):
@@ -248,7 +270,7 @@ def _farbe(case, lage, **_):
     return fehler, ist
 
 
-PRUEFER = {"farbe": _farbe, "fehlzeit": _fehlzeit, "notenrechner": _notenrechner, "frist": _frist, "pruefung": _pruefung, "ankuendigung": _ankuendigung, "hinweis": _hinweis,
+PRUEFER = {"termin": _termin, "farbe": _farbe, "fehlzeit": _fehlzeit, "notenrechner": _notenrechner, "frist": _frist, "pruefung": _pruefung, "ankuendigung": _ankuendigung, "hinweis": _hinweis,
            "aufgabentext": _aufgabentext, "warnung": _warnung, "note": _note}
 
 

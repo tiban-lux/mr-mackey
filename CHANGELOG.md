@@ -3,6 +3,32 @@
 All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- **The school's exam schedule is its own source.** A schedule among the files of the info course ("… Exam and Final
+  Assessments Schedule") is now read by the program itself, without AI: date, time, course and kind of every line, in
+  both layouts (Word and PDF text), only the section of the user's own year group (derived from the settings or the
+  course names). Courses are matched by name across spellings ("Organisation and Behaviour" = "Organization and
+  Behavior"); an entry that fits no course, or two, is shown as an open question and never guessed. The result is kept
+  in `2_hochschule/<Uni>/pruefungsplan.json`. Schedules of earlier exam periods are ignored.
+- **Fixed order of sources for exams: exam schedule, then Canvas calendar, then syllabus.** Where they disagree on the
+  day or the time, the higher source is shown and the difference is named on the overview and on the context page.
+- **The kind of an entry counts.** "Exam" sets day and time of the exam. "Team Presentations" is a project date (or
+  moves a final the syllabus describes as a group presentation). "online submission" becomes the deadline of the
+  matching Canvas assignment. An exam of the syllabus that the schedule does not list for a course it does list is no
+  longer shown as an exam "ca." the first exam day, but as a question: "not in the exam schedule, please confirm".
+- Eval: case type `termin` and exam status `nicht_vorgesehen`.
+
+### Fixed
+- **Exam times from the Canvas calendar were one hour early** (two in summer): the rules step got the calendar in UTC.
+  It now gets local time, and the time of an exam on a class day is taken from the calendar by the program.
+- **Exam days counted as class days.** Once a school enters finals, final presentations or hand-in dates into the course
+  calendars, every course had one day more, and "2 of 13 days missed" became "2 of 14". Such days are no class days.
+- **The rules of every course were read again by the AI once a day** although nothing had changed (the stored syllabus
+  carries the date of the day, and that date was part of the fingerprint). Each reading could name an exam a little
+  differently or drop its time.
+- A ✓/✕ on an exam is kept when the rules step spells the exam differently on a later reading ("Exam #2", "Exam 2").
+- A project that hangs on an assignment handed in alone no longer shows the team of the course group.
+
 
 ## [0.8.2] – 2026-12-04
 ### Fixed
