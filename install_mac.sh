@@ -1,7 +1,7 @@
 #!/bin/bash
 # Mr. Mackey (formerly SyllaAI) – installer for macOS.   Start:  bash install_mac.sh
 # Creates ~/.syllaai/{code,venv,bin}, runs the setup, schedules the hourly run + the background service (launchd),
-# puts "Mr. Mackey" on the Desktop (link to ~/Applications/SyllaAI.app – the bundle path stays, macOS Full Disk Access is bound to it). Running it again = update (settings and data are kept).
+# puts "Mr. Mackey" on the Desktop (link to ~/Applications/Mr. Mackey.app). Running it again = update (settings and data are kept).
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
@@ -160,31 +160,20 @@ else
   echo "✓ Background service running (starts automatically at login)"
 fi
 
-# 7) App (bundle ~/Applications/SyllaAI.app – path kept for Full Disk Access) + Desktop link "Mr. Mackey" ------------------------------------------
-APPDIR="$HOME/Applications/SyllaAI.app"
+# 7) App ~/Applications/Mr. Mackey.app + Desktop link "Mr. Mackey" ------------------------------------------
+# One app under the name users look for. Up to 0.8.2 the app was "SyllaAI.app" and "Mr. Mackey.app" only opened it.
+# The script line is the same as in symbole.mac_applet_script (the app moves installs that update themselves).
+APPDIR="$HOME/Applications/Mr. Mackey.app"
 mkdir -p "$HOME/Applications"
 rm -rf "$APPDIR"
-osacompile -o "$APPDIR" -e "do shell script \"'$HOME_APP/bin/syllaai' app > /dev/null 2>&1 &\"" >/dev/null
-if [ -f "$SRC/syllaai/assets/icon.png" ]; then
-  ICONSET="$(mktemp -d)/SyllaAI.iconset"; mkdir -p "$ICONSET"
-  for s in 16 32 64 128 256 512; do sips -z $s $s "$SRC/syllaai/assets/icon.png" --out "$ICONSET/icon_${s}x${s}.png" >/dev/null 2>&1; done
-  iconutil -c icns "$ICONSET" -o "$APPDIR/Contents/Resources/applet.icns" >/dev/null 2>&1 || true
-  touch "$APPDIR"
-fi
-# The applet shows Apple's script icon (it is named in Info.plist). Never edit Info.plist: it is part of the app's
-# signature, and macOS then refuses the app its files in iCloud Drive / Documents. The app sets its icon itself at start
-# (symbole.py: a Finder icon next to the signed files).
+osacompile -o "$APPDIR" -e "do shell script \"SYLLAAI_START=mackey '$HOME_APP/bin/syllaai' app > /dev/null 2>&1 &\"" >/dev/null
+# The applet shows Apple's script icon (it is named in Info.plist). Never edit a file inside the app: Info.plist is
+# part of its signature, and macOS then refuses the app its files in iCloud Drive / Documents. The app sets its icon
+# itself at start (symbole.py: a Finder icon next to the signed files).
 rm -f "$HOME_APP/symbol.sha256"
 ln -sfn "$APPDIR" "$HOME/Desktop/Mr. Mackey"
-# Launcher "Mr. Mackey.app": Spotlight only finds apps by bundle name, and the real bundle must keep its path (see above).
-# It opens the real bundle through LaunchServices, so the privacy permissions stay with SyllaAI.app.
-LAUNCHER="$HOME/Applications/Mr. Mackey.app"
-rm -rf "$LAUNCHER"
-osacompile -o "$LAUNCHER" -e "do shell script \"open '$APPDIR'\"" >/dev/null 2>&1 || true
-if [ -d "$LAUNCHER" ] && [ -f "$APPDIR/Contents/Resources/applet.icns" ]; then
-  cp "$APPDIR/Contents/Resources/applet.icns" "$LAUNCHER/Contents/Resources/applet.icns"
-  touch "$LAUNCHER"
-fi
+# The old "SyllaAI.app" is removed by the app itself, once it runs from the new one (a running program must not
+# lose the app it was started from – symbole._mac_umzug).
 [ -L "$HOME/Desktop/SyllaAI" ] && rm -f "$HOME/Desktop/SyllaAI"     # old link name (only if it is a link)
 rm -f "$HOME/Desktop/SyllaAI.command"
 echo "✓ App: Desktop → Mr. Mackey (double-click)"

@@ -4,6 +4,18 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.9.1] – 2026-12-07
+### Changed
+- **Mac: one app instead of two.** Spotlight showed "SyllaAI" and "Mr. Mackey"; the second one only opened the first
+  and was the slower way in. "Mr. Mackey.app" now starts the program itself. Installs that update themselves are
+  moved at app start: the new app is built, the Desktop link points at it, and the old "SyllaAI.app" is removed
+  once the program runs from the new app (never while it may still run from the old one). macOS may ask once more
+  for access to iCloud Drive, Documents or Desktop, now under the name "Mr. Mackey".
+- The Mac installer no longer copies an icon file into the app after building it; the icon is set next to the app.
+
+### Fixed
+- Mac: a dashboard window that was minimised into the Dock comes back when the app is opened again.
+
 ## [0.9.0] – 2026-12-07
 ### Added
 - **The school's exam schedule is its own source.** A schedule among the files of the info course ("… Exam and Final

@@ -365,6 +365,7 @@ def raise_window(port: int) -> bool:
                     '  repeat with w in windows',
                     '   repeat with t in tabs of w',
                     f'    if URL of t starts with "http://127.0.0.1:{port}" then',
+                    '     set minimized of w to false',      # window in the Dock: "activate" alone leaves it there
                     '     set index of w to 1',
                     '     activate',
                     '     return "ok"',
@@ -445,7 +446,7 @@ def run(store: Store, port: int = PORT, open_browser: bool = True, service: bool
             pass
     try:
         from . import symbole
-        symbole.sync(log=applog)             # after a self-update no installer runs: refresh the app icon here
+        symbole.sync(log=applog, service=service)   # after a self-update no installer runs: refresh the app icon here
     except Exception as e:
         applog("App-Symbol: " + repr(e)[:200])
     try:
