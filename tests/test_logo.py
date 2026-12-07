@@ -484,6 +484,7 @@ class TestMacBundleIcon(unittest.TestCase):
                 self.assertEqual(run.call_count, 1)
             self.assertEqual([p.name for p in apps.iterdir()], ["Mr. Mackey.app"])
 
+    @unittest.skipIf(sys.platform == "win32", "Mac feature; a Windows path has backslashes and is refused earlier")
     def test_old_app_is_kept_when_the_new_one_cannot_be_built(self):
         with tempfile.TemporaryDirectory() as d:
             apps, cfg, desk = self.old_install(d)
