@@ -4,6 +4,15 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.9.2] – 2026-12-10
+### Fixed
+- **Absence: TA sessions of the new school calendar counted as class days.** Since 08/12 the LSB Planner writes
+  "TA session: Microeconomics" into Canvas; only the old spelling "(TA Session) …" was known as optional. Three
+  extra class days made the absence share look lower than it is (6.7 % instead of 8.3 %, one free day too many).
+- **A presentation day of the exam schedule disappeared after a ✕ on the exam.** When the rules step lists the
+  final twice (online exam and group presentation) and the user has dismissed "Final", the schedule entry was
+  attached to the dismissed exam and shown nowhere. The exam stays hidden, the presentation day stays a date.
+
 ## [0.9.1] – 2026-12-07
 ### Changed
 - **Mac: one app instead of two.** Spotlight showed "SyllaAI" and "Mr. Mackey"; the second one only opened the first

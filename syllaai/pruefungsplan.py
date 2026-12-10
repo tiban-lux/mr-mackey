@@ -385,6 +385,9 @@ def abgleich(cex: list, plan: list, kal: list, today: date, name: str) -> dict:
                              f"{name} – {ex['art']}: {wann} according to the {q_en}, {_tm(alt_d)} according to the syllabus – "
                              f"shown: {_tm(p['datum'])} ({q_en}).", p["datum"]))
         ex.update({"datum": p["datum"], "quelle": quelle})
+        if quelle == "pruefungsplan":                        # kept for analyze: the entry survives a ✕ on this exam
+            ex["_plan"] = {"datum": p["datum"], "zeit": zeit_text(p), "art": p["art"], "text": p["text"],
+                           "detail": p.get("detail") or "", "quelle": "pruefungsplan"}
         if p.get("zeit"):
             ex["zeit"] = zeit_text(p)
         for k in ("ungefaehr", "zeitraum", "verteilt"):
