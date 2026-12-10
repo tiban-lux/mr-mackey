@@ -7,6 +7,7 @@ Output: _system/lage.json (single source for dashboard + briefings) and readable
 """
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -30,7 +31,8 @@ def cancelled(ex: dict) -> bool:
 
 
 def _is_optional(ev: dict) -> bool:
-    return ev.get("title", "").strip().lower().startswith("(ta session)")
+    # "(TA Session) BiB3_…" (old calendar) and "TA session: Microeconomics" (LSB Planner, since 12/2026)
+    return bool(re.match(r"\(?\s*ta\s+session\b", ev.get("title", "").strip(), re.I))
 
 
 def course_days(events: list) -> tuple[list[date], list[dict]]:
@@ -306,6 +308,11 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
                 continue
             ex["key"] = pruefung.key(cid, ex, cex)
             mark = pruefung.status(done, ex["key"])
+            # a date of the school's schedule never disappears with a ✕ on the syllabus exam it was matched to:
+            # "this is not an exam" (IT: the final is the team presentation) – the presentation day itself stays a date
+            plan_row = ex.pop("_plan", None)
+            if mark == "verworfen" and plan_row and plan_row["art"] == "praesentation":
+                termine.append({"course_id": int(cid), "course": c["name"], **plan_row})
             if mark:
                 ex["status"] = mark                  # ✓/✕ by the user: off every list, the chart and the briefing
             if mark or ex.get("geschrieben"):

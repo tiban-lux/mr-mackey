@@ -309,6 +309,19 @@ class Art(PlanBase):
         self.assertEqual(p["termine"], [{"datum": "2027-01-14", "was": "Data – Excel Skills for Business (Team Presentations), 09:30 (Prüfungsplan)"}])
         self.assertEqual(read_json(self.st.system("projekte.json"))["projekte"][0]["termine"], [])      # added on read, never stored
 
+    def test_presentation_day_stays_when_its_exam_is_dismissed(self):
+        # the rules step lists the final twice (online exam + group presentation); the user dismissed "Final":
+        # no exam is shown, but the presentation day of the school's schedule stays a date
+        self.plan()
+        self.rule(103, [{"art": "Final", "datum": None, "zeit": None, "format": "Online-Prüfung, individuell"},
+                        {"art": "Final", "datum": None, "zeit": None, "format": "Gruppenpräsentation, Thema Project"}])
+        write_json(self.st.student("erledigt.json"), {"exam:103:Final": {"status": "verworfen", "text": "Final = Präsentation"}})
+        lage = self.run_()
+        self.assertEqual(self.exam(lage, 103), [])
+        t, = [x for x in lage["termine"] if x["course_id"] == 103]
+        self.assertEqual((t["datum"], t["zeit"], t["art"], t["quelle"]), ("2027-01-14", "09:30", "praesentation", "pruefungsplan"))
+        self.assertFalse(any("_plan" in e for c in lage["courses"] for e in c.get("exams", [])))
+
 
     def test_work_handed_in_alone_does_not_get_the_course_team(self):
         write_json(self.st.raw("groups.json"), [{"id": 1, "name": "Team 8", "course_id": 101, "mitglieder": ["A", "B"]}])
@@ -456,6 +469,14 @@ class Nebenfehler(PlanBase):
         self.assertIsNone(pruefung.status(done, "exam:9:Exam #1"))
         self.assertIsNone(pruefung.status(done, "exam:9:Midterm"))       # the dated mark is for one of two twins only
         self.assertIsNone(pruefung.status(done, "exam:8:Exam #2"))
+
+    def test_ta_sessions_of_both_calendars_are_optional(self):
+        from syllaai import analyze
+        ev = lambda t, d: {"title": t, "start_at": f"2026-12-{d}T15:15:00Z", "end_at": f"2026-12-{d}T17:15:00Z"}  # noqa: E731
+        days, sessions = analyze.course_days([ev("(TA Session) BiB3_Semester1_Micro", "01"), ev("TA session: Microeconomics", "08"),
+                                              ev("Microeconomics", "09"), ev("Exam: Microeconomics", "10")])
+        self.assertEqual([d.day for d in days], [9, 10])
+        self.assertEqual([s["optional"] for s in sessions], [True, True, False, False])
 
 
 class Eval(PlanBase):
