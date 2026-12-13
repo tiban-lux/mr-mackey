@@ -275,6 +275,39 @@ def selbstcheck(store: Store, lage: dict, setup: dict | None = None, today: date
         t = "; ".join(fest[:3]) + (f" (+{len(fest) - 3})" if len(fest) > 3 else "")
         out.append(_c("ki_fest", f"{len(fest)} KI-Schritt(e) sind seit mindestens 3 Läufen fehlgeschlagen: {t}.",
                       f"{len(fest)} AI step(s) have failed for at least 3 runs: {t}."))
+    out += sync_warnungen(store, today)
+    return out
+
+
+def sync_warnungen(store: Store, today: date | None = None) -> list[dict]:
+    """Cloud folder: many conflict copies today, a sync jam, or two main devices."""
+    from .storage import konflikte_heute, sturm, WARN_TAG
+    today = today or date.today()
+    out: list[dict] = []
+    try:
+        st = sturm(store.root)
+        n = konflikte_heute(store.root)
+    except OSError:
+        return out
+    if st:
+        out.append(_c(f"sync_stau:{today.isoformat()}",
+                      f"Der Cloud-Ordner hängt: {st['offen']} Doppel-Dateien liegen offen. Mr. Mackey schreibt nichts, bis 2 Stunden lang keine neue entsteht. "
+                      "Prüfe auf dem Rechner, der zuletzt gelaufen ist, ob iCloud/OneDrive abgleicht (neu starten hilft oft).",
+                      f"The cloud folder is stuck: {st['offen']} duplicate files are open. Mr. Mackey writes nothing until none appear for 2 hours. "
+                      "Check on the computer that ran last whether iCloud/OneDrive is syncing (a restart often helps)."))
+    elif n > WARN_TAG:
+        out.append(_c(f"sync_konflikte:{today.isoformat()}",
+                      f"Heute sind {n} Doppel-Dateien im Cloud-Ordner entstanden (normal: höchstens {WARN_TAG}). Laufen zwei Rechner gleichzeitig oder hakt der Abgleich?",
+                      f"{n} duplicate files appeared in the cloud folder today (normal: at most {WARN_TAG}). Are two computers running at once, or is syncing stuck?"))
+    try:
+        from . import schreiber, config as cfgmod
+        cfg = cfgmod.load()
+        sch = schreiber.pruefen(store, (cfg.extra or {}).get("rolle", "haupt") if cfg else "zweit", uebernehmen=False)
+        if sch.get("warnung"):
+            out.append(_c("zwei_haupt", sch["warnung"],
+                          f"Two devices are set as main device: this one and “{sch['inhaber'].get('geraet')}”. Only that one writes; this one only reads."))
+    except Exception:
+        pass
     return out
 
 

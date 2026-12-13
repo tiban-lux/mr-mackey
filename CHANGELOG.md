@@ -4,6 +4,29 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.9.3] – 2026-12-13
+### Fixed
+- **Hundreds of duplicate files in iCloud ("lage 6.json", "ki_state 9.json").** On 12/12 the iCloud client on the
+  Windows PC got stuck (crashed twice while syncing thousands of other files). From then on every file the PC wrote
+  came back as a conflict copy, and Mr. Mackey renamed the copies back every 5 minutes – which made iCloud create the
+  next copy. 85 copies on 12/12, 341 on 13/12 until noon.
+### Added
+- **One writer per data folder.** The writing device holds a badge (`_system/schreiber.json`). Runs, the refresh
+  button and the healing of sync conflicts only happen there; every other device only reads. "auto" never takes the
+  badge while another device holds it; a "haupt" device gets it from an "auto" holder by hand-over, never at the same
+  time. Two devices set to "haupt": only the holder writes, the page says so.
+- **Sync-jam brake.** More than 20 open copies, or more than 30 within 6 hours: nothing is renamed and no run writes
+  until no new copy has appeared for 2 hours; then everything is healed once. Also protects the case where a stuck
+  sync client hides the badge of the other device.
+- **Warning** in the dashboard and the briefing when more than 5 duplicate files appear on one day.
+- **Retention for `_system/_konflikte`:** program files 14 days and at most the newest 5 per file; the user's own
+  content (erledigt, lernfortschritt, anwesenheit, handlungen, eigene_dateien, kursregeln, feedback, lernprofil,
+  ableitungen, profil) 90 days, the newest 10 per file always stay.
+### Changed
+- Healing also knows the Windows names ("lage(1).json", "ki_state 6(1).json") and numbers from 10 up; real course
+  files like "CEO Talks Posters (4).md" stay untouched. The user's own files and `ki_state.json` are merged instead of
+  "newer wins": nothing that exists only in one version is lost.
+
 ## [0.9.2] – 2026-12-10
 ### Fixed
 - **Absence: TA sessions of the new school calendar counted as class days.** Since 08/12 the LSB Planner writes

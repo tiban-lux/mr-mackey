@@ -236,6 +236,17 @@ def build(store: Store, today: date | None = None, weekly: bool | None = None, s
         texts = [n for n in neu if not n[:1].isdigit()]
         L += ["", "🔄 *Neu & Rückfragen*" if de else "🔄 *New & questions*"] + ([f"• " + ", ".join(counts)] if counts else [])             + [f"• {x}" for x in texts[:5]] + [f"• {a}" for a in ask[:4]]
 
+    try:                                               # cloud folder: many conflict copies today / sync jam
+        from .storage import konflikte_heute, sturm, WARN_TAG
+        stau, nk = sturm(store.root), konflikte_heute(store.root)
+        if stau or nk > WARN_TAG:
+            L += ["", "⚠️ *Cloud-Ordner*" if de else "⚠️ *Cloud folder*",
+                  (f"• {stau['offen']} Doppel-Dateien offen – Mr. Mackey pausiert, bis der Abgleich wieder läuft" if de else
+                   f"• {stau['offen']} duplicate files open – Mr. Mackey pauses until syncing works again") if stau else
+                  (f"• heute {nk} Doppel-Dateien (normal höchstens {WARN_TAG}) – laufen zwei Rechner oder hakt iCloud?" if de else
+                   f"• {nk} duplicate files today (normal: at most {WARN_TAG}) – two computers running, or is syncing stuck?")]
+    except OSError:
+        pass
     text = "\n".join(L)
     out = {"datum": today.isoformat(), "woche": weekly, "text": text, "erstellt": datetime.now().isoformat(timespec="seconds"),
            "gesendet": None}

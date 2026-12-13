@@ -392,9 +392,18 @@ def raise_window(port: int) -> bool:
 def run(store: Store, port: int = PORT, open_browser: bool = True, service: bool = False) -> None:
     import os, sys, time
     from .storage import heal_conflicts
+
+    def schreibt() -> bool:
+        """Only the writer device heals conflict copies (a reader renaming files is a second writer)."""
+        try:
+            from . import schreiber, config as cfgmod
+            return schreiber.pruefen(store, (cfgmod.load().extra or {}).get("rolle", "haupt"), uebernehmen=False)["darf"]
+        except Exception:
+            return False
     try:
-        for h in heal_conflicts(store.root):
-            print("Sync-Konflikt repariert:", h)
+        if schreibt():
+            for h in heal_conflicts(store.root):
+                print("Sync-Konflikt repariert:", h)
     except Exception:
         pass
     # already running (service at login, or double click twice)? -> only show the window
@@ -462,7 +471,7 @@ def run(store: Store, port: int = PORT, open_browser: bool = True, service: bool
             n += 1
             if n % 15 == 0 and not RUN_STATE["laeuft"]:     # every 5 min: cloud conflict copies made while the app is open
                 try:
-                    for h in heal_conflicts(store.root):
+                    for h in (heal_conflicts(store.root) if schreibt() else []):
                         applog("Sync-Konflikt repariert: " + h)
                 except Exception:
                     pass

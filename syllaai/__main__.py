@@ -160,7 +160,29 @@ def full_run(cfg, store, ki_minutes: float = 25, log=print, force: bool = False)
         except OSError:
             pass
     rolle = (cfg.extra or {}).get("rolle", "haupt")
-    from .storage import heal_conflicts
+    from .storage import heal_conflicts, sturm, STURM_RUHE_H
+    from . import schreiber
+    # only ONE device writes the program's files (badge _system/schreiber.json) – "auto" and "haupt" included
+    sch = schreiber.pruefen(store, rolle, uebernehmen=False)
+    if not sch["darf"]:
+        rep["uebersprungen"] = "liest nur" + (f" – {sch['inhaber'].get('geraet')} schreibt" if sch.get("inhaber") else "")
+        if sch.get("warnung"):
+            rep["warnung"] = sch["warnung"]
+            log("  " + sch["warnung"])
+        if sch["grund"] in ("wartet_auf_uebergabe", "uebergeben"):
+            # "haupt" leaves its hand-over wish · the "auto" holder hands the badge over (then never writes again)
+            schreiber.pruefen(store, rolle)
+            if sch["grund"] == "uebergeben":
+                rep["uebersprungen"] = f"Schreiber-Ausweis an {sch.get('wunsch_geraet') or 'das Hauptgerät'} übergeben"
+        rep["ende"] = datetime.now().isoformat(timespec="seconds")
+        return rep
+    st = sturm(store.root)
+    if st:                                           # sync client stuck: writing would only make more copies
+        rep["uebersprungen"] = (f"Sync-Stau: {st['offen']} offene Konfliktkopien – Lauf pausiert, "
+                                f"bis {STURM_RUHE_H} Stunden lang keine neue entsteht")
+        log("  " + rep["uebersprungen"])
+        rep["ende"] = datetime.now().isoformat(timespec="seconds")
+        return rep
     try:
         healed = heal_conflicts(store.root)          # cloud sync conflict copies ("state 2.json") -> repaired first
         if healed:
@@ -183,6 +205,9 @@ def full_run(cfg, store, ki_minutes: float = 25, log=print, force: bool = False)
                 return rep
             if not acquire_lock(store, "run"):
                 rep["uebersprungen"] = "lock"
+                return rep
+            if not schreiber.pruefen(store, rolle)["darf"]:   # take/refresh the badge right before writing
+                rep["uebersprungen"] = "liest nur"
                 return rep
             from . import token_renew
             try:

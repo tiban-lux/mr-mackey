@@ -10,7 +10,7 @@ import os
 import re
 import tempfile
 import time
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -142,20 +142,111 @@ def read_json(path: Path, default: Any = None) -> Any:
 
 
 # ---- cloud sync conflicts ------------------------------------------------------------------------------------------
-# iCloud renames a file it considers conflicting to "name 2.json" – sometimes the original name then disappears.
-# The program heals that before every run and on start: missing original -> copy takes its place; both present ->
-# user data (✓/✕, learning progress) is merged entry by entry, everything else: newer wins. Losers go to _system/_konflikte.
-_CONFLICT = re.compile(r"^(?P<stem>.+) (?P<n>[2-9])(?P<ext>\.jsonl?|\.md)$")
-# .md only for files the program writes itself – course files are named like "Sessions 1 & 2.md" (real names!)
+# iCloud renames a file it considers conflicting to "name 2.json" (Mac) or "name(1).json" / "name 6(1).json" (Windows)
+# – sometimes the original name then disappears. The writer device heals that before every run and while the app is
+# open: missing original -> copy takes its place; both present -> merged (nothing that is only in one version is lost)
+# or newer wins; the other version goes to _system/_konflikte. If copies pile up (sync client stuck, 12./13.12.2026)
+# nothing is renamed and nothing is written until it is quiet again (sturm()) – renaming would only feed the jam.
+_CONFLICT = re.compile(r"^(?P<stem>.+?)(?: (?P<n>[2-9]|[1-9]\d+))?(?:\((?P<w>\d+)\))?(?P<ext>\.jsonl?|\.md)$")
+# .md only for files the program writes itself – course files are named like "Sessions 1 & 2.md" or
+# "CEO Talks Posters (4).md" (real names!)
 _OWN_MD = {"00_INDEX.md", "CLAUDE.md", "ableitungen.md", "aufgaben.md", "kursprofil.md", "kurzfassungen.md",
            "lernprofil.md", "profil.md", "syllabus.md", "uebersicht.md"}
+# the user's own content: merged, never "newer wins" only; kept longer in _konflikte
+USER_FILES = {"erledigt.json", "lernfortschritt.json", "anwesenheit.json", "handlungen.json", "eigene_dateien.json",
+              "kursregeln.json", "feedback.json", "lernprofil.md", "ableitungen.md", "profil.md"}
+_MERGE_JSON = USER_FILES | {"ki_state.json"}       # ki_state: losing entries would make the AI redo finished work
+STURM_OFFEN = 20          # open copies at once …
+STURM_6H = 30             # … or copies within 6 hours -> sync jam
+STURM_RUHE_H = 2          # released after this many hours without a new copy
+WARN_TAG = 5              # more than this per day -> warning in dashboard + briefing
+AUFBEWAHREN = {"maschine": (14, 5), "nutzer": (90, 10)}    # days, and newest N per file that always stay
+
+
+def conflict_original(p: Path) -> Path | None:
+    """Original path of a sync conflict copy, None if p is not one."""
+    p = Path(p)
+    m = _CONFLICT.match(p.name)
+    if not m or not (m["n"] or m["w"]) or "_konflikte" in p.parts:
+        return None
+    if m["ext"] == ".md" and (m["stem"] + ".md") not in _OWN_MD:
+        return None
+    return p.with_name(m["stem"] + m["ext"])
 
 
 def _is_conflict(p: Path) -> bool:
-    m = _CONFLICT.match(p.name)
-    if not m or "_konflikte" in p.parts:
-        return False
-    return m["ext"] != ".md" or (m["stem"] + ".md") in _OWN_MD
+    return conflict_original(p) is not None
+
+
+def offene_kopien(root: Path) -> list[Path]:
+    root = Path(root)
+    out = []
+    for p in root.rglob("*"):
+        try:
+            if _is_conflict(p) and p.is_file():
+                out.append(p)
+        except OSError:
+            pass
+    return sorted(out)
+
+
+_TRASH_TS = re.compile(r"\.(\d{8}-\d{6})(?:-\d+)?(\.[^.]+)$")
+
+
+def _trash_zeit(name: str) -> datetime | None:
+    m = _TRASH_TS.search(name)
+    try:
+        return datetime.strptime(m[1], "%Y%m%d-%H%M%S") if m else None
+    except ValueError:
+        return None
+
+
+def _trash_name(name: str) -> str:
+    """'_system_lage.20261213-120549.json' -> '_system_lage.json' (groups the versions of one file)."""
+    return _TRASH_TS.sub(r"\2", name)
+
+
+def konflikte_seit(root: Path, seit: datetime) -> int:
+    """Conflict copies since `seit`: the ones already put away (time in the name) + the ones still open."""
+    root = Path(root)
+    n = 0
+    trash = root / "_system" / "_konflikte"
+    if trash.is_dir():
+        for p in trash.iterdir():
+            t = _trash_zeit(p.name)
+            if t and t >= seit:
+                n += 1
+    for p in offene_kopien(root):
+        try:
+            if datetime.fromtimestamp(p.stat().st_mtime) >= seit:
+                n += 1
+        except OSError:
+            pass
+    return n
+
+
+def konflikte_heute(root: Path, now: datetime | None = None) -> int:
+    now = now or datetime.now()
+    return konflikte_seit(root, now.replace(hour=0, minute=0, second=0, microsecond=0))
+
+
+def sturm(root: Path, now: datetime | None = None) -> dict | None:
+    """Sync jam? -> {"offen", "6h", "juengste"} else None. Released by itself after STURM_RUHE_H quiet hours
+    (the open copies stay until then – nothing is lost – and are healed in one go afterwards)."""
+    now = now or datetime.now()
+    offen = offene_kopien(root)
+    if not offen:
+        return None
+    try:
+        juengste = max(datetime.fromtimestamp(p.stat().st_mtime) for p in offen)
+    except (OSError, ValueError):
+        return None
+    if now - juengste >= timedelta(hours=STURM_RUHE_H):
+        return None
+    n6 = konflikte_seit(root, now - timedelta(hours=6))
+    if len(offen) > STURM_OFFEN or n6 > STURM_6H:
+        return {"offen": len(offen), "6h": n6, "juengste": juengste.isoformat(timespec="minutes")}
+    return None
 
 
 def _merge_entries(a: dict, b: dict, stamp_keys=("zeit", "zuletzt")) -> dict:
@@ -172,45 +263,129 @@ def _merge_entries(a: dict, b: dict, stamp_keys=("zeit", "zuletzt")) -> dict:
     return out
 
 
-def heal_conflicts(root: Path) -> list[str]:
+def merge_newer_wins(older, newer):
+    """Union of two versions: the newer value wins where both have one, but nothing that is only in one
+    version gets lost (dicts merged recursively, lists/values: newer)."""
+    if isinstance(older, dict) and isinstance(newer, dict):
+        out = dict(older)
+        for k, v in newer.items():
+            out[k] = merge_newer_wins(older[k], v) if k in older else v
+        return out
+    return newer
+
+
+def merge_json(name: str, older, newer):
+    """Merge two versions of one of the program's JSON files (older/newer by file time)."""
+    older = older if older is not None else {}
+    newer = newer if newer is not None else {}
+    if name == "erledigt.json" and isinstance(older, dict) and isinstance(newer, dict):
+        return _merge_entries(older, newer)
+    if name == "lernfortschritt.json" and isinstance(older, dict) and isinstance(newer, dict):
+        merged = merge_newer_wins(older, newer)
+        merged["karten"] = _merge_entries(older.get("karten") or {}, newer.get("karten") or {})
+        merged["verlauf"] = sorted({json.dumps(x, sort_keys=True): x for x in (older.get("verlauf") or []) + (newer.get("verlauf") or [])}.values(),
+                                   key=lambda x: str(x.get("datum") or x.get("zeit") or "") if isinstance(x, dict) else "")
+        return merged
+    if name == "ki_state.json" and isinstance(older, dict) and isinstance(newer, dict):
+        return _merge_entries(older, newer)
+    return merge_newer_wins(older, newer)
+
+
+def _wegLegen(p: Path, trash: Path) -> Path:
+    trash.mkdir(parents=True, exist_ok=True)
+    orig = conflict_original(p) or p
+    base = f"{orig.parent.name}_{p.stem}.{datetime.now():%Y%m%d-%H%M%S}"
+    ziel = trash / f"{base}{p.suffix}"
+    i = 2
+    while ziel.exists():
+        ziel = trash / f"{base}-{i}{p.suffix}"
+        i += 1
+    p.replace(ziel)
+    return ziel
+
+
+def aufbewahren(root: Path, now: datetime | None = None) -> int:
+    """Retention for _system/_konflikte: machine files 14 days and at most the newest 5 per file; the user's own
+    content 90 days and the newest 10 per file always stay. Returns the number of deleted copies."""
+    now = now or datetime.now()
+    trash = Path(root) / "_system" / "_konflikte"
+    if not trash.is_dir():
+        return 0
+    gruppen: dict[str, list[tuple[datetime, Path]]] = {}
+    for p in trash.iterdir():
+        t = _trash_zeit(p.name)
+        if p.is_file() and t:
+            key = _trash_name(p.name)
+            m = _CONFLICT.match(key)
+            if m and (m["n"] or m["w"]):
+                key = m["stem"] + m["ext"]
+            gruppen.setdefault(key, []).append((t, p))
+    weg = 0
+    for name, versionen in gruppen.items():
+        nutzer = any(name.endswith("_" + u) for u in USER_FILES)
+        tage, min_n = AUFBEWAHREN["nutzer" if nutzer else "maschine"]
+        versionen.sort(key=lambda x: x[0], reverse=True)
+        for i, (t, p) in enumerate(versionen):
+            jung = now - t <= timedelta(days=tage)
+            behalten = (i < min_n or jung) if nutzer else (i < min_n and jung)
+            if behalten:
+                continue
+            try:
+                p.unlink()
+                weg += 1
+            except OSError:
+                pass
+    return weg
+
+
+def heal_conflicts(root: Path, now: datetime | None = None) -> list[str]:
     root = Path(root)
     done: list[str] = []
-    cands = [p for p in root.rglob("* [2-9].*") if p.is_file() and _is_conflict(p)]
+    cands = offene_kopien(root)
     if not cands:
-        return done
-    trash = root / "_system" / "_konflikte"
-    for c in sorted(cands):
-        m = _CONFLICT.match(c.name)
-        orig = c.with_name(m["stem"] + m["ext"])
         try:
+            n = aufbewahren(root, now)
+            if n:
+                done.append(f"_konflikte: {n} alte Kopien gelöscht (Aufbewahrungsregel)")
+        except OSError:
+            pass
+        return done
+    st = sturm(root, now)
+    if st:
+        return [f"Sync-Stau: {st['offen']} offene Kopien, {st['6h']} in 6 Stunden – nichts umbenannt, "
+                f"Freigabe {STURM_RUHE_H} Stunden nach der letzten neuen Kopie"]
+    trash = root / "_system" / "_konflikte"
+    for c in cands:
+        orig = conflict_original(c)
+        try:
+            if not c.exists():
+                continue
             if not orig.exists():
                 c.replace(orig)
                 done.append(f"{orig.relative_to(root)}: aus Konfliktkopie wiederhergestellt")
                 continue
-            loser = c
-            if orig.name in ("erledigt.json", "lernfortschritt.json"):
-                a, b = read_json(orig, {}) or {}, read_json(c, {}) or {}
-                if orig.name == "erledigt.json":
-                    merged = _merge_entries(a, b)
-                else:
-                    merged = dict(a)
-                    merged["karten"] = _merge_entries(a.get("karten") or {}, b.get("karten") or {})
-                    merged["verlauf"] = sorted({json.dumps(x, sort_keys=True): x for x in (a.get("verlauf") or []) + (b.get("verlauf") or [])}.values(),
-                                               key=lambda x: str(x.get("datum") or x.get("zeit") or "") if isinstance(x, dict) else "")
+            c_neuer = c.stat().st_mtime > orig.stat().st_mtime
+            if orig.suffix == ".json" and orig.name in _MERGE_JSON:
+                a, b = read_json(orig, None), read_json(c, None)
+                merged = merge_json(orig.name, a if c_neuer else b, b if c_neuer else a)   # (older, newer)
                 write_json(orig, merged)
                 done.append(f"{orig.relative_to(root)}: zwei Stände zusammengeführt")
-            elif c.stat().st_mtime > orig.stat().st_mtime:
-                trash.mkdir(parents=True, exist_ok=True)
-                orig.replace(trash / f"{orig.parent.name}_{orig.stem}.{datetime.now():%Y%m%d-%H%M%S}{orig.suffix}")
+                _wegLegen(c, trash)
+            elif c_neuer:
+                _wegLegen(orig, trash)
                 c.replace(orig)
                 done.append(f"{orig.relative_to(root)}: neuere Konfliktkopie übernommen")
-                continue
             else:
+                _wegLegen(c, trash)
                 done.append(f"{orig.relative_to(root)}: ältere Konfliktkopie weggelegt")
-            trash.mkdir(parents=True, exist_ok=True)
-            loser.replace(trash / f"{loser.parent.name}_{loser.stem}.{datetime.now():%Y%m%d-%H%M%S}{loser.suffix}")
         except OSError as e:
             done.append(f"{c.name}: {e}")
+    try:
+        n = aufbewahren(root, now)
+        if n:
+            done.append(f"_konflikte: {n} alte Kopien gelöscht (Aufbewahrungsregel)")
+    except OSError:
+        pass
     return done
 
 
