@@ -169,8 +169,11 @@ def full_run(cfg, store, ki_minutes: float = 25, log=print, force: bool = False)
         if sch.get("warnung"):
             rep["warnung"] = sch["warnung"]
             log("  " + sch["warnung"])
-        if sch["grund"] == "wartet_auf_uebergabe":
-            schreiber.pruefen(store, rolle)           # leaves the hand-over wish for the "auto" holder
+        if sch["grund"] in ("wartet_auf_uebergabe", "uebergeben"):
+            # "haupt" leaves its hand-over wish · the "auto" holder hands the badge over (then never writes again)
+            schreiber.pruefen(store, rolle)
+            if sch["grund"] == "uebergeben":
+                rep["uebersprungen"] = f"Schreiber-Ausweis an {sch.get('wunsch_geraet') or 'das Hauptgerät'} übergeben"
         rep["ende"] = datetime.now().isoformat(timespec="seconds")
         return rep
     st = sturm(store.root)

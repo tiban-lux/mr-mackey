@@ -115,6 +115,20 @@ class TestFullRun(Base):
         self.assertFalse(self.st.system("letzter_lauf.json").exists())
         self.assertFalse(self.st.system("lock.json").exists())
 
+    def test_hand_over_auto_to_haupt_through_full_run(self):
+        """Mac (auto) holds the badge, PC (haupt) comes back: after one run on each the PC writes, the Mac reads."""
+        self.als("mac", "auto")
+        self.dev = "pc"
+        rep = m.full_run(mock.Mock(extra={"rolle": "haupt"}), self.st, log=lambda *a: None, force=True)
+        self.assertIn("liest nur", rep["uebersprungen"])
+        self.dev = "mac"
+        rep = m.full_run(mock.Mock(extra={"rolle": "auto"}), self.st, log=lambda *a: None, force=True)
+        self.assertIn("übergeben", rep["uebersprungen"])
+        self.assertEqual(read_json(self.st.system("schreiber.json"))["geraet_id"], "pc")
+        self.assertTrue(self.als("pc", "haupt", uebernehmen=False)["darf"])
+        self.assertFalse(self.als("mac", "auto", uebernehmen=False)["darf"])
+        self.assertFalse(self.st.system("letzter_lauf.json").exists())          # neither run wrote anything else
+
     def test_jam_stops_both_devices_even_if_both_think_they_hold_the_badge(self):
         """Sync client of one device stuck: it does not see the other's badge and takes it after 6 h.
         Then copies pile up – and the brake stops every device from writing."""

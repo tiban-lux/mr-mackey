@@ -87,7 +87,7 @@ def pruefen(store, rolle: str, now: datetime | None = None, uebernehmen: bool = 
                 write_json(store.system(AUSWEIS), {"geraet_id": w["geraet_id"], "geraet": w.get("geraet"), "rolle": "haupt",
                                                    "seit": now.isoformat(timespec="seconds"),
                                                    "zuletzt": now.isoformat(timespec="seconds")})
-            return {"darf": False, "grund": "uebergeben", "inhaber": a, "warnung": None}
+            return {"darf": False, "grund": "uebergeben", "inhaber": a, "warnung": None, "wunsch_geraet": w.get("geraet")}
         if uebernehmen:
             z = _ts(a.get("zuletzt"))
             if z is None or now - z > timedelta(minutes=10) or a.get("rolle") != rolle:
