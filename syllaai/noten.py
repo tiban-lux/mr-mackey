@@ -189,7 +189,10 @@ def mindest(pass_rules: dict | None, teile: list[dict]) -> bool:
     if not isinstance(pass_rules, dict):
         return False
     wort, wofuer = str(pass_rules.get("wortlaut") or ""), str(pass_rules.get("gilt_fuer") or "")
-    m = re.search(r"(\d{1,3})(?:[.,]\d+)?\s*%", wort) or re.search(r"(?:mind\.?|mindestens|minimum|at least)\D{0,12}(\d{1,3})\s*%", wofuer, re.I)
+    # the percentage next to "minimum" first: "Every test represents 30% of the final grade … A minimum of 50% must be
+    # achieved" means 50 %, not 30 % (seen 16.12.2026, Management Fundamentals)
+    mind = r"(?:mind\.?|mindestens|minimum|at least)\D{0,20}?(\d{1,3})(?:[.,]\d+)?\s*%"
+    m = re.search(mind, wort, re.I) or re.search(mind, wofuer, re.I) or re.search(r"(\d{1,3})(?:[.,]\d+)?\s*%", wort)
     if not m or not 0 < int(m.group(1)) <= 100:
         return False
     need = int(m.group(1)) / 100 * MAX
