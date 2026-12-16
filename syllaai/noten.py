@@ -40,6 +40,29 @@ def auf1(v: float) -> float:
     return math.ceil(v * 10 - 1e-6) / 10
 
 
+# ---- the user's own corrections (4_student/noten_korrektur.json) -------------------------------------------------
+def korrigieren(groups: list, korrektur: dict | None) -> list:
+    """Apply the user's corrections to the Canvas groups before anything is computed.
+
+    korrektur = {"<assignment id>": {"von": 50, "punkte": 45, "grund": "...", "zeit": "..."}} – "von" replaces the
+    possible points, "punkte" the score (both optional). Used when Canvas carries a known typo (seen: a mid-term out
+    of 50 entered as out of 60). The assignment is marked "korrigiert" so the dashboard and Claude can say so."""
+    if not isinstance(groups, list) or not isinstance(korrektur, dict) or not korrektur:
+        return groups
+    for g in groups:
+        for a in (g or {}).get("assignments") or []:
+            k = korrektur.get(str(a.get("id")))
+            if not isinstance(k, dict):
+                continue
+            if isinstance(k.get("von"), (int, float)) and k["von"] > 0:
+                a["points_possible"] = float(k["von"])
+            s = a.get("submission")
+            if isinstance(k.get("punkte"), (int, float)) and isinstance(s, dict):
+                s["score"] = float(k["punkte"])
+            a["korrigiert"] = {"grund": k.get("grund"), "zeit": k.get("zeit")}
+    return groups
+
+
 # ---- released scores ---------------------------------------------------------------------------------------------
 def freigegeben(groups: list) -> list[dict]:
     """One row per released score: {id, gi (index of the group it counts for), w, name, gruppe, score, pp,
@@ -62,7 +85,8 @@ def freigegeben(groups: list) -> list[dict]:
             rows.append({"id": a.get("id"), "gi": gi, "w": w, "name": a.get("name") or "", "gruppe": g.get("name") or "",
                          "score": s["score"], "pp": pp, "assumed": assumed,
                          # Canvas: the score was given for an earlier attempt, the current hand-in is not graded yet
-                         "veraltet": s.get("grade_matches_current_submission") is False})
+                         "veraltet": s.get("grade_matches_current_submission") is False,
+                         "korrigiert": bool(a.get("korrigiert"))})
     # an exam filed in a group without weight (seen: the mid-term under "Attendance") counts for the weighted group
     # named like it – only if exactly one such group exists and it holds no released score itself
     used = {r["gi"] for r in rows}
@@ -88,7 +112,8 @@ def bisher(groups: list) -> dict:
         w = next((r["w"] for r in mine), _f(g.get("group_weight")))
         for r in mine:
             parts.append({"name": r["name"], "score": r["score"], "points": r["pp"], "group": g.get("name"), "weight": w,
-                          **({"angenommen": True} if r["assumed"] else {}), **({"veraltet": True} if r["veraltet"] else {})})
+                          **({"angenommen": True} if r["assumed"] else {}), **({"veraltet": True} if r["veraltet"] else {}),
+                        **({"korrigiert": True} if r.get("korrigiert") else {})})
         pp = sum(r["pp"] for r in mine)
         if w > 0 and pp > 0:
             num += w * sum(r["score"] for r in mine) / pp
@@ -134,7 +159,8 @@ def _teil(name: str, gewicht: float, mine: list[dict], pend: list[dict]) -> dict
             "bekannt": round(bekannt, 4), "art": k[0], "nr": k[1], "mind20": None,
             **({"vorlaeufig": True} if vorlaeufig else {}),
             "posten": [{"id": r["id"], "name": r["name"], "score": r["score"], "points": r["pp"],
-                        **({"angenommen": True} if r["assumed"] else {}), **({"veraltet": True} if r["veraltet"] else {})}
+                        **({"angenommen": True} if r["assumed"] else {}), **({"veraltet": True} if r["veraltet"] else {}),
+                        **({"korrigiert": True} if r.get("korrigiert") else {})}
                        for r in mine],
             "wartet": [{"name": a.get("name") or "", **({"verdeckt": True} if _verdeckt(a) else {})} for a in pend]}
 
