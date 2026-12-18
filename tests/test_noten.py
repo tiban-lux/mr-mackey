@@ -174,6 +174,15 @@ class TestPassRule(unittest.TestCase):
         n = noten.rechner(g, pass_rules=rule)
         self.assertEqual([t["mind20"] for t in n["teile"]], [None, 10.0, 10.0, None, 10.0])
 
+    def test_minimum_not_the_weight_in_the_same_sentence(self):
+        """MF wording: the weight (30 %) comes before the minimum (50 %) – the minimum is 10 / 20, not 6 / 20."""
+        rule = {"wortlaut": "Every test represents 30% of a student’s final grade (30 points). A minimum of 50% must be "
+                            "achieved. | Group Project (20%) … A minimum of 50% must be achieved.",
+                "gilt_fuer": "Midterm- und Final-Test (je mind. 50 %) sowie das Gruppenprojekt (mind. 50 %)"}
+        g = [grp("Group Project and Presentation", 18), grp("Midterm 1", 30), grp("Final Exam", 30)]
+        n = noten.rechner(g, pass_rules=rule)
+        self.assertEqual([t["mind20"] for t in n["teile"]], [10.0, 10.0, 10.0])
+
     def test_rule_for_a_part_without_weight_is_said_not_applied(self):
         rule = {"wortlaut": "A minimum score of 50% on the final exam is required to pass the course.", "gilt_fuer": "Final Exam (40 %)"}
         g = [grp("Midterm", 30, graded(1, "Midterm-Quiz", 16.0)), grp("Group Project", 70)]

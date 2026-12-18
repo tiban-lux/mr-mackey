@@ -61,6 +61,8 @@ class TestLevels(unittest.TestCase):
         self.assertEqual(fehlzeit.schwellen({"schwellen": "15 % / 40 %"}), (15.0, 40.0))
         self.assertEqual(fehlzeit.schwellen({"schwellen": "20% / 50%"}), (20.0, 50.0))
         self.assertEqual(fehlzeit.schwellen({"schwellen": "unbekannt"}), (15.0, 40.0))
+        # W&P: grade steps between the limit and the removal line – removal stays at 40 % (seen 16.12.2026: was 20 %)
+        self.assertEqual(fehlzeit.schwellen({"schwellen": "15 % / 20 % / 25 % / 30 % / 40 %"}), (15.0, 40.0))
         self.assertEqual(fehlzeit.schwellen(None), (15.0, 40.0))
         self.assertEqual(fehlzeit.kurs(2, 10, {"schwellen": "20 % / 50 %"})["stufe"], "grenze")
 

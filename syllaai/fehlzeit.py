@@ -25,7 +25,9 @@ def schwellen(rule: dict | None) -> tuple[float, float]:
     """(limit, removal line) in percent from the syllabus text ("15 % / 40 %"); the LSB values when it cannot be read."""
     nums = [float(x.replace(",", ".")) for x in re.findall(r"(\d{1,2}(?:[.,]\d+)?)\s*%", str((rule or {}).get("schwellen") or ""))]
     limit = nums[0] if nums and 0 < nums[0] < 100 else LIMIT
-    aus = nums[1] if len(nums) > 1 and limit < nums[1] <= 100 else max(AUS, limit)
+    # the removal line is the LAST step: "15 % / 20 % / 25 % / 30 % / 40 %" (grade steps in between) -> 40 %, not 20 %
+    hoeher = [n for n in nums[1:] if limit < n <= 100]
+    aus = max(hoeher) if hoeher else max(AUS, limit)
     return limit, aus
 
 
