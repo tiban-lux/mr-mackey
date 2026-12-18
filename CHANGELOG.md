@@ -4,6 +4,17 @@ All notable changes to Mr. Mackey (formerly SyllaAI). Format: [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.9.4] – 2026-12-18
+### Added
+- **Correct a grade by hand.** `4_student/noten_korrektur.json` fixes known Canvas typos (for example a midterm
+  entered as 45/60 instead of 45/50): `{"<assignment id>": {"von": …, "punkte": …, "grund": …}}`. Corrected items are
+  marked in the grade calculator.
+### Fixed
+- **Removal line read too low.** A syllabus with absence steps "15/20/25/30/40 %" was read as removal at 20 %; the
+  last step (40 %) is now the removal line.
+- **Pass minimum read from the wrong number.** In a sentence with a weight and a minimum ("30 % … minimum 50 %"), the
+  first percentage was taken; now the number next to minimum/mindestens/at least wins.
+
 ## [0.9.3] – 2026-12-13
 ### Fixed
 - **Hundreds of duplicate files in iCloud ("lage 6.json", "ki_state 9.json").** On 12/12 the iCloud client on the
