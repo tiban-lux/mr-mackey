@@ -93,6 +93,24 @@ class TestParts(unittest.TestCase):
         self.assertIn("skala_angenommen", [l["art"] for l in n["luecken"]])                    # 0 possible points -> out of 20, said openly
 
 
+class TestKorrektur(unittest.TestCase):
+    def test_typo_in_possible_points_is_fixed(self):
+        """Mid-term 45 entered out of 60, the test had 50 points: 45/60 = 15.0 / 20 -> 45/50 = 18.0 / 20."""
+        groups = [grp("Midterm", 30, graded(7, "Midterm 1", 45.0, points=60.0)), grp("Final", 70)]
+        self.assertEqual(noten.rechner(groups)["bisher20"], 15.0)
+        groups = noten.korrigieren(groups, {"7": {"von": 50, "grund": "Test hatte 50 Punkte"}})
+        n = noten.rechner(groups)
+        self.assertEqual(n["bisher20"], 18.0)
+        self.assertEqual(n["teile"][0]["posten"][0], {"id": 7, "name": "Midterm 1", "score": 45.0, "points": 50.0,
+                                                      "korrigiert": True})
+
+    def test_score_fix_and_nothing_without_a_file(self):
+        groups = [grp("Midterm", 30, graded(7, "Midterm 1", 12.0))]
+        self.assertIs(noten.korrigieren(groups, None), groups)
+        self.assertEqual(noten.rechner(noten.korrigieren(groups, {"7": {"punkte": 14}}))["bisher20"], 14.0)
+        self.assertEqual(noten.rechner(noten.korrigieren(groups, {"99": {"von": 50}}))["bisher20"], 14.0)  # other id: no change
+
+
 class TestNumbers(unittest.TestCase):
     def test_safe_possible_and_needed_average(self):
         n = noten.rechner(micro())

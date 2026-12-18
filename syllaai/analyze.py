@@ -184,6 +184,7 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
     anns = read_json(store.system("announcements.json"), []) or []
     settings = read_json(store.system("settings.json"), {}) or {}
     done = read_json(store.student("erledigt.json"), {}) or {}          # the user's ✓/✕
+    korrektur = read_json(store.student("noten_korrektur.json"), {}) or {}   # the user's grade fixes (noten.korrigieren)
     lang = settings.get("language", "de")
     # Schicht 2: university calendar (holidays, exam weeks) – AI-extracted, optional
     kal = {}
@@ -216,6 +217,7 @@ def run(store: Store, today: date | None = None, log=print) -> dict:
         raw = lambda k: read_json(store.raw(cid, f"{k}.json"), [])  # noqa: E731
         course = raw("course") or {}
         events, groups = raw("events"), raw("assignment_groups")
+        groups = noten.korrigieren(groups, korrektur)   # the user's fixes for known Canvas typos
         days, sessions = course_days(events)
         # exams, final presentations and hand-in dates the school put into the course calendar are not class days
         kalt = pruefungsplan.kalender_termine(events)
